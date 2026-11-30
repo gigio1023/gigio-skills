@@ -31,7 +31,7 @@ Material changes, reasons, and impacts use bullets too when they hold more than 
 
 ## Overview figure
 
-The overview shows the whole change in one drawing: a before and after column, a flow of records between groups, or annotated arrows, whatever fits the artifact. It is a figure, not a row of number cards. It carries few words: IDs, short names, version labels, and counts. The author draws it, with `technical-figure` when installed or by hand, and the builder inlines it so its text stays text in the PDF. `scripts/_overview_svg.py` checks the contract when note.json loads and lists every problem:
+The overview shows the whole change in one drawing: a before and after column, a flow of records between groups, or annotated arrows, whatever fits the artifact. It is a figure, not a row of number cards. It carries few words: IDs, short names, version labels, and counts. The author draws it, with `gigio-figures` when installed or by hand, and the builder inlines it so its text stays text in the PDF. `scripts/_overview_svg.py` checks the contract when note.json loads and lists every problem:
 
 - Root `<svg viewBox="0 0 672 H">` with `H` at most 360 and no `width` or `height`; it prints at the 178 mm text width, one unit per CSS pixel.
 - Text as `<text>` and `<tspan>`, never outlined paths. `font-family` is the note's `--font` stack, `Pretendard, 'Noto Sans CJK KR', sans-serif`, or its `--mono` stack. `font-size` is 12, 13.33, 16.67, or 20.67, the note's 9, 10, 12.5, and 15.5 pt; `font-weight` is 400 or 600.

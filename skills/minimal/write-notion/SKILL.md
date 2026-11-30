@@ -4,10 +4,9 @@ description: >
   Create, restructure, or revise team pages in Notion through the Notion MCP
   tools so the saved page reads cleanly to someone outside the work: design
   docs, decision records, investigation and evaluation write-ups, briefs, and
-  notes, with toggles, tables, mentions, and figures that render as intended.
+  notes, with toggles, tables, mentions, and images that render as intended.
   Use for "write the design doc in Notion", "Notion에 정리해줘", "노션 페이지
-  고쳐줘", "노션 문서 간결하게 다시 써줘", "노션에 넣을 그림 그려줘", "fix the
-  tables on this Notion page".
+  고쳐줘", "노션 문서 간결하게 다시 써줘", "fix the tables on this Notion page".
   NOT for prose that is not going to Notion (copydesk) or tracker tickets
   (write-issue).
 ---
@@ -19,6 +18,8 @@ The result is a Notion page that its readers understand from the page alone, sto
 ## Reader and purpose
 
 Decide who reads the page and what they will do with it, and give the page one purpose. A decision record holds one decision and its status. The title names the subject; when the database has a date property, the date stays out of the title. The first block or callout states the substance of the work: what was decided or found, and what it means for the product, research, or evaluation it belongs to. A reader who stops there already has the answer, so it never introduces the page or the meeting, as in "a meeting to share X and gather opinions".
+
+The reader, not the medium, sets how deep the page goes. When the owner reads it to steer work in progress, keep the evidence, the computed numbers behind each caveat, and the intervals beside the claims they bound, in toggles when long. When the page shares a result with a team, keep the conclusion, the main figure, and the next actions; each limit becomes the strength of the claim it limits, such as "in one run", and the evidence is a link to the full report. A Claude artifact is often the working copy and a Notion page often the shared one, but neither always is.
 
 Write for a reader who did not see the work. A page written at the end of a long session absorbs what the session used: local file paths, run and experiment IDs, aliases coined during the work, PR numbers, model nicknames, and phrases such as "as discussed above". Replace each with the standard term or full name, the result itself, or a link the page's readers can open, and define a project-local term where it first appears. When the reader needs a file, upload it to the page instead of describing where it sits on the writer's machine.
 
@@ -40,7 +41,7 @@ Formatting costs the writer one tag and costs every reader attention, so each bl
 - Headings carry information with the key words first, stop at H3, and do not sit over a single short paragraph.
 - Use at most one callout. Bold only a few terms on a page. Leave out emoji in headings, dividers between sections that already have headings, a table of contents on a short page, and an icon or cover the sibling pages do not have.
 - Add an image when a figure carries a result the text cannot. Upload it rather than leaving a path, and re-upload it when its labels or numbers change.
-- Before drawing a figure, read [Figures for Notion pages](references/figures.md): the form each kind of figure borrows, the shared style, and a script that renders them.
+- A figure's form, colors, labels, and rendering come from `gigio-figures` when installed. The image caption is one line saying what the figure shows and its n; the conclusion is the sentence above the figure, not a title inside it.
 
 Before writing Notion markup in a session, read the specification at `notion://docs/notion-flavored-markdown-spec` through `notion-fetch`. [Notion Markdown behavior](references/notion-markdown.md) has the current syntax for these blocks, the upload flow, and how the server rewrites what it receives; read it before a structural edit, an image change, or an edit that failed to match.
 

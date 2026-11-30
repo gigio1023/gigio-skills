@@ -2,6 +2,8 @@
 
 Read when writing a full report. A short chat answer keeps the first and fourth items and drops the rest.
 
+The reader, not the medium, sets the depth. When the owner reads the report to steer work in progress, keep all eight parts: the evidence, the computed number behind each caveat, and the intervals. When the report shares a result with a team, keep the conclusion, the main chart, and the next actions; each limit becomes the strength word of the claim it limits, such as "in one run", and the evidence table, methods, and secondary views move to the full report that the shared page links. A Claude artifact is often the working report and a Notion page often the shared one, but neither always is.
+
 1. **Conclusion.** The answer to the decision question, the condition it depends on, and the strength word, with one number per claim. This is the whole first screen. An evidence line under it gives n, K, the interval, and the exclusions.
 2. **Main chart.** The one chart that answers the decision question, with a complete caption.
 3. **Evidence table.** One row per compared row: values, n, K, interval, failures, and the conditions columns (model id, route, effort, hardware, config, date). Every prose number traces to this table.

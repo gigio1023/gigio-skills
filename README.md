@@ -151,7 +151,7 @@ Grouped by kind of work, in the same order as the figures above. Open a group to
 | Skill | Set | Use it to |
 | --- | --- | --- |
 | [copydesk](skills/minimal/copydesk/) | minimal | Write, revise, and review documents in natural Korean and precise English; the entry point for any reader-facing text |
-| [write-notion](skills/minimal/write-notion/) | minimal | Create and revise Notion pages that read without the work's context, with figures in one shared style, in current Notion Markdown, without losing existing content |
+| [write-notion](skills/minimal/write-notion/) | minimal | Create and revise Notion pages that read without the work's context, in current Notion Markdown, without losing existing content |
 | [english-prompt-review](skills/additional/english-prompt-review/) | additional | Rewrite an English prompt naturally and explain nuance in your native language |
 | [vuln-report](skills/additional/vuln-report/) | additional | Write and check vulnerability reports, advisories, and evidence packages for each disclosure venue |
 | [release-notes](skills/additional/release-notes/) | additional | Write a team release note comparing two versions with reconciled counts and as-is and to-be charts, as PDF, HTML, or a GitHub release body |
@@ -208,7 +208,7 @@ These repositories are versioned on their own and are not installed with this pa
 
 | Repository | Skills | Adds |
 | --- | --- | --- |
-| [Gigio Figures](https://github.com/gigio1023/gigio-figures) | `technical-figure`, `eli5-figure`, `drawio-diagram` | Technical figures rendered and linted in light and dark, simple figures on request, and draw.io files |
+| [Gigio Figures](https://github.com/gigio1023/gigio-figures) | `gigio-figures` | One look for every figure and chart in Notion, artifacts, PDF, and repository docs: forms by claim, one accent with gray comparisons, captions, and 2x PNG rendering |
 | [Game Studio](https://github.com/gigio1023/game-studio) | `game-direction`, `game-production`, `game-review` | Direction, production, and review across a game's lifecycle |
 | [Godot Best Practice](https://github.com/gigio1023/godot-best-practice) | `godot-best-practice` | Godot implementation and review grounded in the project's engine version |
 | [Unity Game Development](https://github.com/gigio1023/unity-game-dev-skill) | `unity-game-dev` | Unity gameplay implementation and review |

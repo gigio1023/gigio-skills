@@ -10,20 +10,21 @@ Read when drawing any chart that carries an estimate, an interval, a distributio
 
 ## Marks and scales
 
-- Dots with intervals carry estimates. Bars are for counts and totals, since a bar with an error bar invites the reader to treat values inside the bar as more likely. [Correll and Gleicher, Cleveland and McGill]
-- Latency, cost, and ratios go on log axes, named in the axis title, such as "p95 latency, s, log scale".
+- When the claim rests on an interval, draw point and range: a dot for the estimate on a line for its interval. When a rate is shown without an interval, such as a mean of three runs per row, draw a % bar from zero with the value at its end. Bars also carry counts and totals. A bar never carries an error bar, since it invites the reader to treat values inside the bar as more likely. [Correll and Gleicher, Cleveland and McGill]
+- A mark carries a percentage, not a fraction such as `12/18` beside it; the denominator is stated once, per row or for the whole chart, and only a row with a different count carries its own.
+- Latency, cost, and ratios go on log axes, named in the axis name, such as "p95 latency, s, log scale".
 - Do not truncate a magnitude axis to enlarge a difference. A difference chart centers on zero instead.
 - Dashed lines mean a threshold or a projection, nothing else. Derived values are hollow marks or a dashed region with its label.
 - A threshold line carries its value and the percentile it applies to.
 
-## Captions and titles
+## Captions, no titles
 
-- A caption states what one mark is (a run, an item mean, a step), what the interval or band is, n and K, and any exclusion with its count.
-- A chart title states the question or the finding it supports, such as "Config B stayed under 2 s p95 in every run", rather than the chart type. [OpenAI uncertainty-visualization skill, as an idea]
+- The chart carries no title. The finding goes in the sentence above the chart, such as "Config B stayed under 2 s p95 in every run"; inside the image only names, values, units, and axis names remain.
+- The caption is one line of text under the chart, outside the image: what one mark is (a run, an item mean, a step), the interval or band by name, and n and K, such as "p95 per run, 3 runs of 300 requests each". An exclusion and its count go in the evidence line.
 - Counts go in heatmap cells up to about 40 cells; beyond that they go in the table.
 
 ## Render and look
 
-Render the chart in the delivered medium and look at it: labels legible at the delivered size, nothing clipped, no table or chart cut off at the right edge at desktop width, the threshold visible, the log scale stated, light and dark readable when the medium has both. A chart style skill, when the harness provides one, sets palette, mark styling, interaction, and accessibility; this file sets what the marks mean.
+Render the chart in the delivered medium and look at it: labels legible at the delivered size, nothing clipped, no table or chart cut off at the right edge at desktop width, the threshold visible, the log scale stated, readable on the medium's light and dark themes. `gigio-figures`, when installed, sets the form's construction, palette, type, labels, and rendering; this file sets what the marks mean.
 
 See [sources](../sources.md).

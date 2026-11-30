@@ -103,7 +103,7 @@ An alt text written by a figure tool usually types its numbers. Replace each wit
 | `group-dumbbell` | Per group, hollow as-is ring and filled to-be dot, sorted by change | `version_diff.py --group-field` |
 | `field-dumbbell` | Per changed record, the old and new value of one numeric field | `field` naming a numeric compared field |
 | `facts-dumbbell` | Per row, the as-is and to-be fact as hollow and filled dots, in the order given | `rows: [{label, before, after}]` naming facts in the data file |
-| `svg` | An SVG drawn elsewhere, such as by `technical-figure` | `src` relative to note.json, `alt` stating the values as text with each number as a token |
+| `svg` | An SVG drawn elsewhere, such as by `gigio-figures` | `src` relative to note.json, `alt` stating the values as text with each number as a token |
 
 Every figure has a `title` and a `caption`. The `svg` type's text, and the overview's, must be SVG text, not outlined paths, so the PDF keeps it searchable and the number check can read it. Its numbers must be numbers the data file holds; the number check reads them in the HTML, where each text run is its own node, because PDF text extraction joins adjacent runs.
 

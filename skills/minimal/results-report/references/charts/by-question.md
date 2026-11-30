@@ -5,7 +5,7 @@ Choose the form from the question the reader brings to the chart, then put on th
 | Reader question | Form | Must show |
 | --- | --- | --- |
 | Is A better than B on the same items? | Difference with its interval against a zero line | n, pairs, interval name |
-| What is each system's level? | Dots with intervals on one scale | n and K per row |
+| What is each system's level? | Dots with intervals on one scale; % bars from zero when no interval is computed | n and K per row |
 | Does a config meet a latency threshold? | Per-run dots on a log axis with the threshold line | Requests per run, failures |
 | What is the latency distribution? | ECDF or CCDF per config | Failures as mass at the right edge |
 | Where does load saturate? | Percentiles against offered load, with aligned throughput and error panels | Achieved against target rate; tail counts per step |
@@ -20,12 +20,13 @@ Choose the form from the question the reader brings to the chart, then put on th
 
 ## Rules
 
+- Choose between dots and bars by whether the claim rests on an interval. A claim that one system is above another or above a threshold beyond chance is drawn as point and range, with the interval named in the caption. A rate shown without an interval, such as a pass rate averaged over three runs, is a % bar from zero with its value at the bar end and its denominator stated once.
 - One main chart answers the decision question and sits under the conclusion. Secondary views follow the evidence table.
 - Aligned panels replace a dual axis: latency and throughput share the x axis, each with its own y.
 - Facet by a differing condition before adding hues; more than about six series on one panel stop being comparable.
 - Every chart has its numbers in a table; the evidence table serves when it holds them.
 - A chart whose question no claim in the report asks is cut.
 
-Dashboard encodings, selections, and leaderboards stay with `insight-dashboard`, whose data-and-comparison reference holds them.
+The forms here are drawn with `gigio-figures` when installed: its point and range, evaluation comparison, score against cost, and before and after forms cover the common rows. Dashboard encodings, selections, and leaderboards stay with `insight-dashboard`, whose data-and-comparison reference holds them.
 
 See [sources](../sources.md).
