@@ -17,7 +17,9 @@ The result is a Notion page that its readers understand from the page alone, sto
 
 ## Reader and purpose
 
-Decide who reads the page and what they will do with it, and give the page one purpose. A decision record holds one decision and its status. The first block states the finding, decision, or current status, so a reader who stops there already has the answer; a summary under the title states that finding rather than announcing what the page covers.
+Decide who reads the page and what they will do with it, and give the page one purpose. A decision record holds one decision and its status. The title names the subject; when the database has a date property, the date stays out of the title. The first block or callout states the substance of the work: what was decided or found, and what it means for the product, research, or evaluation it belongs to. A reader who stops there already has the answer, so it never introduces the page or the meeting, as in "a meeting to share X and gather opinions".
+
+The reader, not the medium, sets how deep the page goes. When the owner reads it to steer work in progress, keep the evidence, the computed numbers behind each caveat, and the intervals beside the claims they bound, in toggles when long. When the page shares a result with a team, keep the conclusion, the main figure, and the next actions; each limit becomes the strength of the claim it limits, such as "in one run", and the evidence is a link to the full report. A Claude artifact is often the working copy and a Notion page often the shared one, but neither always is.
 
 Write for a reader who did not see the work. A page written at the end of a long session absorbs what the session used: local file paths, run and experiment IDs, aliases coined during the work, PR numbers, model nicknames, and phrases such as "as discussed above". Replace each with the standard term or full name, the result itself, or a link the page's readers can open, and define a project-local term where it first appears. When the reader needs a file, upload it to the page instead of describing where it sits on the writer's machine.
 
@@ -25,9 +27,9 @@ Sibling pages set the language, heading levels, and table style. They do not set
 
 ## Draft, cut, publish
 
-For a new page or a substantial rewrite, write the draft as plain Markdown in a scratch file and convert it to Notion markup only when the text is settled. Composing prose inside a tool-call string, between tags, leaves no point at which the text is reread before readers see it. Make one cut pass over the draft: remove sentences whose removal loses nothing, such as a restated request, an announcement of what follows, a recap, or a closing outlook; give each evaluative adjective the number behind it or drop it; give each qualifier its condition or drop it. Keep the reasoning, mechanism, and conditions a reader needs to trust the result. When copydesk is installed, its draft checker `check_draft.py` flags session references and padding, and its cold-reader pass shows what the conversation supplied that the page does not. A small edit to an existing page goes straight to `update_content`.
+For a new page or a substantial rewrite, write the draft as plain Markdown in a scratch file and convert it to Notion markup only when the text is settled. Composing prose inside a tool-call string, between tags, leaves no point at which the text is reread before readers see it. Make one cut pass over the draft and ask of each sentence whether the reader would understand the substance of the work less without it; if not, cut it. That removes a restated request, an announcement of what follows, a recap, a closing outlook, and hedged phrasing that avoids responsibility. It also removes notes on sources, the writing process, or transcript correction, such as "names in the automatic transcript were checked against Slack and the repository". Do not gather evidence, limitations, or rationale into a section of their own or point to them in passing. Give each evaluative adjective the number behind it or drop it. Keep the reasoning, mechanism, and conditions a reader needs to trust the result inside the sentences that state it. When copydesk is installed, its draft checker `check_draft.py` flags session references and padding, and its cold-reader pass shows what the conversation supplied that the page does not. A small edit to an existing page goes straight to `update_content`.
 
-Show the complete draft in chat first when the user asked for a draft, the destination is a guess, the page belongs to someone else and editing it was not authorized, the edit would delete child pages or databases, or a mention could notify someone the user did not name. Otherwise the request is the grant. On someone else's page, `notion-create-suggested-edit` proposes a change the owner can accept; it needs a Business or Enterprise plan. Without a working Notion connection, deliver the page as Notion Markdown and say that nothing was published.
+Show the complete draft in chat first when the user asked for a draft, the destination is a guess, the page belongs to someone else and editing it was not authorized, the edit would delete child pages or databases, or a mention could notify someone the user did not name. Otherwise the request is the grant. A rewrite that changes the structure of an existing page or of a set of pages, such as new sections, a new template, or merged pages, starts with two or three alternatives as private Notion drafts (`creation_mode: "draft"`); apply the one the owner picks. On someone else's page, `notion-create-suggested-edit` proposes a change the owner can accept; it needs a Business or Enterprise plan. Without a working Notion connection, deliver the page as Notion Markdown and say that nothing was published.
 
 ## Blocks
 
@@ -39,6 +41,7 @@ Formatting costs the writer one tag and costs every reader attention, so each bl
 - Headings carry information with the key words first, stop at H3, and do not sit over a single short paragraph.
 - Use at most one callout. Bold only a few terms on a page. Leave out emoji in headings, dividers between sections that already have headings, a table of contents on a short page, and an icon or cover the sibling pages do not have.
 - Add an image when a figure carries a result the text cannot. Upload it rather than leaving a path, and re-upload it when its labels or numbers change.
+- A figure's form, colors, labels, and rendering come from `gigio-figures` when installed. The image caption is one line saying what the figure shows and its n; the conclusion is the sentence above the figure, not a title inside it.
 
 Before writing Notion markup in a session, read the specification at `notion://docs/notion-flavored-markdown-spec` through `notion-fetch`. [Notion Markdown behavior](references/notion-markdown.md) has the current syntax for these blocks, the upload flow, and how the server rewrites what it receives; read it before a structural edit, an image change, or an edit that failed to match.
 
@@ -56,7 +59,7 @@ The server converts some legacy syntax and reports it in `warnings`, but stores 
 
 - every block meant to sit inside a toggle, callout, column, or tab is inside it, and no tag or attribute text appears literally;
 - images, child pages, and databases match the pre-edit fetch by count;
-- the first block states the result, and no local paths, run IDs, private aliases, or session references remain;
+- the title holds no date the database already records, the first block states the result, and no local paths, run IDs, private aliases, session references, or notes on sources and process remain;
 - numbers match their sources, links open for the page's readers, and people meant as mentions are mentions.
 
 Fix what fails and fetch again. Report tool warnings to the user. A text edit that returned no warnings needs no extra fetch.

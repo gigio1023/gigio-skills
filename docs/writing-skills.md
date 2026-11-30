@@ -5,8 +5,9 @@ Use these capabilities for the requested task. Installing them does not create a
 | Capability | Responsibility |
 | --- | --- |
 | `copydesk` | Own writing and revision, meaningful explanations, Korean clarity, and precise English; provide shared writing principles to PR, issue, and Notion page workflows |
-| `write-notion` | Own the genre choice, Notion page layout and toggles, people references, tables, figure upload, editing mechanics, and the re-fetch check; take a design doc's sections from `design-doc` and sentence-level writing from `copydesk` |
-| `results-report` | Settle what a report of measured results may claim and at what strength, the data's traps, the chart for each claim, and the headline; `copydesk` then writes the sentences |
+| `write-notion` | Own the genre choice, Notion page layout and toggles, people references, tables, figure upload, editing mechanics, and the re-fetch check; take a design doc's sections from `design-doc`, sentence-level writing from `copydesk`, and the look of figures from `gigio-figures` when installed |
+| `results-report` | Settle what a report of measured results may claim and at what strength, the data's traps, the chart for each claim, and the headline; `copydesk` then writes the sentences and `gigio-figures`, when installed, draws the charts |
+| `gigio-figures` ([Gigio Figures](https://github.com/gigio1023/gigio-figures), installed separately) | Own the look of every figure and chart in Notion, artifacts, PDF, and repository documents: form, color, type, labels, denominators, captions, and rendering |
 | `insight-dashboard` | Design a useful initial comparison and keep data definitions, selections, values, commentary, and exports consistent |
 | Official `shadcn` skill | Implement shadcn/ui using upstream project-aware guidance |
 | `share-internal-doc` | Merged into `copydesk` on 2026-09-24 as its sharing-and-delivery reference; retired from Gigio Pack |

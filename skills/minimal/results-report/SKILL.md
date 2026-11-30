@@ -8,7 +8,7 @@ description: >
 
 Turn measured results into a report whose every claim, number, and chart is one the data supports at the strength stated. The skill covers the step between computed numbers and prose for any measurement: eval scores, model comparisons, latency and throughput under load, capacity and sizing figures such as how many GPUs or replicas a load needs, cost, and judge agreement. It decides what each claim rests on, which traps the data has, which method and chart carry each claim, and how the report is ordered and checked. It gives no launch or hold verdict; that belongs to `evaluation-audit`.
 
-Neighbors keep their detail. `evaluation-analysis` computes clustered and paired intervals from per-item eval rows, `load-testing` runs tests and owns the step-table rules, `copydesk` owns sentences, and a chart style skill, when the harness provides one, owns palette and mark styling. A review request returns findings instead of a rewrite. A short chat answer that reports results uses the frame, the traps, and the claim words, and skips the report structure. The medium follows the request.
+Neighbors keep their detail. `evaluation-analysis` computes clustered and paired intervals from per-item eval rows, `load-testing` runs tests and owns the step-table rules, `copydesk` owns sentences, and `gigio-figures`, when installed, owns how every chart looks: form construction, palette, type, labels, denominators, and rendering. A review request returns findings instead of a rewrite. A short chat answer that reports results uses the frame, the traps, and the claim words, and skips the report structure. The medium follows the request.
 
 ## Working notes come before prose
 
@@ -46,7 +46,7 @@ Fewer than about 10 observations above a percentile support neither a pass nor a
 
 ## Method and chart
 
-Read [interval choice](references/methods/interval-choice.md) when a claim needs an interval or a test, and [resolution](references/methods/resolution.md) when a result is inconclusive or the report would say "no difference". Read [charts by question](references/charts/by-question.md) to choose the form for each reader question and [encoding and captions](references/charts/encoding-and-captions.md) for what the marks, intervals, and captions must say. This skill decides the question, the quantity on each axis, the mark unit, the uncertainty encoding, scales, reference lines, facets, and captions; a chart style skill, when present, decides the rest.
+Read [interval choice](references/methods/interval-choice.md) when a claim needs an interval or a test, and [resolution](references/methods/resolution.md) when a result is inconclusive or the report would say "no difference". Read [charts by question](references/charts/by-question.md) to choose the form for each reader question and [encoding and captions](references/charts/encoding-and-captions.md) for what the marks, intervals, and captions must say. This skill decides the question, the quantity on each axis, the mark unit, the uncertainty encoding, scales, reference lines, facets, and captions; `gigio-figures`, when installed, decides how they look.
 
 Delete from the report every interval, test, bound, or fit that no decision sentence in the report uses; computing it in the notes is fine.
 

@@ -1,7 +1,7 @@
 ---
 name: frontend-design
 description: >
-  Use for frontend work that can change what users perceive or operate: components, pages, layout, styling, responsive behavior, forms, data views and the interface of a dashboard or analysis report, interface states, motion, accessibility, visual assets, and UI review. Includes user-visible frontend bug fixes. Phrases include "build this page", "fix this layout", "review this UI", "화면 만들어줘", and "UI 고쳐줘". NOT for backend-only work or frontend configuration and data changes with no interface effect. NOT for deciding what a dashboard or analysis report compares, its metrics, denominators, selection behavior, and explanatory text (insight-dashboard), or technical figures (technical-figure, when installed).
+  Use for frontend work that can change what users perceive or operate: components, pages, layout, styling, responsive behavior, forms, data views and the interface of a dashboard or analysis report, interface states, motion, accessibility, visual assets, and UI review. Includes user-visible frontend bug fixes. Phrases include "build this page", "fix this layout", "review this UI", "화면 만들어줘", and "UI 고쳐줘". NOT for backend-only work or frontend configuration and data changes with no interface effect. NOT for deciding what a dashboard or analysis report compares, its metrics, denominators, selection behavior, and explanatory text (insight-dashboard), or static figures and charts (gigio-figures, when installed).
 ---
 
 # Frontend Design

@@ -208,7 +208,7 @@ These repositories are versioned on their own and are not installed with this pa
 
 | Repository | Skills | Adds |
 | --- | --- | --- |
-| [Gigio Figures](https://github.com/gigio1023/gigio-figures) | `technical-figure`, `eli5-figure`, `drawio-diagram` | Technical figures rendered and linted in light and dark, simple figures on request, and draw.io files |
+| [Gigio Figures](https://github.com/gigio1023/gigio-figures) | `gigio-figures` | One look for every figure and chart in Notion, artifacts, PDF, and repository docs: forms by claim, one accent with gray comparisons, captions, and 2x PNG rendering |
 | [Game Studio](https://github.com/gigio1023/game-studio) | `game-direction`, `game-production`, `game-review` | Direction, production, and review across a game's lifecycle |
 | [Godot Best Practice](https://github.com/gigio1023/godot-best-practice) | `godot-best-practice` | Godot implementation and review grounded in the project's engine version |
 | [Unity Game Development](https://github.com/gigio1023/unity-game-dev-skill) | `unity-game-dev` | Unity gameplay implementation and review |

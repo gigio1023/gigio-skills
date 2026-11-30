@@ -13,7 +13,7 @@ Read when interpreting a check report, changing the stylesheet, or reading the r
 | Radius | 4 px table stripes and code, 8 px cards, 12 px figure panels |
 | Separation | Surface fills, spacing, and radius; tables alternate row fills; no borders, rules, dashed separators, shadows, or gradients |
 
-All values live in `assets/note.css`; the charts read the `:root` tokens through the builder, so a token change restyles both. The palette and type values follow the maintainer's figure tokens in `technical-figure`; the contrast values below were computed from them.
+All values live in `assets/note.css`; the charts read the `:root` tokens through the builder, so a token change restyles both. The palette and type values follow the maintainer's figure tokens of 2026-10, which predate `gigio-figures`; the contrast values below were computed from them.
 
 ## Checks
 
