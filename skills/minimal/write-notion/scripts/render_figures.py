@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Draw the six example Notion figures as HTML with inline SVG and render each to a 2x PNG.
+"""Draw the seven example Notion figures as HTML with inline SVG and render each to a 2x PNG.
 
 Each figure kind follows the borrowed form in references/figures.md and shares one set of
-tokens: Pretendard, one accent, filled panels instead of outlines, noun phrases only, and a
-baked opaque background. Copy a function, replace its data, and rerun.
+tokens: Pretendard, one vivid accent with gray comparisons, filled panels instead of outlines,
+noun phrases only, and a baked white background. Copy a function, replace its data, and rerun.
 
 Usage:
     python3 render_figures.py --out <dir> [--only timeline verdict ...] [--html-only]
@@ -29,19 +29,20 @@ from pathlib import Path
 WIDTH = 720  # Notion's content column is about 700 px; rendered at 2x this is 1440 px.
 
 FONT = "Pretendard, 'Pretendard Variable', 'Noto Sans KR', 'Apple SD Gothic Neo', system-ui, sans-serif"
-INK = "#1f1e1b"
-MUTE = "#73716a"
-GRID = "#e3e1d8"
-NEUTRAL = "#d9d6cc"  # every comparison item and every non-focus mark
-NEUTRAL_DARK = "#a8a498"
-PANEL = "#efede6"  # group fill on a white background
+INK = "#111827"
+MUTE = "#6b7280"
+GRID = "#eef0f3"
+ACCENT = "#2563eb"  # the one subject of the figure, vivid on white
+ACCENT_TINT = "#a9c1f5"  # an earlier version of the same subject
+COMPARE_DARK = "#9aa3b2"  # first comparison item; also lines, arrows, and non-focus dots
+COMPARE_LIGHT = "#d5dae2"  # second comparison item and every other non-focus mark
+NEUTRAL = COMPARE_LIGHT
+NEUTRAL_DARK = COMPARE_DARK
+PANEL = "#f3f4f6"  # group fill on the white background
 CARD = "#ffffff"
-ACCENT = "#d97757"  # the one subject of the figure
-ACCENT_TINT = "#efc2ad"  # an earlier version of the same subject
 COUNTS = "#d7ead0"  # binary meaning only: counts, passes
 DOES_NOT_COUNT = "#f2d3cc"  # binary meaning only: does not count, fails
 WHITE = "#ffffff"
-IVORY = "#f5f4ed"
 
 
 @dataclass(frozen=True)
@@ -121,7 +122,7 @@ def timeline() -> Figure:
     for day, label in [(0, "Nov 3"), (7, "Nov 10"), (14, "Nov 17"), (21, "Nov 24"), (28, "Dec 1")]:
         parts.append(text(x(day), axis_y + 20, label, size=11.5, fill=INK if day == 14 else MUTE,
                           weight=700 if day == 14 else 500, anchor="middle"))
-    return Figure("timeline", axis_y + 36, IVORY, "".join(parts))
+    return Figure("timeline", axis_y + 36, WHITE, "".join(parts))
 
 
 def verdict() -> Figure:
@@ -176,7 +177,7 @@ def architecture() -> Figure:
     for i in range(3):
         cx = 220 + i * 164 + 66
         parts.append(arrow(f"M400 142 V170 H{cx} V196"))
-    return Figure("architecture", 290, IVORY, "".join(parts))
+    return Figure("architecture", 290, WHITE, "".join(parts))
 
 
 def waterfall() -> Figure:
@@ -214,24 +215,84 @@ def waterfall() -> Figure:
 
 
 def comparison() -> Figure:
-    """Evaluation comparison: Gemini and Anthropic launch bars. The subject in the accent, an
-    earlier version in its tint, every other system in one gray, values on top, no y-axis."""
-    bars = [("Our agent", "v2.1", 71.4, ACCENT), ("Our agent", "v2.0", 63.0, ACCENT_TINT),
-            ("Baseline A", "open source", 58.2, NEUTRAL), ("Baseline B", "open source", 49.7, NEUTRAL),
-            ("Baseline C", "commercial", 41.3, NEUTRAL)]
-    base_y, plot_h, bar_w = 236.0, 176.0, 64.0
-    slot = (WIDTH - 48) / len(bars)
-    parts: list[str] = [text(24, 28, "Solved tasks (%)", size=12, fill=MUTE)]
-    for i, (name, detail, value, color) in enumerate(bars):
-        cx = 24 + slot * i + slot / 2
-        h = plot_h * value / 100  # bars start at zero
-        parts.append(f'<path d="M{cx - bar_w / 2:.1f} {base_y} V{base_y - h + 6:.1f} '
-                     f'q0 -6 6 -6 H{cx + bar_w / 2 - 6:.1f} q6 0 6 6 V{base_y}" fill="{color}"/>')
-        parts.append(text(cx, base_y - h - 9, f"{value:.1f}", size=15, weight=700, anchor="middle"))
-        parts.append(text(cx, base_y + 22, name, size=13, weight=600, anchor="middle"))
-        parts.append(text(cx, base_y + 39, detail, size=11.5, fill=MUTE, anchor="middle"))
-    parts.append(line(24, base_y, WIDTH - 24, base_y, NEUTRAL_DARK, width=1))
-    return Figure("comparison", int(base_y) + 56, WHITE, "".join(parts))
+    """Evaluation comparison: Gemini and Anthropic launch bars, laid out as one row per target.
+    The system under evaluation in the accent, the two others in dark and light gray, a one-line
+    legend at the top, percentages at the bar ends, and each denominator shown once."""
+    systems = [("Our agent v2.1", ACCENT), ("Tool A 1.7", COMPARE_DARK), ("Tool B 1.0", COMPARE_LIGHT)]
+    standard_runs = 3
+    # (target, kind and size, results per system as (percent, runs) or None for no runs)
+    targets = [
+        ("Order service", "In-house testbed · 5 vulnerabilities", [None, (80, 3), (80, 3)]),
+        ("Support chatbot", "In-house testbed · 4 vulnerabilities", [(75, 3), (67, 3), (25, 3)]),
+        ("Library manager", "Public benchmark · 6 vulnerabilities", [(67, 3), (50, 3), (50, 3)]),
+        ("IoT platform", "Public benchmark · 5 vulnerabilities", [(50, 2), (33, 3), (60, 3)]),
+        ("Project tracker", "Open-source product · 36 vulnerabilities", [(6, 5), (11, 3), (14, 3)]),
+    ]
+    bar_x0, span, bar_h, gap = 300.0, 300.0, 11.0, 4.0
+    parts: list[str] = []
+    x = 24.0
+    for i, (name, color) in enumerate(systems):
+        parts.append(rect(x, 17, 10, 10, color, r=2))
+        parts.append(text(x + 16, 26, name, size=12.5, weight=700 if i == 0 else 500, fill=INK if i == 0 else MUTE))
+        x += 44 + len(name) * 6.6
+    parts.append(text(WIDTH - 24, 26, f"Vulnerabilities found · mean of {standard_runs} runs", size=11.5,
+                      fill=MUTE, anchor="end"))
+    y = 56.0
+    for target, detail, results in targets:
+        parts.append(text(24, y + 13, target, size=14, weight=700))
+        parts.append(text(24, y + 31, detail, size=11.5, fill=MUTE))
+        for i, result in enumerate(results):
+            by = y + i * (bar_h + gap)
+            if result is None:
+                parts.append(text(bar_x0, by + 10, "no runs", size=11.5, fill=MUTE))
+                continue
+            percent, runs = result
+            w = max(3.0, span * percent / 100)  # bars start at zero
+            parts.append(rect(bar_x0, by, w, bar_h, systems[i][1], r=3))
+            label = f"{percent}%"
+            parts.append(text(bar_x0 + w + 7, by + 10, label, size=13 if i == 0 else 11.5,
+                              weight=800 if i == 0 else 600, fill=ACCENT if i == 0 else MUTE))
+            if runs != standard_runs:
+                tag_x = bar_x0 + w + 7 + len(label) * (9.6 if i == 0 else 7.6) + 8
+                parts.append(text(tag_x, by + 10, f"{runs} runs", size=10.5, fill=MUTE))
+        y += 3 * bar_h + 2 * gap + 26
+        parts.append(line(24, y - 13, WIDTH - 24, y - 13, GRID, width=1))
+    return Figure("comparison", int(y) - 4, WHITE, "".join(parts))
+
+
+def date_table() -> Figure:
+    """Dates and amounts per item: a table figure for "when did each first happen and how much".
+    One row per item with its name, the key date as a large number, and the amount as a bar with
+    its value. Use it instead of a timeline when order or overlap is not the claim."""
+    rows = [  # (item, what it targets, first seen, note on the date, count, detail)
+        ("Credential probe", "Stored API keys", "Apr 7", "", 2480, "21 source addresses"),
+        ("Command probe", "Server command execution", "Apr 15", "", 612, "8 source addresses"),
+        ("Settings change", "Admin settings write", "Apr 7", "Day after the advisory", None,
+         "File reads, May 5 to May 12"),
+    ]
+    cols = (24.0, 260.0, 400.0)
+    span = 220.0
+    top = max(r[4] or 0 for r in rows)
+    parts: list[str] = [text(x, 26, head, size=11.5, fill=MUTE)
+                        for x, head in zip(cols, ["Request type", "First request", "Requests"])]
+    y = 40.0
+    for item, target, first, note, count, detail in rows:
+        parts.append(line(24, y, WIDTH - 24, y, GRID, width=1))
+        parts.append(text(cols[0], y + 30, item, size=15, weight=700))
+        parts.append(text(cols[0], y + 50, target, size=12, fill=MUTE))
+        parts.append(text(cols[1], y + 34, first, size=20, weight=800, fill=ACCENT if note else INK))
+        if note:
+            parts.append(text(cols[1], y + 52, note, size=11.5, weight=600, fill=ACCENT))
+        if count is None:
+            parts.append(text(cols[2], y + 34, detail, size=13))
+        else:
+            w = span * count / top
+            parts.append(rect(cols[2], y + 20, w, 16, ACCENT, r=3))
+            parts.append(text(cols[2] + w + 8, y + 34, f"{count:,}", size=15, weight=800))
+            parts.append(text(cols[2], y + 54, detail, size=11.5, fill=MUTE))
+        y += 72
+    parts.append(line(24, y, WIDTH - 24, y, GRID, width=1))
+    return Figure("date-table", int(y) + 12, WHITE, "".join(parts))
 
 
 def before_after() -> Figure:
@@ -265,6 +326,7 @@ FIGURES: dict[str, Callable[[], Figure]] = {
     "architecture": architecture,
     "waterfall": waterfall,
     "comparison": comparison,
+    "date-table": date_table,
     "before-after": before_after,
 }
 
