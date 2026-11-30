@@ -9,8 +9,9 @@ description: >
   real", "eval 결과 분석해줘", "두 모델 비교해줘", "카테고리별 차이 봐줘". NOT for
   designing or sizing an eval (evaluation-design), a launch, hold, or report
   verdict (evaluation-audit), campaign run state (evaluation-operations),
-  designing a training or serving comparison (ml-experiment), or a
-  dashboard's views (insight-dashboard).
+  designing a training or serving comparison (ml-experiment), a
+  dashboard's views (insight-dashboard), or the reader-facing report
+  written from the numbers (results-report).
 ---
 
 # Evaluation Analysis
@@ -96,6 +97,6 @@ The analysis note states, at the length the decision needs:
 - the noise split when items have more than one sample;
 - the command, input file and revision, and script version that regenerate the numbers.
 
-A table or dashboard built from these numbers keeps their intervals and denominators; insight-dashboard decides how it presents them.
+A table or dashboard built from these numbers keeps their intervals and denominators; insight-dashboard decides how it presents them. A reader-facing report built from them belongs to results-report, which settles claim strength, charts, and the headline.
 
 Read [sources](references/sources.md) when maintaining this package.
