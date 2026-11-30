@@ -2,10 +2,10 @@
 
 Read when writing a full report. A short chat answer keeps the first and fourth items and drops the rest.
 
-1. **Conclusion.** The answer to the decision question, the condition it depends on, and the strength word, with one number per claim. An evidence line under it gives n, K, the interval, and the exclusions.
+1. **Conclusion.** The answer to the decision question, the condition it depends on, and the strength word, with one number per claim. This is the whole first screen. An evidence line under it gives n, K, the interval, and the exclusions.
 2. **Main chart.** The one chart that answers the decision question, with a complete caption.
 3. **Evidence table.** One row per compared row: values, n, K, interval, failures, and the conditions columns (model id, route, effort, hardware, config, date). Every prose number traces to this table.
-4. **Limits on the claim.** Only the traps that apply to this data, each with its computed number, placed beside or right after the claim it limits. A caveat appears once.
+4. **Limits on the claim.** Only the traps that change a claim, each as one sentence with its number, beside or right after the claim it limits. A caveat appears once. The trap ledger and trap tables stay in the working notes; a reader who asks for them gets them in an appendix after the methods.
 5. **Secondary views.** Distributions, per-run values, per-category results, ramps.
 6. **Not measured.** Conditions the decision needs and the data lacks, each with the run that would close it.
 7. **Open questions.** Decisions the reader must make, phrased as questions, such as whether a borderline result is enough for this decision.

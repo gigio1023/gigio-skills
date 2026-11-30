@@ -1,6 +1,6 @@
 # Interval Choice
 
-Read when a claim needs an interval or a test. The design sets the estimand and the unit; the sample size then sets how the interval is built. For per-item eval rows, `evaluation-analysis` runs the computation and holds the derivations.
+Read when a claim needs an interval or a test. The design sets the estimand and the unit; the sample size then sets how the interval is built. For per-item eval rows, `evaluation-analysis` runs the computation and holds the derivations. Compute freely in the notes; an interval or test reaches the report only when a decision sentence uses it.
 
 | Data and design | Estimate and interval | Source |
 | --- | --- | --- |

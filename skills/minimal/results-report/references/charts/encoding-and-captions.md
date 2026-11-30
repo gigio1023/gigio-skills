@@ -24,6 +24,6 @@ Read when drawing any chart that carries an estimate, an interval, a distributio
 
 ## Render and look
 
-Render the chart in the delivered medium and look at it: labels legible at the delivered size, nothing clipped, the threshold visible, the log scale stated, light and dark readable when the medium has both. A chart style skill, when the harness provides one, sets palette, mark styling, interaction, and accessibility; this file sets what the marks mean.
+Render the chart in the delivered medium and look at it: labels legible at the delivered size, nothing clipped, no table or chart cut off at the right edge at desktop width, the threshold visible, the log scale stated, light and dark readable when the medium has both. A chart style skill, when the harness provides one, sets palette, mark styling, interaction, and accessibility; this file sets what the marks mean.
 
 See [sources](../sources.md).

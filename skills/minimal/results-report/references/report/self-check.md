@@ -13,18 +13,19 @@ Run before delivery, against the working notes and the rendered output. Record t
 
 - Every prose number comes from one computed table, and the headline numbers were recomputed from the rows rather than copied from a summary. [`evaluation-audit` "headline recomputes"]
 - Each summary sentence maps to a table row or figure, with the condition named on both sides of a comparison.
-- Each strength word matches its evidence in the headline-and-claims table.
+- Each strength word matches its evidence in the strength table of `SKILL.md`.
 - Each caveat applies to this data and carries its number; the others are deleted.
-- Each interval or test shown supports a claim; none is "for reference".
+- Delete every interval, test, bound, fit, or prediction band that no decision sentence in the report uses, even when it was computed correctly. Examples to delete: a bound over the requests of one run, a permutation test over three runs per side, a regression fitted through a handful of steps. They stay in the notes if useful.
+- A single run carries "observed in one run" or "measured once"; no single run is "demonstrated".
 - Each derived number is marked as derived wherever it appears, including tiles and chart points.
 
 ## Headline
 
-- The headline holds no test name, p-value, or bracketed interval. Count them in the first screen; the count is zero.
+- The first screen holds only the answer, the deciding condition, and the strength word. Count test names, p-values, bracketed intervals, and trap tables in it; the count is zero.
 - Quoted alone, the headline is still true.
 
 ## Render
 
-- The page or chart was rendered in the delivered medium and viewed, not only generated: labels legible, nothing clipped, threshold visible, captions complete, log scales named. A local headless render counts when no viewer is available.
+- The page or chart was rendered in the delivered medium and viewed, not only generated: labels legible, nothing clipped, no table cut off at the right edge at desktop width (about 1,280 px) and no page-wide horizontal scroll, threshold visible, captions complete, log scales named. A wide table gets fewer columns, wrapped headers, or its own scroll container. A local headless render counts when no viewer is available.
 
 This is a consistency check of the report against its data. A verdict on whether the result may inform a decision belongs to `evaluation-audit`.

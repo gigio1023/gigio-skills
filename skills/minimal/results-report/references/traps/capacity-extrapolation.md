@@ -10,7 +10,7 @@ If the computed number shows the trap does not apply, write nothing about it.
 
 - Every number in the report is measured, derived, or assumed. A derived number carries its formula, inputs, and assumption beside it, such as "about 3 replicas: 120 users ÷ 40 per replica, assuming linear scaling, which was not tested". [`load-testing`]
 - A derived number never appears as a headline value, a KPI tile, or a chart point drawn with the same mark as measured values. The reader of a tile cannot see the assumption.
-- Between tested points, report the bracket: "met the budget at 32 users, missed it at 48". A crossing fitted between them is a derived number and is labelled as one.
+- Between tested points, report the bracket: "met the budget at 32 users, missed it at 48". A crossing fitted between them is a derived number and is labelled as one. A regression or prediction band through a handful of steps from one run adds no evidence the bracket lacks and stays in the notes.
 - Beyond the tested range, label the figure an extrapolation and give a range that reflects the assumption, not a single value.
 - Throughput and latency logged by an evaluation run are not capacity evidence. [`load-testing`]
 - Conversions between concurrency and arrival rate by Little's law are derived; show both units and the mean latency used. [`load-testing`, Little]

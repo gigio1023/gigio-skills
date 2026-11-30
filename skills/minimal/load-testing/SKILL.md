@@ -1,7 +1,7 @@
 ---
 name: load-testing
 description: >
-  Design, run, and interpret load, stress, and capacity tests of a service or model-serving endpoint: a workload model drawn from representative traffic, stepped concurrency or arrival-rate ramps, latency percentiles and errors per step, the saturation point, and the operating point that meets a latency budget. Use for "load test", "stress test", "how many RPS can it handle", "p95 under load", "capacity", "QPS", "부하 시험", "부하 테스트", "동시 요청 몇 개까지", or "몇 QPS까지 버텨". Sends load only on request, and only to systems the user owns or operates. NOT for finding why something got slower (bug-diagnosis), comparing serving configurations for model quality or choosing a pinned-revision serving setup without load (ml-experiment), or evaluation runs (evaluation-design, evaluation-operations).
+  Design, run, and interpret load, stress, and capacity tests of a service or model-serving endpoint: a workload model drawn from representative traffic, stepped concurrency or arrival-rate ramps, latency percentiles and errors per step, the saturation point, and the operating point that meets a latency budget. Use for "load test", "stress test", "how many RPS can it handle", "p95 under load", "capacity", "QPS", "부하 시험", "부하 테스트", "동시 요청 몇 개까지", or "몇 QPS까지 버텨". Sends load only on request, and only to systems the user owns or operates. NOT for finding why something got slower (bug-diagnosis), comparing serving configurations for model quality or choosing a pinned-revision serving setup without load (ml-experiment), evaluation runs (evaluation-design, evaluation-operations), or a report or GPU and replica sizing answer written from results already collected (results-report).
 ---
 
 # Load Testing

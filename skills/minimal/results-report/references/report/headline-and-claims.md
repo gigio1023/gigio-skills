@@ -4,20 +4,18 @@ Read when writing the conclusion or any sentence that states a result.
 
 ## Strength words
 
-| Word in prose | Evidence required |
-| --- | --- |
-| Measured | Observed in the stated runs, with n and K |
-| Held in every run | K of 3 or more, all on one side, margin larger than the run-to-run range |
-| Demonstrated | A stated statistical criterion is met, such as the bound on the exceedance rate |
-| Borderline, not resolved | The point estimate passes and the bound does not, or 2 or fewer observations flip the verdict |
-| Derived | Computed from measurements under a stated assumption |
-| Not measured | No data under the stated condition |
+The strength table in `SKILL.md` is the one definition. Two cases need care.
 
-Synthetic borderline case: 2 of 79 requests over the threshold is 2.5%, within the 5% a p95 target allows, while the one-sided 95% upper bound on the exceedance rate is 7.8%. The sentence is "met the p95 target on the point estimate; 79 requests are too few to demonstrate it".
+- A single run supports "observed in one run" or "measured once" however many requests it holds. Requests inside one load-test run, above all a closed-loop run, are not independent units for a claim about the configuration, so no bound, test, or fit over them makes the run "demonstrated".
+  - Wrong: "A single closed-loop run demonstrated that 2 replicas serve 120 users within budget (Clopper-Pearson upper bound 1.9%)." / "1회 실행으로 120명 처리가 입증되었다."
+  - Right: "In one closed-loop run, 2 replicas kept p95 under 2 s at 120 users. Two more runs would show whether it holds." / "1회 실행에서 2대로 120명 기준 p95 2초 이내를 관측했다."
+- "Demonstrated" needs a criterion stated before the data was read and met over independent units: items sampled independently, or 3 or more independent runs.
+
+Synthetic borderline case: 2 of 79 requests over the threshold is 2.5%, within the 5% a p95 target allows, while the one-sided 95% upper bound on the exceedance rate is 7.8%. The sentence is "met the p95 target on the point estimate; 79 requests are too few to show it".
 
 ## Verbs that claim more
 
-"Verified", "confirmed", "validated", "proven", and "guaranteed" appear only with the criterion and its result beside them: "met the 2 s p95 target in all 3 runs" says what "verified" would only assert. Their Korean equivalents, such as 검증, 확인, 보장, follow the same rule.
+"Verified", "confirmed", "validated", "proven", and "guaranteed" appear only with the criterion and its result beside them: "met the 2 s p95 target in all 3 runs" says what "verified" would only assert. Their Korean equivalents, such as 검증, 확인, 입증, 보장, follow the same rule.
 
 ## The headline
 
