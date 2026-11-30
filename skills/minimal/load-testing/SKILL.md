@@ -109,4 +109,4 @@ Write a short record where the project keeps such results:
 - limits of the claim and the next test that would extend it;
 - artifacts: script, command, and raw per-request results.
 
-Read [worked example](references/worked-example.md) when writing a first record or when the shape of the step table and its conclusion is unclear. Read [sources](references/sources.md) when maintaining this package.
+A report for readers built from this record, with its claims, charts, and headline, follows `results-report`; the rules above stay the source for the step table. Read [worked example](references/worked-example.md) when writing a first record or when the shape of the step table and its conclusion is unclear. Read [sources](references/sources.md) when maintaining this package.
