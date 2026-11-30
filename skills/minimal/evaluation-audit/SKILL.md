@@ -73,7 +73,7 @@ Use release mode when a result will reach a customer or another external reader;
 - the caveats that could mislead, stated before the result;
 - the provenance and license of the eval items, and whether this reader may receive them;
 - neutral framing: the measured behavior under the stated conditions, no ranking or generalization the measurement does not support, and per-category results that a single aggregate does not replace;
-- a hand-off of the writing: the audit supplies the verdict, tags, and caveats, and the requested writing skill or method writes the prose.
+- a hand-off of the writing: the audit supplies the verdict, tags, and caveats, and the requested writing skill or method writes the prose, which is `results-report` when installed.
 
 ## Report
 
