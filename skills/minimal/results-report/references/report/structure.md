@@ -17,7 +17,7 @@ Read when writing a full report. A short chat answer keeps the first and fourth 
 - A recommendation is labelled as a recommendation, and a candidate as a candidate, until the decision maker selects one.
 - Section names fit the content, such as "Latency against the 2 s target"; the list above fixes order, not headings.
 - Test names, p-values, and alternative estimates go to the methods section, where a reader who wants them finds them.
-- Parenthetical statistics inside sentences, such as "(3 runs, 600 requests each)", move to the evidence line or the table.
+- Parenthetical statistics inside sentences, such as "(3 runs, 400 requests each)", move to the evidence line or the table.
 - The report's language, register, and punctuation follow the writer's profile and `copydesk`.
 
 See [sources](../sources.md).

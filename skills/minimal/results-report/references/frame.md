@@ -15,7 +15,7 @@ Read before computing any difference. Write the frame in the working notes, 8 to
 
 ## Rules
 
-- An unstated criterion is recorded as an assumption and stated in the report. Synthetic example: "responses in about 3 seconds" is read as p95 at most 3 s, and the report says so.
+- An unstated criterion is recorded as an assumption and stated in the report. Synthetic example: "responses in under half a second" is read as p95 at most 0.5 s, and the report says so.
 - A choice made after seeing the data, such as a threshold, an excluded run, or a subgroup, is labelled post hoc. A plan written after looking at the data is not presented as written before.
 - An inherited summary, earlier draft, or worker report is a claim to check against the rows. Where it disagrees with the data, the data wins and the disagreement is noted for the reader of the earlier text.
 - Fields that the data does not supply are written as unknown, not filled from what a similar run usually shows.

@@ -11,7 +11,7 @@ The strength table in `SKILL.md` is the one definition. Two cases need care.
   - Right: "In one closed-loop run, 2 replicas kept p95 under 2 s at 120 users. Two more runs would show whether it holds." / "1회 실행에서 2대로 120명 기준 p95 2초 이내를 관측했다."
 - "Demonstrated" needs a criterion stated before the data was read and met over independent units: items sampled independently, or 3 or more independent runs.
 
-Synthetic borderline case: 2 of 79 requests over the threshold is 2.5%, within the 5% a p95 target allows, while the one-sided 95% upper bound on the exceedance rate is 7.8%. The sentence is "met the p95 target on the point estimate; 79 requests are too few to show it".
+Synthetic borderline case: 2 of 70 requests over the threshold is 2.9%, within the 5% a p95 target allows, while the one-sided 95% upper bound on the exceedance rate is 8.7%. The sentence is "met the p95 target on the point estimate; 70 requests are too few to show it".
 
 ## Verbs that claim more
 

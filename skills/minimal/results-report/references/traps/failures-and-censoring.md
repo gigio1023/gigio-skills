@@ -12,7 +12,7 @@ If the computed number shows the trap does not apply, write nothing about it.
 - A failed or timed-out request counts as taking at least the timeout.
   - When f is below 1 − q, recompute the percentile over all attempts with failures at the timeout, or state the direction of the bias.
   - When f is at or above 1 − q, the percentile is censored: write "at least T", the timeout, with no point value.
-- Synthetic example: 1 failure in 36 requests is 2.8%, above the 1% a p99 leaves, so that run's success-only p99 says nothing about its p99.
+- Synthetic example: 1 failure in 40 requests is 2.5%, above the 1% a p99 leaves, so that run's success-only p99 says nothing about its p99.
 - Unequal failure rates between compared rows are a finding, placed beside the latency comparison. A configuration with lower success-only latency and more timeouts may be the worse one. [`evaluation-analysis`]
 - In evals, a system that fails to answer hard items scores higher on the items it does answer. Report the items lost per system and where they fall. [`evaluation-analysis`]
 - Budget exhaustion, such as turns, tokens, or wall time running out, is its own outcome and is counted. [`evaluation-design`]
