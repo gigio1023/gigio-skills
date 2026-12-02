@@ -1,7 +1,7 @@
 ---
 name: gpu-rental
 description: >
-  Keep the ledger for rented GPUs, owned GPU hosts, and inference API spend: resources you created on Nebius, Runpod, and SkyPilot, spend to date, daily burn and monthly projection, start and stop records with reason and price, idle resources to stop after approval, checks before renting, which owned host to run on, and Nebius Token Factory spend. Use for "how much have I spent on GPUs", "내 nebius 자원 정리해줘", "runpod 얼마 썼어", "하루에 얼마 나가", "사내 GPU 현황", "어디서 돌릴까". NOT for running evaluations on spot capacity (spot-gpu-evaluation) or load tests (load-testing).
+  Keep the ledger for rented GPUs, owned GPU hosts, and inference API spend: resources you created on Nebius, Runpod, and SkyPilot, spend to date, daily burn and monthly projection, start and stop records with reason and price, idle resources to stop after approval, checks before renting, which owned host to run on, and Nebius Token Factory spend. Use for "how much have I spent on GPUs", "내 nebius 자원 정리해줘", "runpod 얼마 썼어", "하루에 얼마 나가", "사내 GPU 현황", "어디서 돌릴까".
 ---
 
 # GPU Rental
@@ -15,6 +15,7 @@ Account for compute the user pays for or shares: rented VMs and pods, the disks,
 
 ## Scope and authority
 
+- Operating an evaluation on spot capacity, with its restarter and holds, belongs to `spot-gpu-evaluation` when installed; this skill keeps the account-level view across providers.
 - Reads are free to run: resource lists, billing reads, audit events, price calculators, catalog reads, `nvidia-smi` over SSH.
 - Creating, starting, resizing, stopping, deleting, raising limits, and changing access spend money or lose data. Do them only on the user's approval of that resource and action; a status or cost question approves none of them. A stop the user asked for in general terms ("stop what I'm not using") still needs the list approved first.
 - On a shared account, act only on resources attributed to the user by the methods below. For anything else, the complete answer is the audit: what was checked, the ids, the cost, and the action for the owner to take.
