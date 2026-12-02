@@ -175,3 +175,11 @@ A skill refresh updates instructions and bundled assets. To activate the Codex r
 | None | `lead-delegate` in minimal | A lead session keeps planning and judgment and hands whole tasks to child sessions that own them end to end: what each side holds, the brief, the one-time report with evidence lines, acceptance checks, and per-harness session mechanics for Claude Code and Codex. |
 
 `orchestrate-subagents` keeps the choice of unit, packets, the dispatch loop, and merging results inside one session. `model-routing` keeps model and effort policy; the role table in `lead-delegate` is a default that a routing policy or user instruction overrides. `codex-delegate` keeps the launch, watch, and recovery of a detached Codex run.
+
+## GPU rental on 2026-12-02
+
+| Former name or set | Current name or set | Change |
+| --- | --- | --- |
+| None | `gpu-rental` in additional | A ledger for rented GPUs, owned GPU hosts, and inference API spend: attribution of resources to their creator, spend to date and burn, start and stop records, cleanup proposals that wait for approval, checks before renting, placement on owned hosts, and Token Factory usage estimates |
+
+`spot-gpu-evaluation` keeps the operation of an evaluation on capacity the provider can reclaim, including holds and the restarter; `gpu-rental` links to it for stopping spot nodes and owns the account-level view across providers. Provider plugins keep their own operations, such as Runpod's cost audit and pod lifecycle. It sits in the additional set because it needs cloud accounts and a local profile, which an installer may lack.

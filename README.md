@@ -21,7 +21,7 @@ A skill is one folder. `SKILL.md` holds the description an agent reads to decide
 </picture>
 
 - **Minimal set** `skills/minimal/`: 35 skills that cover the maintainer's recurring work. A minimal skill never requires an additional or external skill; it may mention one "when installed".
-- **Additional set** `skills/additional/`: 19 skills for the paper track, evaluation on spot GPUs, vulnerability reporting, release notes, by-name workflows, harness-specific delegation, and personal tools.
+- **Additional set** `skills/additional/`: 20 skills for the paper track, evaluation on spot GPUs, GPU rental accounting, vulnerability reporting, release notes, by-name workflows, harness-specific delegation, and personal tools.
 - **A set decides availability only.** Once installed, each skill's description and invocation settings decide when it runs. The minimal set reflects the maintainer's work, so choose sets and skills by your own.
 
 <picture>
@@ -80,6 +80,7 @@ An agent picks a skill from its description, so this table is for a person choos
 | Analyzing eval results | `evaluation-analysis` | `results-report`, `evaluation-audit`, `insight-dashboard` |
 | Reporting measured results: evals, latency, capacity, cost | `results-report` | `evaluation-analysis`, `load-testing`, `copydesk` |
 | Evaluations on spot GPUs | `spot-gpu-evaluation` | `evaluation-operations` |
+| Rented GPUs, owned hosts, and API spend | `gpu-rental` | `spot-gpu-evaluation` |
 | Load or a failing system | `load-testing`, `bug-diagnosis` | `design-doc` when the fix changes a design |
 | Documents, Notion pages, issues, PRs | `copydesk`, `write-notion`, `write-issue`, `draft-pr` | `review-panel` |
 | A release note for a new version | `release-notes` | `draft-pr` for the GitHub release, `write-notion` |
@@ -191,11 +192,12 @@ Grouped by kind of work, in the same order as the figures above. Open a group to
 </details>
 
 <details>
-<summary><b>Personal tools</b>: 4 additional</summary>
+<summary><b>Personal tools</b>: 5 additional</summary>
 
 | Skill | Set | Use it to |
 | --- | --- | --- |
 | [1password-cli](skills/additional/1password-cli/) | additional | Use the local macOS 1Password CLI for vault, secret, OTP, and environment workflows |
+| [gpu-rental](skills/additional/gpu-rental/) | additional | Keep a ledger of rented and owned GPUs and inference API spend: ownership, spend to date, burn, start and stop records, and placement |
 | [pdf-page-count](skills/additional/pdf-page-count/) | additional | Count PDF pages and check page limits |
 | [reddit-search](skills/additional/reddit-search/) | additional | Find Reddit threads and read full comment trees through the Arctic Shift archive |
 | [toss-portfolio-state](skills/additional/toss-portfolio-state/) | additional | Export a read-only Toss Invest portfolio snapshot |
