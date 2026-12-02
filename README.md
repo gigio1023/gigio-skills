@@ -20,7 +20,7 @@ A skill is one folder. `SKILL.md` holds the description an agent reads to decide
   <img src="docs/figures/readme/install-sets.light.png" width="720" alt="A skill package goes to skills/minimal only when it owns recurring work in the maintainer's own work, is picked by an ordinary request rather than only by name, and runs without an extra tool, account, or harness. Failing any test sends it to skills/additional. Examples: credo-paper-plan and credo-release are the paper track; credo-taste, credo-journal, and small-model-handoff are invoked by name; codex-delegate, 1password-cli, and toss-portfolio-state are bound to a harness or account.">
 </picture>
 
-- **Minimal set** `skills/minimal/`: 35 skills that cover the maintainer's recurring work. A minimal skill never requires an additional or external skill; it may mention one "when installed".
+- **Minimal set** `skills/minimal/`: 37 skills that cover the maintainer's recurring work. A minimal skill never requires an additional or external skill; it may mention one "when installed".
 - **Additional set** `skills/additional/`: 20 skills for the paper track, evaluation on spot GPUs, GPU rental accounting, vulnerability reporting, release notes, by-name workflows, harness-specific delegation, and personal tools.
 - **A set decides availability only.** Once installed, each skill's description and invocation settings decide when it runs. The minimal set reflects the maintainer's work, so choose sets and skills by your own.
 
@@ -117,7 +117,7 @@ Grouped by kind of work, in the same order as the figures above. Open a group to
 </details>
 
 <details>
-<summary><b>Project continuity</b>: 5 minimal</summary>
+<summary><b>Project continuity</b>: 6 minimal</summary>
 
 | Skill | Set | Use it to |
 | --- | --- | --- |
@@ -125,6 +125,7 @@ Grouped by kind of work, in the same order as the figures above. Open a group to
 | [interview](skills/minimal/interview/) | minimal | Answer batched question rounds until the next action is clear |
 | [work-plan](skills/minimal/work-plan/) | minimal | Write, execute, or review a plan through the next decision |
 | [session-handoff](skills/minimal/session-handoff/) | minimal | Write one file a successor agent executes: state, next actions, and open questions |
+| [work-status](skills/minimal/work-status/) | minimal | Report where ongoing work stands against its goal: each track's stage, blocked point and cause, direction, and next action, from live sources |
 | [terminology](skills/minimal/terminology/) | minimal | Apply a project's recorded terms and settle contested names |
 
 </details>
