@@ -36,7 +36,7 @@ Account identifiers, host aliases, contract prices, and the event log path live 
 | --- | --- | --- |
 | Nebius | Audit CREATE events whose subject is the profile's `subject`; resource metadata has no creator | Events are per region; older resources may predate the retained window |
 | Runpod, personal account | Everything on the account | None |
-| Runpod, shared team account | The event log and the session that created the pod; the audit log names the account, not the person | Pods created outside a logged session cannot be attributed |
+| Runpod, shared team account | The event log; otherwise a unique string from the pod's command or env (a run label, script hash, results path) found in the user's own work records or creation scripts | The audit log names the account, not the person; a pod with only generic template settings stays unattributed |
 | SkyPilot | The USER column of `sky status -u` | Clusters launched outside the API server are invisible to it |
 | Token Factory | Local records of calls made with the user's key | Teammates on the same organization bill to the same balance |
 

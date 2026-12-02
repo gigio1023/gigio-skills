@@ -24,7 +24,7 @@ Observed: the Runpod MCP server's OAuth flow fails in the desktop app; it works 
 
 ## Shared team accounts
 
-When a team uses one Runpod login, every pod and audit entry carries that account, and team SSH keys are injected into every pod. Neither identifies who started a pod. Attribute a pod to the user only through the event log or the session that created it; list everything else as unattributed with its rate and spend, and leave stop decisions to whoever owns it.
+When a team uses one Runpod login, every pod and audit entry carries that account, and team SSH keys are injected into every pod. Neither identifies who started a pod. Attribute a pod to the user through the event log, or by matching a distinctive string in the pod's command, env, or image (a run label, a script checksum, a results path) to the user's own work records, such as a run directory's progress log or the script that created the pod. Read those strings in place and quote only the matching label, never the env itself. Observed: an H100 pod meant to be deleted after a two-hour run stayed up for 42 days after its run stopped midway, and only this match tied it to the run that created it; list everything else as unattributed with its rate and spend, and leave stop decisions to whoever owns it.
 
 On a prepaid shared account, compute the hours left: balance ÷ the summed hourly rate of running pods. At zero balance Runpod stops pods that have a network volume and terminates the others ([billing](https://docs.runpod.io/accounts-billing/billing.md)), which can destroy a teammate's container disk.
 
