@@ -20,6 +20,15 @@ The lead does the work itself when it is a question, a read, one edit, or a hand
 
 When a brief seems to need wide reading first, that reading is the child's first step. The lead reads only what a decision of its own depends on.
 
+## Models
+
+A user instruction or preference file about models governs; these defaults give way to it.
+
+- A task with judgment in it, such as design, a structural code change, diagnosis, review, or an evaluation verdict, runs on the strong model, the Opus class in Claude Code. A cheaper model, the Sonnet class, runs only a plan specified down to files, order, and check commands, and stops when a case falls outside it: given open-ended work, it tends to leave the plan in ways that cost more to find than the model saved.
+- The most capable model the user reserves, such as Mythos, takes design judgment only, one session at a time.
+- When the user names one model for strategy and review and another for the work, such as a Codex plan with Opus workers, keep the split: the strategy model writes the plan and judges the result, and the workers carry it out.
+- Read each child's model, effort, and permission mode from the harness's session record when it starts and again whenever it resumes after a pause, and send the brief only once they match. The child's subagents and any session it starts are checked through its report. [Claude Code](references/claude-code.md) names the calls.
+
 ## Brief
 
 The brief says what must be true at the end and leaves the steps to the child. A lead that has not read the code writes steps on assumptions, and an agent held to wrong steps tends to fail without saying so. In one measured comparison, strict steps and full autonomy resolved about the same number of tasks, and autonomy on the first attempt followed by specific corrections resolved the most ([sources](references/sources.md)).
@@ -43,7 +52,7 @@ Each wake-up of the lead spends the most expensive tokens in the run, so the chi
 ```
 STATUS: done | blocked | needs-decision, in one line
 NEEDS: the decision or input required from the lead, or none
-MODEL: model ID this session ran on
+MODEL: model ID and permission mode of this session, and the model of each subagent or session it started
 RESULT: what exists now and where (branch, PR, paths)
 EVIDENCE: each done-when condition, the command run, the output lines that show it
 DEVIATIONS: where the work departed from the brief, and why
@@ -58,7 +67,7 @@ A final message that announces a next step is unfinished work; send the open ite
 
 A report is a claim. Agents' final summaries often overstate completion, so acceptance rests on the evidence lines and on one or two checks the lead runs itself: the diff summary, the stated test command, the produced artifact. Pick the claims the outcome depends on; rerunning everything gives back what the split saved.
 
-- **Accept.** Tell the user what was verified and where the result is, then close the session.
+- **Accept.** Tell the user what was verified and where the result is, then archive the session once the user has agreed to archiving, which a standing instruction does; keep one with an open PR or a follow-up coming.
 - **Reject.** Send the specific gap to the same session, which still holds the context. A new session, or a fix made in the lead, pays for that context again.
 - **A returned decision.** Decide it when it lies within the lead's remit; put it to the user when it is theirs.
 - **A `MODEL` line that differs from the assigned model.** The result came from another model class. Check more of it, or rerun.

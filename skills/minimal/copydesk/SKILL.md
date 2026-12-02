@@ -21,6 +21,14 @@ Infer the reader, purpose, sources, language, medium, and requested intervention
 
 The current user-edited copy is the baseline. When an earlier version helps explain the user's choices, distinguish their edits from agent or collaborator changes. Respect intentional deletions instead of restoring the same function elsewhere. A note left for the writer guides the revision; it does not become reader-facing prose. Exact quotations, identifiers, code, and text explicitly marked to stay verbatim retain their form. Broad revision does not make all user-authored prose immutable. [Authoring and revision](references/authoring-and-revision.md) covers difficult scope or voice decisions and conversation residue.
 
+## Names a stranger recognizes
+
+A finished document travels without the session that produced it, and the names that session used do not travel with it. These are the corrections owners repeat most often, so settle them before polishing:
+
+- Use the field's standard term for each concept, such as judge, harness, prompt injection, or use-after-free, and the repository's own term where it has one. In Korean prose, keep AI, ML, and security terms in English and write the explanation around them in natural Korean. A word coined during the work, or a loose everyday word standing in for a term, is replaced; when no term is known, look one up before naming the thing, and prefer a longer exact name to a short invented one.
+- Name things by what they are. A version or implementation name replaces a PR or commit number, a described configuration replaces an experiment alias such as `c1` or `run-b`, and a model appears under its full published name and variant, such as `Claude Opus 5.5` or `Gemma 3 27B IT (FP8)`, never a size or nickname such as `27b`. Keep an identifier after the description only when the reader needs it for lookup. When the source never says what an alias stands for, name the item by what it measured or found and drop the alias; defining it as an internal label tells the reader nothing.
+- Write for a reader who saw none of the work. Leave out paths into the writer's machine or workspace, including repository-relative paths the reader has no link to, pointers into the conversation, and figures the session gave meaning to; give every number its unit and what was measured. A file the reader needs is linked or attached.
+
 ## Meaning before polish
 
 Keep the actor, action, object, condition, scope, timing, negation, requirement level, and uncertainty of each retained claim. Preserve the source's decision status: a candidate remains a candidate, and a proposed mechanism remains proposed. A concise sentence must not turn “should be prepared to retry” into “retries,” or a missing trace into proof that an event never occurred.
