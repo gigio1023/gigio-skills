@@ -100,7 +100,7 @@ Grouped by kind of work, in the same order as the figures above. Open a group to
 | [idea-critique](skills/minimal/idea-critique/) | minimal | Steelman and attack one idea, then name the measurement that would decide it |
 | [design-doc](skills/minimal/design-doc/) | minimal | Write or update a design document with interfaces, a verification split, a decision log, and an experiment queue |
 | [literature-research](skills/minimal/literature-research/) | minimal | Read papers for a purpose, check prior art, survey models or datasets, and map mechanisms for a problem |
-| [internal-source-research](skills/minimal/internal-source-research/) | minimal | Reconstruct what a team decided from its Notion, Slack, GitHub, or Linear records, read-only and cited |
+| [internal-source-research](skills/minimal/internal-source-research/) | minimal | Work out a Slack thread, Notion page, or Linear issue from its channel, attachments, and links, check its claims, and report what needs you |
 | [ml-experiment](skills/minimal/ml-experiment/) | minimal | Design, run, or interpret training, adaptation, serving, or reproduction experiments |
 | [evaluation-design](skills/minimal/evaluation-design/) | minimal | Design what an eval measures: failure modes, cases, labels, judges, and comparison conditions |
 | [evaluation-operations](skills/minimal/evaluation-operations/) | minimal | Operate multi-run evaluation or training campaigns with durable attempt and result records |
@@ -146,12 +146,13 @@ Grouped by kind of work, in the same order as the figures above. Open a group to
 </details>
 
 <details>
-<summary><b>Writing and language</b>: 2 minimal, 3 additional</summary>
+<summary><b>Writing and language</b>: 3 minimal, 3 additional</summary>
 
 | Skill | Set | Use it to |
 | --- | --- | --- |
 | [copydesk](skills/minimal/copydesk/) | minimal | Write, revise, and review documents in natural Korean and precise English; the entry point for any reader-facing text |
 | [write-notion](skills/minimal/write-notion/) | minimal | Create and revise Notion pages that read without the work's context, in current Notion Markdown, without losing existing content |
+| [meeting-notes](skills/minimal/meeting-notes/) | minimal | Turn a transcript or dictation into meeting notes with corrected names, sensitive talk removed, decisions, and action items, reviewed before publishing |
 | [english-prompt-review](skills/additional/english-prompt-review/) | additional | Rewrite an English prompt naturally and explain nuance in your native language |
 | [vuln-report](skills/additional/vuln-report/) | additional | Write and check vulnerability reports, advisories, and evidence packages for each disclosure venue |
 | [release-notes](skills/additional/release-notes/) | additional | Write a team release note comparing two versions with reconciled counts and as-is and to-be charts, as PDF, HTML, or a GitHub release body |
