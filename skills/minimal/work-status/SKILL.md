@@ -47,7 +47,7 @@ Lead with one or two sentences that stay true quoted alone: the goal, how far th
 
 Keep the body to what changes the user's next action: a closed or paused track takes one line, and supporting detail goes below the table or folded.
 
-The user's standing preferences, such as `~/.claude/rules/preferences.md`, already govern language, time zone, model naming in comparisons, chart rules, and how to ask for decisions; follow them rather than restating them in the report. A short follow-up such as "현황 다시" gets the changes since the previous report first, then the unchanged tracks in one line each.
+Rules already in the user's preference files or CLAUDE.md, such as language, time zone, model naming, chart style, and how to ask for decisions, apply as written; this skill does not restate them. A short follow-up such as "현황 다시" gets the changes since the previous report first, then the unchanged tracks in one line each.
 
 ## Gotchas
 
