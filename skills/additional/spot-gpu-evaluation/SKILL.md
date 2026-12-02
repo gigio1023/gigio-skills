@@ -1,7 +1,7 @@
 ---
 name: spot-gpu-evaluation
 description: >
-  Plan and operate LLM and agent evaluation runs on spot or preemptible GPUs: spot versus on-demand placement, restart-path measurement, an external restarter with holds, resume and end handlers, continuous result publication, and preemption-aware scoring. Use for "run the eval on spot GPUs", "the spot node keeps getting preempted", "스팟 GPU로 평가 돌려줘", "선점돼도 이어서 돌게 해줘".
+  Plan and operate LLM and agent evaluation runs on GPU nodes, spot or preemptible as well as the on-demand or reserved H100, H200, B200, B300, and RTX PRO 6000 servers an eval runs on: placement, keeping every episode's result when a node is lost, restart and resume, results published while the run is live, and preemption-aware scoring. Use for "run the eval on the H200 box", "use every GPU for the eval", "GPU 풀리 다 써서 평가 돌려줘", "자원 fully 써줘", "최소 3회씩 돌려줘", "스팟 GPU로 평가 돌려줘", "the spot node keeps getting preempted", "선점돼도 이어서 돌게 해줘".
 ---
 
 # Spot GPU Evaluation
