@@ -34,7 +34,7 @@ Include ownership, timing, cost, or follow-up when the decision requires them an
 
 ## Post, essay, or personal account
 
-Use the requested voice and the author's perspective. An opening example, question, scene, or claim can lead when it gives the reader a reason to continue. Develop the actual idea rather than replacing it with a generic conclusion-first report.
+Use the requested voice and the author's perspective. An opening example, question, scene, or claim can lead when it gives the reader a reason to continue. Develop the point the piece makes, narrowed from its topic, rather than replacing it with a generic conclusion-first report.
 
 Keep a personal detail, aside, or stylistic repetition when it advances the account or carries the writer's voice. Remove generic significance claims and stock closing advice that the piece does not earn. Distinguish the author's experience or opinion from an externally established fact, and preserve attribution for quotations. Editing for clarity does not authorize inventing experience or making the narrator more certain.
 

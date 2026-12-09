@@ -47,7 +47,7 @@ Open with the subject, supported finding, or decision, and organize sections aro
 
 A small comparison can be complete with a table and a paragraph; a short mechanism can be complete in prose. Avoid putting paragraphs into table cells or turning connected reasoning into fragments to satisfy a preferred format.
 
-Explain the smallest complete chain the reader needs: the problem or observation, what happens, why it matters, and an example when it makes the relationship concrete. Name actual components and operations. Define unfamiliar terms at their first useful use and use the same name for the same concept. Introduce background where the next step needs it. A condition essential to the main conclusion stays visible with it.
+Explain the smallest complete chain the reader needs: the problem or observation, what happens, why it matters, and an example when it makes the relationship concrete. Name actual components and operations. Define unfamiliar terms at their first useful use and use the same name for the same concept. Skip background the reader already brings, state early where this system or metric departs from what a colleague in the field would assume, and introduce other background where the next step needs it. A condition essential to the main conclusion stays visible with it.
 
 ## Sentences and voice
 
