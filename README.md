@@ -143,7 +143,7 @@ Grouped by kind of work, in the same order as the figures above. Open a group to
 | [commit-and-push](skills/minimal/commit-and-push/) | minimal | Commit and push the requested changes |
 | [draft-pr](skills/minimal/draft-pr/) | minimal | Publish, update, or merge a pull request |
 | [write-issue](skills/minimal/write-issue/) | minimal | Write and consolidate tracker issues around useful outcomes |
-| [pr-review-comment](skills/additional/pr-review-comment/) | additional | Validate review findings against a PR diff and post approved inline comments |
+| [pr-review-comment](skills/additional/pr-review-comment/) | additional | Validate review findings against a PR diff and post them as maintainer-style inline comments |
 
 </details>
 
