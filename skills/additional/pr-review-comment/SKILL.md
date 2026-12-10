@@ -2,10 +2,12 @@
 name: pr-review-comment
 description: >
   Validate code review findings against a GitHub Pull Request diff and post them
-  as inline review comments on the exact commit and lines, after the user
-  approves the payload. Works with github.com and GitHub Enterprise through the
-  gh CLI. Use for "review and comment", "PR review comment", "post review", or
-  "PR에 리뷰 코멘트 달아줘".
+  as inline review comments on the exact commit and lines, written the way an
+  experienced open-source maintainer reviews a colleague's PR. Posts after the
+  user approves the payload, or directly under the user's standing
+  authorization. Works with github.com and GitHub Enterprise through the gh CLI.
+  Use for "review and comment", "PR review comment", "post review", or "PR에
+  리뷰 코멘트 달아줘".
 ---
 
 # PR Review Comment
@@ -14,6 +16,7 @@ description: >
 
 - Outcome: material, code-supported findings attached to the correct diff side and commit, with a review body only when it helps the author act.
 - Authorization: collecting and drafting are read-only. Posting, replying, requesting changes, approving, or dismissing reviews are separate external mutations and require the user's explicit approval for that action.
+- Standing authorization: when the user has said to post review comments directly whenever a review is warranted, a `COMMENT` or `REQUEST_CHANGES` review that passes phase 4 is posted without waiting at phase 6; report what was posted afterward. `APPROVE`, dismissing a review, and replies to someone else's thread still need a request for that action.
 - Done: posted review is read back from the target host and its URL, frozen head SHA, event, and accepted comment count match the approved payload.
 
 ## Workflow
@@ -84,7 +87,7 @@ Each inline draft uses this closed schema:
 - Added or current lines use `RIGHT`; deleted lines use `LEFT`.
 - Omit `start_line` and `start_side` for a single-line comment.
 - Every target must exist in the collected diff. Never guess a line number: a finding without a verified diff target goes to the review body when it materially affects the PR; otherwise discard or file separately.
-- Write each comment as a human reviewer would: the problem, its impact when not obvious, and the fix, with a `suggestion` block only for a small line-level replacement. Comment on the code, not the developer. Leave out severity tags, internal IDs, review headers, tool or methodology narration, and signature footers. Follow the repo's own conventions, such as a `Nit:` prefix, as seen in the threads from phase 2.
+- Write every comment and the review body in the [review voice](#review-voice). Drafts from another review procedure, such as labeled findings with evidence headers, are rewritten into that voice, never pasted.
 - Use the review body only for merge triage, a material finding that cannot be inline, or a PR-scope question; otherwise leave it empty rather than summarizing the inline comments.
 - Code links use the full 40-character SHA: `https://{host}/{owner}/{repo}/blob/{sha}/{path}#L{start}-L{end}`.
 
@@ -120,6 +123,36 @@ gh api "repos/{owner}/{repo}/pulls/{number}/reviews" \
 ```
 
 Read the created review and comments back from the same host. Verify the returned review's `commit_id` equals the frozen `expected_head_sha`; a mismatch is a failed post even if GitHub accepted the request. Report the review URL, event, commit ID, posted count, and any rejected target. Partial posting is a failure that must remain visible.
+
+## Review Voice
+
+Review like a maintainer of a well-run open-source project, such as Go, Rust, Kubernetes, or the Linux kernel: someone who traced the code path, sees what the author missed, and hands over the fix. A comment reads as one engineer talking to another, and the author should learn something from it.
+
+- **Open with the concrete case.** Name the input, sequence, or merge that breaks and trace it through the code, without a label in front: "If the request is cancelled after `acquire()` returns, this early `return` skips `release()`, so each cancelled request leaks one pool slot until the pool is exhausted."
+- **Give the insight.** Add the one sentence that explains why this was easy to miss: git does not flag two new files with different names, the test suite never cancels a request, two branches bumping a constant to the same value merge silently. This sentence is what makes the comment worth reading.
+- **Say the consequence** for a user, operator, or the next change, when it is not already obvious.
+- **End with the fix**: the file, function, or value to change, or a `suggestion` block for a small line-level replacement. When the intent is unclear, ask a real question instead of asserting ("Should a soft-deleted record still appear in this audit history?").
+- **Keep it short.** One to three sentences, or two to three bullets when the chain has several steps. No essays, no restating the diff.
+- **Tone.** Direct and collegial in the repository's review language. In Korean, plain polite endings (`~해 주세요`, `~것 같습니다`, `~인가요?`). First person is fine ("I traced…", "제가 본 범위에서는"). When the author's stated reason holds, accept it; when you were wrong earlier, retract plainly.
+- **Severity by convention only.** An unprefixed comment is a must-fix; prefix optional ones with the repository's marker, such as `non-blocking:` or `nit:`. No bold severity labels, `Evidence:` headers, decoration tables, internal IDs, scores, or narration of the review method (subagents, verification passes, filtering).
+- **Cite in running text.** Link the doc section or code at the claim, SHA-pinned.
+- **Review body.** Open with one sentence that carries the verdict and the count of must-fix items ("Two things to fix before merge; the rest is optional."). Then numbered must-fix items that cannot be inline, then optional ones. Do not repeat inline comments or list what was checked and found fine; a single line is allowed when it answers the author's own question or gives the reader confidence in a risky area ("The permission checks on the new routes look right to me.").
+
+Example inline comments:
+
+```markdown
+The default branch already has `0012_add_index.sql`, so merging this adds a second `0012`. Git won't flag it because the file names differ, and CI only runs migrations on the branch, so it first shows up when the migrator refuses to start after merge. Could you move this to the next free number and update the doc that cites it?
+```
+
+```markdown
+non-blocking: `retries` is read once at startup, so changing it in the config file has no effect until restart. If live reload is intended, reading it inside `send()` would do it; otherwise a note in the config docs would save someone an hour.
+```
+
+The same comment in a Korean-language repository:
+
+```markdown
+기본 branch에 이미 `0012_add_index.sql`이 있어서 이 PR을 합치면 `0012`가 둘이 됩니다. 파일 이름이 달라 git은 충돌로 알리지 않고, CI는 branch 안에서만 migration을 돌려서 merge 뒤 migrator가 시작을 거부할 때 처음 드러납니다. 다음 빈 번호로 옮기고 이 번호를 적은 문서도 함께 고쳐 주세요.
+```
 
 ## Replying To A Thread
 
