@@ -1,14 +1,22 @@
 ---
 name: write-issue
 description: >
-  Write, file, edit or consolidate an issue around one outcome for "draft a ticket", "file a bug", "split this issue", "이슈 초안 써줘" or "하위 이슈로 나눠줘", NOT for draft-pr, work-plan or wording alone with copydesk.
+  Recommend what to track, draft, file or consolidate issues for "is this worth a ticket?", "draft a ticket", "file a bug", "이슈로 남길까?", "이슈 초안 써줘" or "하위 이슈로 나눠줘". NOT for publishing code (draft-pr), maintaining a plan (work-plan) or wording alone (copydesk).
 ---
 
 # Write Issue
 
 An issue tracks one coherent outcome: a behavior change, a usable artifact, a decision, or an action. Its title, read in a list beside its parent and siblings, should say what changes; its body gives a reader who never saw the conversation enough to act. The user's instruction and the team's own template or conventions win over anything here.
 
-Only when the user asks whether the work warrants a ticket, consult the project's intake criteria or an installed `choose-issues-to-track` guide. Check for an existing owner, record or duplicate and identify the independently useful outcome. Give the recommendation without filing unless filing was requested too.
+## Tracking decisions
+
+When asked what to track, group evidence by outcome and check the project's intake rules and existing records. Recommend one of three actions. A recommendation alone authorizes no tracker writes.
+
+- Keep the original record when it already captures the result. Reviewing a change or passing along an observation does not establish responsibility for follow-up.
+- Update an existing issue when a finding changes its decision, next action or completion evidence. Distinguish proposed feedback from an adopted change.
+- Propose a new issue for a separate commitment or an independently useful finding without a suitable record. State what the contributor actually owns. Keep due dates separate from delivery dates.
+
+For example, a comment on a benchmark can stay in the review. If the team accepts a different denominator, the existing comparison needs an update. A separate promise to verify the result on another dataset may warrant a new issue. A retrospective can yield zero new issues.
 
 ## Before writing
 
