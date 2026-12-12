@@ -1,29 +1,23 @@
 ---
 name: pr-review-comment
 description: >
-  Validate code review findings against a GitHub Pull Request diff and post them
-  as inline review comments on the exact commit and lines, written the way an
-  experienced open-source maintainer reviews a colleague's PR. Posts after the
-  user approves the payload, or directly under the user's standing
-  authorization. Works with github.com and GitHub Enterprise through the gh CLI.
-  Use for "review and comment", "PR review comment", "post review", or "PR에
-  리뷰 코멘트 달아줘".
+  Validate proposed findings against a GitHub pull request and draft or post authorized inline comments on the exact diff. Use only on request, such as "review and comment", "draft inline feedback", "PR에 리뷰 코멘트 달아줘". NOT for preparing a PR (draft-pr) or merging it.
 ---
 
 # PR Review Comment
 
 ## Outcome Contract
 
-- Outcome: material, code-supported findings attached to the correct diff side and commit, with a review body only when it helps the author act.
-- Authorization: collecting and drafting are read-only. Posting, replying, requesting changes, approving, or dismissing reviews are separate external mutations and require the user's explicit approval for that action.
-- Standing authorization: when the user has said to post review comments directly whenever a review is warranted, a `COMMENT` or `REQUEST_CHANGES` review that passes phase 4 is posted without waiting at phase 6; report what was posted afterward. `APPROVE`, dismissing a review, and replies to someone else's thread still need a request for that action.
-- Done: posted review is read back from the target host and its URL, frozen head SHA, event, and accepted comment count match the approved payload.
+- Attach each supported finding to the correct diff side and commit. Drafting and validation are read-only.
+- Permission to post review comments covers `COMMENT`. Each other action needs its own authorization, including `REQUEST_CHANGES`, `APPROVE`, dismissal, and replies.
+- Honor explicit one-time and standing grants for every action they cover. Check the target, event, and any conditions on direct posting.
+- After posting, read back the review and verify its URL, frozen head SHA, event, and accepted comment count against the authorized payload.
 
 ## Workflow
 
 ### 1. Identify And Freeze The Target
 
-Resolve host, owner, repo, PR number, and repo-local instructions. Take the host from the user's request or the repository's `origin` remote. For a GitHub Enterprise host, prefix every `gh` call with `GH_HOST=<host>`.
+Resolve the target host, base repository owner and name, PR number, and local instructions. Use a connected GitHub tool when it supports the required fields and target host. For the CLI examples below, set `host`, `owner`, `repo`, and `number` from that target. Verify the PR identity before posting, especially when the checkout belongs to a fork.
 
 Collect at least:
 
@@ -35,28 +29,32 @@ Collect at least:
   "number": 123,
   "author": "login",
   "base_ref": "main",
+  "base_sha": "40-character SHA",
+  "changed_files": 42,
   "head_ref": "feat/example",
   "head_sha": "40-character SHA"
 }
 ```
 
-The `head_sha` is the optimistic lock for every later phase. Freeze it as `expected_head_sha`; after approval, use that exact value as the Create Review API's top-level `commit_id`. Do not rely on GitHub's default, which can select a newer PR head.
+Record `head_sha` as `expected_head_sha` and use that exact value for the top-level `commit_id`. This anchors the review to a commit. It does not prevent someone else from pushing a new head.
 
 ### 2. Collect The Complete Diff And Existing Threads
 
-Use pagination for the files endpoint. Do not treat the first page as the whole PR.
+Read `base.sha`, `head.sha`, and `changed_files` from the same PR response. Compare the count of distinct file paths across all pages with `changed_files`. The [files endpoint](https://docs.github.com/en/rest/pulls/pulls#list-pull-requests-files) returns at most 3,000 files, even with pagination.
 
 ```bash
-gh api --paginate "repos/{owner}/{repo}/pulls/{number}/files?per_page=100"
+pr_path="repos/${owner}/${repo}/pulls/${number}"
+gh api --hostname "$host" "$pr_path"
+gh api --hostname "$host" --paginate "$pr_path/files?per_page=100"
 ```
 
-The REST `patch` field may be absent or truncated. When any changed file lacks the needed hunk, obtain the complete diff with `gh pr diff` or a local merge-base diff. If a complete target hunk still cannot be obtained, mark the finding unverified and do not create an inline target.
+If the total exceeds 3,000, the counts disagree, or a needed `patch` is missing or truncated, compare the recorded commits locally with `git diff "$base_sha...$expected_head_sha"` or obtain an equivalent complete diff for those commits. Confirm coverage before claiming a complete review. If any gaps remain, report them and exclude unverified hunks from inline comments.
 
 Collect what reviewers already posted, so the new review does not repeat it:
 
 ```bash
-gh api --paginate "repos/{owner}/{repo}/pulls/{number}/comments?per_page=100"
-gh api --paginate "repos/{owner}/{repo}/pulls/{number}/reviews?per_page=100"
+gh api --hostname "$host" --paginate "$pr_path/comments?per_page=100"
+gh api --hostname "$host" --paginate "$pr_path/reviews?per_page=100"
 ```
 
 ### 3. Obtain Candidate Findings
@@ -88,14 +86,16 @@ Each inline draft uses this closed schema:
 - Omit `start_line` and `start_side` for a single-line comment.
 - Every target must exist in the collected diff. Never guess a line number: a finding without a verified diff target goes to the review body when it materially affects the PR; otherwise discard or file separately.
 - Write every comment and the review body in the [review voice](#review-voice). Drafts from another review procedure, such as labeled findings with evidence headers, are rewritten into that voice, never pasted.
-- Use the review body only for merge triage, a material finding that cannot be inline, or a PR-scope question; otherwise leave it empty rather than summarizing the inline comments.
+- The [Create Review API](https://docs.github.com/en/rest/pulls/reviews#create-a-review-for-a-pull-request) requires a top-level `body` for `COMMENT` and `REQUEST_CHANGES`. Give a short verdict even when all findings are inline. Reserve details for merge triage, findings without an inline target, and PR-wide questions.
 - Code links use the full 40-character SHA: `https://{host}/{owner}/{repo}/blob/{sha}/{path}#L{start}-L{end}`.
 
 ### 6. Preview And Approve
 
 If no supported, new finding remains, report that result and finish. Do not invent a comment, submit an empty review, or switch to `APPROVE` merely to produce an external action. An explicitly requested overall review event is a separate outcome and must still have the corresponding authorization.
 
-Show one approval packet:
+For your own PR, use `COMMENT` only if authorized. GitHub does not allow self-approval or requesting changes on your own PR.
+
+If the user has already authorized direct posting for this target and event or approved the unchanged payload, proceed to phase 7. Otherwise, present one packet and wait for approval before posting. Continue read-only validation in the meantime.
 
 - host, owner/repo, PR number, title, author, expected head SHA, and matching top-level review `commit_id`
 - event: `COMMENT`, `REQUEST_CHANGES`, or `APPROVE`
@@ -103,22 +103,18 @@ Show one approval packet:
 - final review body, including why any finding is not inline
 - discarded and already-raised candidates with reasons
 
-Do not post until the user approves this exact packet. GitHub refuses both `REQUEST_CHANGES` and `APPROVE` on the reviewer's own PR; use `COMMENT` there.
-
-An unchanged packet already approved in this session needs no second approval. If permission is still missing, identify this exact-payload rule and present the completed packet; continue read-only validation while awaiting the answer.
-
 ### 7. Recheck, Post, And Read Back
 
-Immediately before posting, fetch the current head SHA. If it differs from `expected_head_sha`, stop, recollect the diff, and revalidate every target. If it matches, preserve the freeze by setting the approved payload's top-level `commit_id` to exactly `expected_head_sha`. `commit_id` is not a field inside an individual inline comment, and `expected_head_sha` does not appear in the payload at all. The final payload has this shape (`?` marks fields present only for multi-line comments):
+Immediately before posting, recheck the target, base SHA, and head SHA. If either SHA changed, repeat the diff and target checks and apply phase 6 to the revised packet. Keep the authorized head SHA in the top-level `commit_id` only. Strip `expected_head_sha` from each comment. The fields marked `?` apply only to multi-line comments.
 
 ```text
 {commit_id, event, body, comments: [{path, side, line, start_side?, start_line?, body}]}
 ```
 
-Write the approved JSON to a temporary file with the harness file-edit mechanism. Before posting, verify that the serialized top-level `commit_id` still equals `expected_head_sha`, then post in one call:
+Verify the event, required review body, inline targets, and top-level `commit_id` against the authorized packet. Map these fields to the active tool schema and post once. For `gh api`, write the authorized JSON to a temporary file first.
 
 ```bash
-gh api "repos/{owner}/{repo}/pulls/{number}/reviews" \
+gh api --hostname "$host" "$pr_path/reviews" \
   --method POST --input "${PAYLOAD_FILE}"
 ```
 
@@ -156,12 +152,12 @@ The same comment in a Korean-language repository:
 
 ## Replying To A Thread
 
-A reply is a separate mutation. Preview the target comment URL and reply text, obtain approval, post, and read back the reply URL.
+A reply is a separate action. Verify the target comment URL and reply text. If direct posting is not already authorized for this reply, preview both and obtain approval. Read the reply back after posting.
 
 ## Gotchas
 
 - Never post supplied reviewer output `as-is`. Validate its claim and target.
 - Missing REST `patch` content does not mean unchanged code. Fetch the complete diff or keep the finding out of inline targets.
 - A valid finding can still produce HTTP 422 when `side`, line, or head SHA is stale. Use the exact target schema, final head check, and frozen top-level `commit_id`.
-- Submitted reviews and comments are externally visible and not reliably deletable. Approval applies to the exact payload, not a paraphrased summary.
+- Submitted reviews and comments are externally visible and may persist. Approval of a specific packet covers that exact payload. Direct posting authority applies only within the scope the user granted.
 - Do not combine `-f` fields with `--input`; post one JSON document.

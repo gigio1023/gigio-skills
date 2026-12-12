@@ -1,5 +1,7 @@
 # Finding Unknowns Workflow — Design Record
 
+This historical record describes earlier releases. On [2026-12-12](migration.md), [interview](../skills/additional/interview/) absorbed the standalone blind-spot check.
+
 Written 2026-07-11. Status on 2026-07-11: Tier 0 deployed; the `unknowns-pass` skill was built in this repository at `skills/productivity/unknowns-pass/`. Update 2026-09-23: that package no longer exists here; the workflow shipped as `find-unknowns` in Gigio Pack, and several skills this record names were later renamed or retired. Update 2026-10-12: `find-unknowns` is back in this repository at `skills/minimal/find-unknowns/`, realigned to scan broadly for what neither side has noticed and to lead with its own view; the `grilling` and `prototype` ideas this record defers were later adapted into `interview` and `design-exploration`. This document records the investigation, decisions, and rationale behind absorbing Thariq Shihipar's "Finding your unknowns" article into a personal workflow. Kept as the design record; current behavior is in `skills/minimal/find-unknowns/`. Later on 2026-10-12, `interview` took on all four kinds of unknowns (the user's starting point, a blind-spot scan that opens the first round, recognition questions for unknown knowns, rescans between rounds); `find-unknowns` stays the quick standalone pass and the lens that `interview` and `design-exploration` apply.
 
 ## 1. Origin and Problem Statement

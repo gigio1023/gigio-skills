@@ -1,18 +1,12 @@
 ---
 name: toss-portfolio-state
 description: >
-  Use when the user wants a read-only Toss Invest OpenAPI portfolio snapshot,
-  account balance/current holdings/order-history/market-context export, or
-  normalized personal investment-state payload for another workflow. Triggers on
-  "Toss API balance", "Toss OpenAPI holdings", "Toss portfolio snapshot", "Toss
-  account-state export", "Toss market context", and "read my Toss investment
-  status". NOT for investment advice, portfolio decisions, automatic trading,
-  broker order creation/modification/cancelation, credential storage, or
-  tax/legal conclusions; leave judgment to a decision-support skill when one
-  is installed.
+  Prepare an explicitly requested read-only portfolio snapshot for "Toss holdings export" or "토스 보유 내역 조회". NOT for investment decisions, account changes or writing an analysis report (results-report).
 ---
 
 # Toss Portfolio State
+
+Keep device configuration, raw responses and normalized snapshots outside this package and version control. Confirm the requested fields, date and destination. Report omissions and unavailable fields explicitly. Default to a summary in the current conversation and require an explicit destination before sharing any snapshot elsewhere.
 
 Collect a read-only Toss Invest OpenAPI snapshot as a normalized `toss_portfolio_snapshot` for temporary account-state evidence.
 

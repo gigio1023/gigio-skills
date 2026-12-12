@@ -1,6 +1,6 @@
 # Training Data Construction and Review
 
-This reference covers data a training recipe consumes. Evaluation case sets and the review of evaluation labels are designed in evaluation-design, not here; its reference on eval cases and labels holds the evaluation-side rules a shared corpus also has to keep.
+This reference covers data a training recipe consumes. For a shared corpus, document the evaluation population and reserve independent cases before selecting training examples. When installed, evaluation-design can help define evaluation cases and review labels.
 
 ## Population and selection
 
@@ -24,7 +24,7 @@ Set the split boundary according to the unit of intended generalization: entity,
 
 The boundary that matters most for training data is contamination with evaluation material. Use exact hashes for identical bytes or records and an appropriate similarity method for near-duplicates, and check training data against the evaluation set in both directions. Review borderline matches rather than treating a single similarity threshold as fact. Split before data-dependent augmentation, or retain source-group identity so descendants cannot cross the boundary. Overlap between training and evaluation inflates every later number and cannot be undone after the run.
 
-A corpus that serves both evaluation and training keeps the split rules of both. On the evaluation side, evaluation-design's reference on eval cases and labels splits by the unit of generalization and keeps cases that tuned the system or its judge apart from cases that report the result. On the training side, nothing that reaches an evaluation split may be trained on. Draw the evaluation partition by the unit of generalization first, train only on what remains, and record each item's assignment so a later reuse of the corpus cannot cross the boundary.
+A corpus that serves both evaluation and training keeps the split rules of both. Keep cases that tuned the system or its judge apart from cases that report the result. On the training side, nothing that reaches an evaluation split may be trained on. Draw the evaluation partition by the unit of generalization first, train only on what remains, and record each item's assignment so a later reuse of the corpus cannot cross the boundary.
 
 ## Target formatting
 

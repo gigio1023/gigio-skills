@@ -1,7 +1,7 @@
 ---
 name: copydesk
 description: >
-  Write, revise, or review reader-facing documents and substantive prose in any language: reports, guides, proposals, delivery briefs, posts, messages, and the prose of PRs, issues, and Notion pages. Includes AI-slop revision ("AI 티 빼줘", "deslop this"), English clarity, and Korean semantic repair ("글 다듬어줘", "문장 고쳐줘").
+  Write, revise or review documents, messages, PR and issue prose and technical explanations in any language. Use for "deslop this", "글 다듬어줘", "AI 티 빼줘" or explicitly requested English prompt coaching ("review my English prompt", "영어 프롬프트 첨삭해줘"). NOT for interpreting measurements (results-report) or opening a PR (draft-pr).
 ---
 
 # Copydesk
@@ -20,6 +20,8 @@ Infer the reader, purpose, sources, language, medium, and requested intervention
 | Review | Return the material findings and useful corrections. Edit or publish only when that is also requested. |
 
 The current user-edited copy is the baseline. When an earlier version helps explain the user's choices, distinguish their edits from agent or collaborator changes. Respect intentional deletions instead of restoring the same function elsewhere. A note left for the writer guides the revision; it does not become reader-facing prose. Exact quotations, identifiers, code, and text explicitly marked to stay verbatim retain their form. Broad revision does not make all user-authored prose immutable. [Authoring and revision](references/authoring-and-revision.md) covers difficult scope or voice decisions and conversation residue.
+
+For a small correction, return the corrected passage and any material ambiguity. Compare the edited span with its baseline for changes in actor, conditions, units, numbers, attribution and certainty. Check that unrelated passages and quotations stayed intact. For English prompt coaching, use [English clarity](references/english-clarity.md) only when the user asks or has expressly enabled coaching. An ordinary task written in English needs no coaching.
 
 ## Names a stranger recognizes
 
@@ -69,7 +71,7 @@ Bundled helpers use Python 3's standard library; run them from this skill direct
 - `python3 scripts/protected_diff.py <previous> <revised> --allow "<heading>"` reports literal movement outside a local correction.
 - `python3 scripts/trace_check.py <traced.md>` with [source tracing](references/source-tracing.md) helps a source-bound rewrite at risk of invented connective facts.
 
-After publishing or updating a shared copy, re-fetch it and diff it against the source; a Notion replacement of 192 items once applied only 100 silently. For sharing or changed recipients, see [sharing and delivery](references/sharing-and-delivery.md). Deliver the requested text first; report only material limitations or unresolved editorial decisions.
+Before sharing, check that the intended reader can reach the source behind each material link. A link that works only in the drafting workspace needs an accessible source or authorized attachment. If recipient access is unknown, say so. After an authorized update, fetch the saved copy and compare it with the intended text, including links, tables and the final section. For sharing or changed recipients, see [sharing and delivery](references/sharing-and-delivery.md). Deliver the requested text first; report only material limitations or unresolved editorial decisions.
 
 The profile is maintained in one source file. After an authorized profile edit, `python3 scripts/sync_profile.py <instruction-file>` refreshes a copy between `<!-- writing-profile:start -->` markers, and `--check` verifies it. Updating a repository copy does not authorize editing live global instructions.
 

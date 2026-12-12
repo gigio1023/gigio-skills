@@ -1,7 +1,7 @@
 ---
 name: internal-source-research
 description: >
-  Work out what a Slack thread, Notion page, or Linear issue is about from the team's own records: read the whole thread, its channel, attachments, and the Notion pages and Linear issues it links, check its claims against the code or data, and report what the user has to check, decide, or answer. Use when the user drops a Slack, Notion, or Linear link or asks "이거 무슨 맥락이야", "슬랙 뒤져봐", "맥락 파악해줘", "이 스레드 체크해봐", "what's going on in this thread", "what did we decide about X".
+  Trace a decision or technical claim through team records and check the current implementation. Use for "what did we decide", "이 스레드 맥락 파악해줘", "슬랙이랑 이슈에서 근거 찾아줘". NOT for personal transcript lookup (read-agent-sessions) or posting replies.
 ---
 
 # Internal Source Research
@@ -10,14 +10,14 @@ The result answers the user's question about a piece of team work: what is being
 
 ## Start from the link and widen until the answer stops changing
 
-A link is the starting point, not the whole source. The user who pastes a Slack permalink expects the thread, the channel around it, the files in it, and whatever it points to to have been read. From the anchor:
+Identify the requested channels, repositories and documents first. When the user names an example in a broader request, cover the other relevant sources in scope as well. A single linked thread does not grant access to unrelated conversations.
 
 - Read the whole thread, starting from its parent. A permalink to a reply carries `thread_ts` for the parent; a bare permalink `p<digits>` becomes the message ts by putting a dot before the last six digits.
 - Read the channel around the thread's dates, and search forward to today for the same subject. Related decisions often sit in neighbouring threads, and a thread from a few weeks ago is often superseded by a later thread or meeting note in another channel.
 - Open what the messages carry: attached files, canvases, and screenshots, linked Notion pages, Linear issues with their comments, GitHub PRs, and spreadsheets. A preview or title is a lead, not a read.
 - Search for the same subject by keyword, person, and date when the thread refers to something earlier ("as discussed", "the same as last time", a project codename). When the user names a person whose updates span several threads, search by that person in the relevant channels.
 
-Stop when another read would not change the answer. When something decisive cannot be read, say which item and why instead of filling the gap from a preview. Stay in the channels and spaces the question concerns; direct messages and unrelated teams need the user's say-so.
+Stop when another read would not change the answer. Explain gaps. Limit searches to the relevant spaces and channels. Inspect defaults before invoking a search tool. If a search includes direct and group messages by default, set an explicit channel-only scope unless the user has included those messages. If filtering is unavailable, follow the scoped link directly.
 
 [Sources and tools](references/sources.md) has the tool names, the fields each one omits, and how to read an empty result.
 

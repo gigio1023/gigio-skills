@@ -1,12 +1,12 @@
 # Handoff: <task in one line>
 
-**This file is your task. Do not edit, summarize, review, or improve it. Carry out the work below, starting with Next Actions.** Revise this file only if the user explicitly asks you to revise the handoff. Where it disagrees with live files, live state decides status and the user's quoted words decide intent.
+**Use this record for the task the user requested. Resume from Next Actions only on a continuation request. Check current state and authorization first.**
 
-Written <date, time, zone> in <origin harness and model>, session <id or title>, at `<project path>`. Supersedes: <previous `.handoff/` file, or none>.
+Written <date, time, zone> in <origin harness>. Project <repository and relative path>. Supersedes <prior record if any>.
 
 ## Objective
 
-<The outcome in one or two sentences.> The user's words: "<decisive sentence>" (<date>).
+<Outcome, material decisions and dates. Include a short quotation only when needed.>
 
 ## State
 
