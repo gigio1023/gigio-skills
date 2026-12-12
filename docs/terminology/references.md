@@ -145,7 +145,7 @@
 ## R015: Maintainer routing revision, 2026-10-06
 
 - Repository maintainer; revision of the pack's model assignments.
-- Location: [GPT routing](../../skills/minimal/model-routing/references/gpt/policy.md) and [routing overview](../routing-skills.md).
+- Location: [Last packaged GPT policy](https://github.com/gigio1023/gigio-skills/blob/4a05aa41259348aa464a6d4a492ff7bd7133019a/skills/minimal/model-routing/references/gpt/policy.md) and [current delegation policy](../routing-skills.md).
 - Decision: GPT work defaults to Astra. Sol 6.1 handles only fixed mechanical work without semantic judgment. Bounded implementation, summaries, and diagnosis still require Astra. Explicit model and effort choices take precedence over package defaults; no automatic frontier-worker effort reduction.
 - Used by: dispatch, tier, and the historical effort-floor entry. Existing field names remain unchanged.
 - Inspection status: historical maintainer decision. [R017](#r017) superseded its GPT task assignments on 2026-10-24; explicit effort choices and the rule against automatic frontier-worker effort reduction remain compatible. This record makes no new claim about industry terminology or model benchmark performance.
@@ -163,10 +163,10 @@
 ## R017: Maintainer routing revision, 2026-10-24
 
 - Repository maintainer; revision of the pack's GPT task assignments, superseding [R015](#r015).
-- Location: [GPT routing](../../skills/minimal/model-routing/references/gpt/policy.md) and [routing overview](../routing-skills.md).
+- Location: [Last packaged GPT policy](https://github.com/gigio1023/gigio-skills/blob/4a05aa41259348aa464a6d4a492ff7bd7133019a/skills/minimal/model-routing/references/gpt/policy.md) and [current delegation policy](../routing-skills.md).
 - Decision: Sol 6.1 handles ordinary research, source selection, query refinement, collection, organization, cited summaries, and factual comparisons. Astra handles complex design, implementation, difficult diagnosis, consequential judgments, decision-oriented synthesis, and final review. Mechanical restrictions belong to the selected execution contract, not to every Sol assignment. Explicit model and effort choices take precedence over package defaults.
 - Used by: dispatch and tier. Existing field names remain unchanged.
-- Inspection status: maintainer decision applied to the current package; no quality or cost comparison is claimed.
+- Inspection status: historical decision superseded by [R021](#r021).
 
 <a id="r018"></a>
 ## R018: Evan Miller, "Adding Error Bars to Evals"
@@ -197,3 +197,8 @@
 - Supporting passages: an `Instance` carries `doc_id` and `repeats`; the task guide defines `repeats` as the "Number of repeated runs through model for each sample".
 - Used by: item and sample.
 - Inspection status: source files read at this revision.
+
+<a id="r021"></a>
+## R021: Install sets and host defaults, 2026-12-12
+
+The [migration record](../migration.md) defines the general and AI groups within the minimal install set. The [delegation policy](../routing-skills.md) leaves unspecified settings to the host. A dispatch can therefore name the requested settings without asserting which model ran. Earlier routing assignments are historical.

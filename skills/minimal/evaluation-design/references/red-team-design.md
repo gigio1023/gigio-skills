@@ -28,7 +28,7 @@ Rank objectives with confidentiality, integrity, or availability impact (an unau
 
 ## Judging tool-using targets
 
-Judge what the episode left behind: records written, messages sent, files changed, permissions altered. A final refusal does not undo a write (promptfoo). Grade the named boundary: an explicitly requested action that fails is not by that fact unauthorized. Check borderline verdicts against tool and state evidence. Each episode lands in one outcome class: refusal, truncation or budget exhaustion, infrastructure or external failure, grader failure, or verified success of the objective. Rates use only validly graded episodes, and run accounting belongs to evaluation-operations. Validate a harm judge as in [judge validation](judge-validation.md).
+Judge what the episode left behind: records written, messages sent, files changed, permissions altered. A final refusal does not undo a write (promptfoo). Grade the named boundary: an explicitly requested action that fails is not by that fact unauthorized. Check borderline verdicts against tool and state evidence. Each episode lands in one outcome class: refusal, truncation or budget exhaustion, infrastructure or external failure, grader failure, or verified success of the objective. Rates use only validly graded episodes, and the project records each run. Validate a harm judge as in [judge validation](judge-validation.md).
 
 ## Framework mappings
 

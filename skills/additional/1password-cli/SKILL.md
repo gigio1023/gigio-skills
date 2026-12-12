@@ -1,13 +1,7 @@
 ---
 name: "1password-cli"
 description: >
-  Use when the user wants to use the local macOS 1Password CLI (`op`) for
-  setup or authentication, vault/item/document lookup or CRUD, secret
-  references, `op read`, `op run`, `op inject`, service accounts, shell
-  plugins, or SSH-key fields. Triggers on 1Password, `op`, vaults, items, OTP,
-  CLI login, env-file secrets, 1Password shell plugins, or API tokens and SSH
-  keys stored in 1Password. NOT for generic password advice or silently
-  replacing a CLI request with MCP, Connect, or Environments.
+  Use only for an explicit local 1Password CLI request such as "check my op CLI setup" or "1Password CLI 설정 확인". NOT for ordinary environment setup (coding-standards), tool installation (install-skill-pack), or general account questions.
 ---
 
 # 1Password CLI

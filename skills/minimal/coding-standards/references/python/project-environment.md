@@ -2,6 +2,17 @@
 
 Read this when setting up Python, changing dependencies, writing a single-file script, running fixes or formatting, adding security checks, or arranging local and CI commands. Prefer uv project management; this is not a pip-based installation recipe.
 
+## Contents
+
+- Project files and scope
+- Dependency groups
+- Reproduce the environment
+- Single-file scripts
+- Fix and format only what you edited
+- Optional security checks
+- Exceptional environments
+- Sources
+
 ## Project files and scope
 
 For new Python projects, start on CPython's current bugfix release line, or one line older when a required dependency lags. 3.12 receives security fixes only; it remains the syntax floor for `type` aliases and type parameters, not a new-project baseline. Initialize only inside the intended project, and keep `project.requires-python`, the selected development interpreter, and CI consistent. `uv init` creates a packaged `src/<name>/` layout; `uv init --no-package` gives a flat layout for a tool that is never installed as a distribution. Choose by whether anything will import the project, not by habit. In an existing project, inspect its metadata, lockfile, workspace, and automation before changing them; an incidental code fix does not authorize replacing its package manager or dropping older Python support. Identify a conflicting requirement explicitly.
@@ -29,6 +40,8 @@ These are examples, not a requirement to add those tools to an existing project.
 
 ## Reproduce the environment
 
+Use the existing manager for an established project. In a uv project, `uv run --locked --group test pytest` uses the locked project environment when pytest belongs to the test group. For a separate one-off tool that needs no project imports, `uvx ruff --version` runs in an isolated tool environment. It may download a different version. Use the repository's pinned tool for project checks. Consult the [uv migration guides](https://docs.astral.sh/uv/guides/integration/) only when migrating.
+
 Run project commands through `uv run` and synchronize with `uv sync`. These can update the environment and lockfile; they are not read-only diagnostics. Once dependency changes are intentional and resolved, use `uv lock --check` and locked runs in CI to fail on stale metadata instead of silently relocking. `--frozen` skips the freshness check and is not equivalent to `--locked`.
 
 Use only the groups needed by the environment. When a deployment should exclude every development group, account for configured defaults rather than assuming `--no-dev` disables all of them. Do not let a test-only dependency become an undeclared runtime dependency because it happens to exist locally.
@@ -44,11 +57,15 @@ uv lock --script fetch_report.py                # optional: writes fetch_report.
 uv run --script fetch_report.py
 ```
 
+When supported by the installed uv version, `uv check --script fetch_report.py` checks a script with inline metadata in its own dependency context. Verify the flag with `uv check --help`.
+
 The inline block is the script's declaration, so a missing dependency goes into it, never into a `uv run --with` flag. A shebang of `#!/usr/bin/env -S uv run --script` lets the file run on its own. A script with inline metadata gets its own environment even inside a project directory, and uv ignores the project's dependencies for it; a script that needs the project's code belongs in the project as an entry point or a module. When the script's runs must reproduce, commit its `.lock` file beside it and run with `uv run --locked --script`, which fails on a stale lock instead of relocking.
 
 ## Fix and format only what you edited
 
-Run `ruff check --fix` and `ruff format` on the files you edited, not the whole tree, unless the project already keeps every file clean. Check first with `ruff format --check .` and `ruff check .`: if they report only the files you touched, or nothing, a project-wide run changes nothing else and is fine. If they report files nobody touched, a project-wide run would bury the change in unrelated edits and blame noise, so pass the edited paths instead, for example the Python files from `git diff --name-only --diff-filter=d <base> -- '*.py'` to `uv run --locked --group lint ruff format` and to `ruff check --fix`. When the project configures no formatter, do not add one as a side effect. When an edited file was never formatted, formatting it rewrites lines you did not change; format only the changed region with `ruff format --range <first>-<next> <file>`, where `<next>` is the line after the last changed line because a bare line number means that line's first column, or leave the file unformatted and say so. A repository-wide formatting or fix pass is its own change, made on request. Unsafe fixes stay manual, as [errors and checks](errors-and-checks.md) says.
+Use the same Ruff version as CI. A standalone `uv format` may select a different version. Preview a file with `uv run --locked --group lint ruff check --diff path/to/module.py` when the project pins Ruff in its lint group. Inspect the diff and apply approved lint fixes before formatting the same paths with the project's formatter. Keep Black where selected. In a read-only review, stop at diagnostics.
+
+Check the formatting diff for unrelated edits. For a previously unformatted file, restrict Ruff to the changed region with `ruff format --range <first>-<next> <file>`, where the upper bound is the start of the following line, or explain why formatting was skipped. Leave unsafe fixes for individual review. A repository-wide pass needs its own request.
 
 ## Optional security checks
 

@@ -1,6 +1,6 @@
 # Mechanism Map Format
 
-Use this layout when writing or extending a mechanism map. SKILL.md decides what enters the map, when an axis stops, and how security material is recorded; this file covers the file itself. Replace the bracketed guidance with observed facts, and leave out sections that have no content yet.
+Use this layout when writing or extending a mechanism map. SKILL.md decides what enters the map and when an axis stops; this file covers the file itself. Replace the bracketed guidance with observed facts, and leave out sections that have no content yet.
 
 ## Location and reuse
 
@@ -41,8 +41,6 @@ Conventions: [metric, threat model, baseline, dataset, or early arbitrary choice
 ```
 
 State evidence strength in words tied to its conditions, not as a score. A result reproduced independently in the target setting is stronger than an authors-only result on a proxy setting, and a claim with no measurement is recorded as such. Keep any reported number with its unit, denominator, and setting.
-
-For security and offense material, write the Problem and Principle fields in terms of the boundary, objective category, metric, and judge. Point Sources at the location of any procedure or example input instead of restating it.
 
 ## Findings across axes
 

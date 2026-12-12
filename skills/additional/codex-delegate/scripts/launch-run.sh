@@ -10,9 +10,9 @@ usage: launch-run.sh --workspace DIR --packet FILE --run-dir DIR (--sandbox MODE
        launch-run.sh --recover-manifest --run-dir DIR --packet FILE
 
 Options:
-  --model MODEL              new-thread default: gpt-6-astra
-  --effort EFFORT            new-thread default: xhigh
-  --fast-requested yes|no    new-thread default: yes
+  --model MODEL              omit on a new thread to let Codex choose
+  --effort EFFORT            omit on a new thread to let Codex choose
+  --fast-requested yes|no    omit on a new thread to let Codex choose
   --network-access yes|no    new-thread default: no; yes requires workspace-write
   --ignore-user-config yes|no
                               new-thread default: no
@@ -44,6 +44,27 @@ validate_token() {
   case "$2" in
     ''|*[!a-zA-Z0-9._:/+-]*) fail "$1 must be a nonempty metadata token" ;;
   esac
+}
+
+# Read route fields only after the process ID. The workspace can contain
+# spaces and strings like "model=example". Never infer missing settings.
+route_value() {
+  case "$ORIGINAL_PROVENANCE" in
+    *' pgid='*) ;;
+    *) return 1 ;;
+  esac
+  printf '%s\n' "${ORIGINAL_PROVENANCE##* pgid=}" | awk -v key="$1=" '
+    $1 ~ /^[0-9]+$/ {
+      for (i = 2; i <= NF; i++)
+        if (index($i, key) == 1) {
+          value = substr($i, length(key) + 1)
+          seen++
+        }
+    }
+    END {
+      if (seen != 1 || value == "") exit 1
+      print value
+    }'
 }
 
 read_thread() {
@@ -214,14 +235,19 @@ if [ -n "$RESUME_FROM" ]; then
   fi
   [ "$SANDBOX_SET" = yes ] ||
     SANDBOX=$(printf '%s\n' "$ORIGINAL_PROVENANCE" | sed -n 's/^sandbox=\([^ ]*\).*/\1/p')
-  [ "$MODEL_SET" = yes ] ||
-    MODEL=$(printf '%s\n' "$ORIGINAL_PROVENANCE" | sed -n 's/.* model=\([^ ]*\).*/\1/p')
-  [ "$EFFORT_SET" = yes ] ||
-    EFFORT=$(printf '%s\n' "$ORIGINAL_PROVENANCE" | sed -n 's/.* effort=\([^ ]*\).*/\1/p')
+  if [ "$MODEL_SET" = no ]; then
+    MODEL=$(route_value model) || fail "ambiguous or missing model provenance; supply --model"
+  fi
+  if [ "$EFFORT_SET" = no ]; then
+    EFFORT=$(route_value effort) || fail "ambiguous or missing effort provenance; supply --effort"
+  fi
   if [ "$FAST_REQUESTED_SET" = no ]; then
-    FAST_REQUESTED=$(printf '%s\n' "$ORIGINAL_PROVENANCE" |
-      sed -n 's/.* fast_requested=\([^ ]*\).*/\1/p')
-    FAST_REQUESTED=${FAST_REQUESTED:-no}
+    FAST_REQUESTED=$(route_value fast_requested) || fail "ambiguous or missing Fast provenance; supply --fast-requested"
+    ORIGINAL_TIER=$(route_value tier) || fail "ambiguous or missing tier provenance; supply --fast-requested"
+    case "$FAST_REQUESTED/$ORIGINAL_TIER" in
+      yes/priority|no/default|@cli/@cli) ;;
+      *) fail "inconsistent Fast and tier provenance; supply --fast-requested" ;;
+    esac
   fi
   if [ "$NETWORK_ACCESS_SET" = no ]; then
     NETWORK_ACCESS=$(printf '%s\n' "$ORIGINAL_PROVENANCE" |
@@ -245,19 +271,22 @@ if [ -n "$RESUME_FROM" ]; then
   RESUMED_FROM=$("$RUNTIME" -e 'process.stdout.write(encodeURIComponent(process.argv[1]))' -- "$(basename "$RESUME_FROM")") || exit 64
 else
   [ "$SANDBOX_SET" = yes ] || fail "--sandbox is required for a new thread"
-  [ "$MODEL_SET" = yes ] || MODEL=gpt-6-astra
-  [ "$EFFORT_SET" = yes ] || EFFORT=xhigh
-  [ "$FAST_REQUESTED_SET" = yes ] || FAST_REQUESTED=yes
+  [ "$MODEL_SET" = yes ] || MODEL=@cli
+  [ "$EFFORT_SET" = yes ] || EFFORT=@cli
+  [ "$FAST_REQUESTED_SET" = yes ] || FAST_REQUESTED=@cli
   [ "$NETWORK_ACCESS_SET" = yes ] || NETWORK_ACCESS=no
   [ "$IGNORE_USER_CONFIG_SET" = yes ] || IGNORE_USER_CONFIG=no
   [ "$SKIP_GIT_REPO_CHECK_SET" = yes ] || SKIP_GIT_REPO_CHECK=no
 fi
 
 [ -n "$SANDBOX" ] || fail "sandbox provenance is missing"
-[ -n "$MODEL" ] || fail "model must not be empty"
-[ -n "$EFFORT" ] || fail "effort must not be empty"
-validate_token model "$MODEL"
-validate_token effort "$EFFORT"
+# @cli is internal provenance for an omitted flag. It is never a user value.
+if [ "$MODEL_SET" = yes ] || [ "$MODEL" != @cli ]; then
+  validate_token model "$MODEL"
+fi
+if [ "$EFFORT_SET" = yes ] || [ "$EFFORT" != @cli ]; then
+  validate_token effort "$EFFORT"
+fi
 validate_token host-model "$HOST_MODEL"
 validate_token routing-reason "$ROUTING_REASON"
 
@@ -269,6 +298,9 @@ esac
 case "$FAST_REQUESTED" in
   yes) SERVICE_TIER=priority ;;
   no) SERVICE_TIER=default ;;
+  @cli)
+    [ "$FAST_REQUESTED_SET" = no ] || fail "--fast-requested must be yes or no"
+    SERVICE_TIER=@cli ;;
   *) fail "--fast-requested must be yes or no" ;;
 esac
 
@@ -338,13 +370,13 @@ else
 fi
 trap ':' INT
 if [ -n "$RESUME_THREAD" ]; then
-  CODEX_ARGS=(exec -C "$DIR" --sandbox "$SANDBOX" resume "$RESUME_THREAD"
-    --json -m "$MODEL" -c "model_reasoning_effort=$EFFORT"
-    -c "service_tier=$SERVICE_TIER")
+  CODEX_ARGS=(exec -C "$DIR" --sandbox "$SANDBOX" resume "$RESUME_THREAD" --json)
 else
-  CODEX_ARGS=(exec --json -C "$DIR" --sandbox "$SANDBOX" -m "$MODEL"
-    -c "model_reasoning_effort=$EFFORT" -c "service_tier=$SERVICE_TIER")
+  CODEX_ARGS=(exec --json -C "$DIR" --sandbox "$SANDBOX")
 fi
+[ "$MODEL" = @cli ] || CODEX_ARGS+=(-m "$MODEL")
+[ "$EFFORT" = @cli ] || CODEX_ARGS+=(-c "model_reasoning_effort=$EFFORT")
+[ "$SERVICE_TIER" = @cli ] || CODEX_ARGS+=(-c "service_tier=$SERVICE_TIER")
 if [ "$SANDBOX" = workspace-write ]; then
   if [ "$NETWORK_ACCESS" = yes ]; then
     CODEX_ARGS+=(-c sandbox_workspace_write.network_access=true)

@@ -7,7 +7,7 @@ Read when choosing a note's sections, deciding which changes are material, or na
 | Section | Holds | Comes from |
 | --- | --- | --- |
 | Identity | Both version labels, each with its tag, commit, or release URL on its own line, and the release date | `version_diff.py` options |
-| Overview figure | One drawn figure of the whole as-is to to-be change: what left, what arrived, what moved, which totals changed | `note.json` `overview`, an SVG the author draws |
+| Overview figure for PDF | One drawn figure of the whole as-is to to-be change: what left, what arrived, what moved, which totals changed | `note.json` `overview`, an SVG the author draws |
 | Opening | At most six one-line bullets on what changed and what it means for this reader, with nested detail | `note.json` `summary` |
 | Required actions | Who must do what, by role, one line each, with the date it applies from when there is one and the IDs involved as nested bullets | `note.json` `actions` |
 | Record counts | The reconciling identity, the removal kinds, and how shared records divide, then one or two figures; with an overview, the figures only | data file and `note.json` `figures` |
@@ -25,11 +25,13 @@ PostgreSQL's release notes put migration before the change list, and Common Chan
 
 ## Page one and the word budget
 
-Page one is the overview figure plus at most six top-level opening bullets, each one line, with nested bullets for detail. Every text on the opening and the actions is a bullet; no paragraph sits on page one. A long explanation moves to a material change, an extra section, or the appendix. `check_design.mjs` D22 fails a note whose opening has more than six top-level bullets, a top-level opening or action bullet longer than one rendered line, a nested bullet longer than two lines, a paragraph in the opening or actions, or no overview figure; `check_pdf.py` D23 fails when the opening does not end on page one.
+For a PDF, page one is the overview figure plus at most six top-level opening bullets, each one line, with nested bullets for detail. Every text on the opening and the actions is a bullet; no paragraph sits on page one. A long explanation moves to a material change, an extra section, or the appendix. `check_design.mjs` D22 fails a note whose opening has more than six top-level bullets, a top-level opening or action bullet longer than one rendered line, a nested bullet longer than two lines, a paragraph in the opening or actions, or no overview figure; `check_pdf.py` D23 fails when the opening does not end on page one.
 
 Material changes, reasons, and impacts use bullets too when they hold more than one point. A why or impact given as one string prints inline after its label; a list prints as bullets under it.
 
 ## Overview figure
+
+The overview is optional in Markdown and HTML. Page limits and print checks apply to PDF delivery.
 
 The overview shows the whole change in one drawing: a before and after column, a flow of records between groups, or annotated arrows, whatever fits the artifact. It is a figure, not a row of number cards. It carries few words: IDs, short names, version labels, and counts. The author draws it, with `gigio-figures` when installed or by hand, and the builder inlines it so its text stays text in the PDF. `scripts/_overview_svg.py` checks the contract when note.json loads and lists every problem:
 

@@ -1,10 +1,10 @@
 # Writing skill composition
 
-Use these capabilities for the requested task. Installing them does not create a standing writing policy or a mandatory sequence.
+`copydesk` and `results-report` are in the general group. Add a specialist when the task calls for a particular format, tool, or publication step.
 
 | Capability | Responsibility |
 | --- | --- |
-| `copydesk` | Own writing and revision, meaningful explanations, Korean clarity, and precise English; provide shared writing principles to PR, issue, and Notion page workflows |
+| `copydesk` | Write or revise text in Korean or English, including English prompts and explanations of wording choices |
 | `write-notion` | Own the genre choice, Notion page layout and toggles, people references, tables, figure upload, editing mechanics, and the re-fetch check; take a design doc's sections from `design-doc`, sentence-level writing from `copydesk`, and the look of figures from `gigio-figures` when installed |
 | `results-report` | Settle what a report of measured results may claim and at what strength, the data's traps, the chart for each claim, and the headline; `copydesk` then writes the sentences and `gigio-figures`, when installed, draws the charts |
 | `gigio-figures` ([Gigio Figures](https://github.com/gigio1023/gigio-figures), installed separately) | Own the look of every figure and chart in Notion, artifacts, PDF, and repository documents: form, color, type, labels, denominators, captions, and rendering |
@@ -19,7 +19,7 @@ The writer is the main document-authoring entry point. It selects information an
 
 English clarity guidance incorporates STE-inspired precision without requiring ASD dictionary compliance, hard sentence limits, or a separate STE pass. Korean follows its own grammar and natural clause relations. The external `asd-ste100` package remains independent: this integration neither modifies it nor requires its installation. PR and issue skills own their output structure and publication steps while using the writer's shared meaning and language principles.
 
-The writer's [finished examples](../skills/minimal/copydesk/references/finished-examples.md) combine prose and displays for an explanation, measured comparison, and proposal. Its [correction cases](../skills/minimal/copydesk/references/correction-cases.md) show the Korean sentence types users repeatedly removed and the replacement that states the subject, and its [exemplar passages](../skills/minimal/copydesk/references/exemplar-passages.md) quote published Korean technical prose for the same operations. The public source library and close readings in [writing sources](writing-sources.md) retain the original techniques and their limits for pack maintenance; examples teach an operation without imposing a universal outline.
+The writer's [synthetic examples](../skills/minimal/copydesk/references/synthetic-examples.md) demonstrate revisions to tables and prose. The [prompt coaching cases](../skills/minimal/copydesk/references/prompt-coaching-cases.md) illustrate how to explain an edit to an English prompt. Its [correction cases](../skills/minimal/copydesk/references/correction-cases.md) show the Korean sentence types users repeatedly removed and the replacement that states the subject, and its [exemplar passages](../skills/minimal/copydesk/references/exemplar-passages.md) quote published Korean technical prose for the same operations. The public source library and close readings in [writing sources](writing-sources.md) retain the original techniques and their limits for pack maintenance; examples teach an operation without imposing a universal outline.
 
 The writer's [sharing and delivery](../skills/minimal/copydesk/references/sharing-and-delivery.md) reference carries the recipient, source-access, sharing-pass, and delivery rules. Publication and installation remain separate actions; no new style skill or mandatory multi-skill sequence is introduced.
 

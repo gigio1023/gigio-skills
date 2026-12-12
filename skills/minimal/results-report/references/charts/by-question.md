@@ -7,7 +7,7 @@ Choose the form from the question the reader brings to the chart, then put on th
 | Is A better than B on the same items? | Difference with its interval against a zero line | n, pairs, interval name |
 | What is each system's level? | Dots with intervals on one scale; % bars from zero when no interval is computed | n and K per row |
 | Does a config meet a latency threshold? | Per-run dots on a log axis with the threshold line | Requests per run, failures |
-| What is the latency distribution? | ECDF or CCDF per config | Failures as mass at the right edge |
+| What is the latency distribution? | ECDF or CCDF per config | Label the timed population and show errors and timeouts separately |
 | Where does load saturate? | Percentiles against offered load, with aligned throughput and error panels | Achieved against target rate; tail counts per step |
 | Is the gain worth the cost? | Score against cost, log cost axis, Pareto frontier | Intervals on both axes, spend per point |
 | How do many systems rank? | Sorted dots with unseparated groups marked | Comparability per row |
@@ -27,6 +27,6 @@ Choose the form from the question the reader brings to the chart, then put on th
 - Every chart has its numbers in a table; the evidence table serves when it holds them.
 - A chart whose question no claim in the report asks is cut.
 
-The forms here are drawn with `gigio-figures` when installed: its point and range, evaluation comparison, score against cost, and before and after forms cover the common rows. Dashboard encodings, selections, and leaderboards stay with `insight-dashboard`, whose data-and-comparison reference holds them.
+The forms here are drawn with `gigio-figures` when installed: its point and range, evaluation comparison, score against cost, and before and after forms cover the common rows. Dashboard encodings, selections, and leaderboards are covered by `insight-dashboard` when available.
 
 See [sources](../sources.md).

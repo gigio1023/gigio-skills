@@ -4,7 +4,7 @@ A model judge is an instrument with its own error rates. Validation measures tho
 
 ## Reference labels and splits
 
-Label outputs of the system under test for one failure mode at a time, by a domain expert or by independent annotators whose disagreements are resolved and recorded. Split the labelled outputs into three disjoint sets, by the unit of generalization so one source does not straddle them:
+For an agreed binary criterion, have domain reviewers label outputs independently before seeing the judge’s decision. Preserve disagreements and any adjudication. Report unresolved cases separately and check whether their exclusion changes which groups are represented. Split the labelled outputs into three disjoint sets, by the unit of generalization so one source does not straddle them:
 
 - **train:** clear-cut pass and fail cases, the only source of few-shot examples in the judge prompt (evals-skills default: 10 to 20 percent);
 - **dev:** used repeatedly while revising the judge and never placed in the prompt (about 40 to 45 percent);
@@ -20,7 +20,7 @@ Report class-conditional rates, never raw accuracy or percent agreement alone. T
 - PyRIT and garak use precision, recall, and F1, and Eugene Yan recommends classification metrics for binary judges. PyRIT advises precision when false positives are costly (benign content flagged) and recall when misses are costly (a violation passed).
 - Anthropic's eval audit asks for agreement near 90 percent on clear-cut cases.
 
-Choose by what each error costs the decision and say why: TPR and TNR when the output is a rate that will be corrected and reported, recall on the failure class when a missed failure is the expensive error, precision when flagged items go to costly review. Inspect every disagreement. A false pass means the fail definition is too weak, a false fail means the pass definition is too strict, and a cluster on one input type calls for a targeted train example or a narrower criterion. Inconsistent reference labels mean the rubric needs repair before the judge does. These rates answer validity, a judge against independent reference labels. Reliability between raters of equal standing, such as two judges or two annotators, is a separate question, for which raw agreement beside Cohen's kappa or Krippendorff's alpha, with prevalence stated, is the usual report.
+Choose by what each error costs the decision and say why: TPR and TNR when the output is a rate that will be corrected and reported, recall on the failure class when a missed failure is the expensive error, precision when flagged items go to costly review. Inspect every disagreement. A false pass or false failure can arise from an incomplete rubric, missing context, parser drift or an incorrect reference. Inspect the original evidence before assigning a cause. Inconsistent reference labels mean the rubric needs repair before the judge does. These rates answer validity, a judge against independent reference labels. Reliability between raters of equal standing, such as two judges or two annotators, is a separate question, for which raw agreement beside Cohen's kappa or Krippendorff's alpha, with prevalence stated, is the usual report.
 
 ## Test split run once
 

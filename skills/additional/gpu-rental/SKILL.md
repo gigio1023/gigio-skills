@@ -1,7 +1,7 @@
 ---
 name: gpu-rental
 description: >
-  Keep the ledger for rented GPUs, owned GPU hosts, and inference API spend: resources you created on Nebius, Runpod, and SkyPilot, spend to date, daily burn and monthly projection, start and stop records with reason and price, idle resources to stop after approval, checks before renting, which owned host to run on, and Nebius Token Factory spend. Use for "how much have I spent on GPUs", "내 nebius 자원 정리해줘", "runpod 얼마 썼어", "하루에 얼마 나가", "사내 GPU 현황", "어디서 돌릴까".
+  Reconcile GPU rental costs, ownership, host availability and API spend, or plan resource changes. Use only on request, such as "how much have I spent on GPUs", "내 GPU 자원 정리해줘", "하루에 얼마 나가", "어디서 돌릴까". NOT for evaluation restart control (spot-gpu-evaluation).
 ---
 
 # GPU Rental
@@ -16,18 +16,18 @@ Account for compute the user pays for or shares: rented VMs and pods, the disks,
 ## Scope and authority
 
 - Operating an evaluation on spot capacity, with its restarter and holds, belongs to `spot-gpu-evaluation` when installed; this skill keeps the account-level view across providers.
-- Reads are free to run: resource lists, billing reads, audit events, price calculators, catalog reads, `nvidia-smi` over SSH.
+- Use authorized reads within the requested scope. For a single account, prefer the provider’s own billing and inventory tools.
 - Creating, starting, resizing, stopping, deleting, raising limits, and changing access spend money or lose data. Do them only on the user's approval of that resource and action; a status or cost question approves none of them. A stop the user asked for in general terms ("stop what I'm not using") still needs the list approved first.
 - On a shared account, act only on resources attributed to the user by the methods below. For anything else, the complete answer is the audit: what was checked, the ids, the cost, and the action for the owner to take.
 - Shared reports and team pages carry neutral host names, GPU kinds and counts, and availability; account ids, addresses, keys, and the user's SSH aliases stay out of them.
 
 ## Coverage
 
-Cover every account the user pays through, not only the profile's. Before the ledger, check which other cloud and API CLIs on the machine are signed in (for example `az account show`, `aws sts get-caller-identity`, `gcloud auth list`, `hf auth whoami`, an OpenRouter key's `/api/v1/key`), each under a timeout and without starting a login. List what they reveal under "not in profile" with what was read, and offer to add it to the profile. A provider whose login has expired is reported as blocked with the command the user can run to sign in.
+Use the accounts and hosts in scope for this question. A provider-specific request covers only that provider. For a full inventory, distinguish authorized, unavailable and out-of-scope sources before contacting services. Use existing read access only. Do not expand the profile or initiate login as part of a status check.
 
 ## Local profile
 
-Account identifiers, host aliases, contract prices, and the event log path live in `${XDG_CONFIG_HOME:-~/.config}/gpu-rental/profile.toml` (mode 0600), never in this package. Start from [profile.example.toml](profile.example.toml). When the profile is missing, ask for the provider accounts and hosts the user wants covered and write it; do not harvest them from shell history. `python3 -I scripts/gpu_ledger.py profile --check` prints the profile and checks the tools, key files, and SSH aliases it names.
+Account identifiers, host aliases, contract prices, and the event log path live in `${XDG_CONFIG_HOME:-~/.config}/gpu-rental/profile.toml` (mode 0600), never in this package. Start from [profile.example.toml](profile.example.toml). Create or extend a profile only when asked. If a profile is missing, report any coverage gap and use authorized provider reads where available. Never infer accounts from shell history. `python3 -I scripts/gpu_ledger.py profile --check` prints the profile and checks the tools, key files, and SSH aliases it names.
 
 ## Who owns a resource
 
@@ -72,6 +72,8 @@ python3 -I scripts/gpu_ledger.py log stop --provider runpod --resource POD_ID --
 python3 -I scripts/gpu_ledger.py runtime        # spend to date and burn from the log
 ```
 
+Match each resource by provider, account and resource ID. Reconcile SkyPilot with the underlying provider ID and count the VM once. If a match is uncertain, report the overlap separately.
+
 The log is also the attribution record for shared accounts. With no log yet, build the ledger from the audit and billing reads alone, mark shared-account resources unattributed, and turn an unattributed resource that looks idle into a question for its team rather than a stop proposal. When a job hands a GPU to automation with a planned end, log the planned end in the reason and check it at the next ledger run: a pod built for a 75-minute check that is still running weeks later is the most expensive kind of idle.
 
 Stop GPUs whenever they are not serving or running work, including while waiting for a decision or review. For spot nodes with a restarter, place the holds described in `spot-gpu-evaluation` (when installed) before stopping; otherwise the restarter starts the node again.
@@ -107,7 +109,7 @@ Provider plugins own their own operations: for Runpod use the Runpod plugin skil
 
 ## Script
 
-`scripts/gpu_ledger.py` needs Python 3.11 or newer and only the standard library. It calls no cloud API; `hosts` uses SSH, and only `log` writes, appending to the profile's event file.
+`scripts/gpu_ledger.py` needs Python 3.11 or newer and only the standard library. The runtime calculation is offline. `hosts` uses SSH, `tokens` can fetch a price catalog, and `log` appends to the profile’s event file.
 
 | Subcommand | Does |
 | --- | --- |
@@ -117,5 +119,7 @@ Provider plugins own their own operations: for Runpod use the Runpod plugin skil
 | `runtime [FILES] [--rates FILE --now TIME --json]` | Hours and cost per resource, spend to date, burn per hour, day, 30 days, 730 hours |
 | `hosts [--only NAMES --json]` | GPU use on profile hosts over SSH |
 | `tokens USAGE... --models FILE [--by-source]` | Price token records; USAGE `-` reads stdin |
+
+For multiple accounts on the same provider, use distinct local aliases such as `cloud-a` and `cloud-b` in `--provider` on every event, or run separate ledgers. Keep account identifiers private. When IDs overlap, record rates on opening events instead of using a shared rates file. Imported events with conflicting `account` or `account_id` values for the same provider and resource require disambiguation before billing.
 
 Event files are JSONL with `time` (ISO with offset), `resource`, `action` (create, start, stop, preempt, delete, hold, release), and optional `provider`, `name`, `kind` (compute or storage), `usd_per_hour`, `reason`, `by`, and `ok` (false for a failed operation). Provider audit events can be converted into this shape; [Nebius](references/nebius.md) shows the mapping.
