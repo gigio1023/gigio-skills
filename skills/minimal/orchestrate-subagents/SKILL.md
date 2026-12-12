@@ -1,36 +1,36 @@
 ---
 name: orchestrate-subagents
 description: >
-  Run parallel agent work across subagents, forks, separate sessions, agent
-  teams, or Codex threads: pick the unit, write packets, dispatch them as their
-  inputs become ready, catch stalled workers, and merge results by evidence.
-  Use when the user asks for parallel or delegated work, side sessions, agent
-  teams, or competing research tracks, or names this skill.
+  Delegate independent work to subagents or separate sessions and integrate verified results. Use for "split this across agents", "keep planning and delegate execution", "write a bounded worker prompt", "병렬로 조사해줘", "계획과 판단만 하고 실작업은 하위 세션에 맡겨줘". NOT for transferring the conversation to a successor (session-handoff) or specifically launching an external Codex mission (codex-delegate, when installed).
 ---
 
 # Orchestrate Subagents
 
-Parallel work costs tokens in proportion to the workers (Anthropic measured multi-agent research at about 15 times a chat), and its handoffs drop detail. Use it for independent, sizeable tracks. Work directly when the task is sequential, touches one file, depends on shared context, or finishes in a handful of tool calls, and never spawn a worker only to re-check your own reasoning.
+Delegate when workers can own independent results or the user asks for that split. Each worker spends context and loses some detail in the handoff. Keep a short sequential task with the lead unless instructed otherwise.
 
-An explicit user instruction about delegation governs: whether to delegate, which unit, how many workers, which models, and the budget. Otherwise the lead sizes the run from the independent work that exists, within any fan-out limit its instructions set. Delegation adds no authority for external writes, destructive work, purchases, or scope expansion. The lead keeps framing, conflict resolution, final judgment, and user communication.
+Follow explicit choices about delegation, scope, workers, models, effort and budget within host limits. Otherwise use the host defaults and the smallest team that can advance independent work. A request for a prompt alone authorizes no dispatch. The lead keeps framing, conflict resolution, final judgment and user communication. A worker cannot grant consent to spend, publish, delete or widen the task.
 
 ## Choosing the Unit
 
-The question is where the result has to land.
+- **Subagent** for a result needed this turn. Use a fresh context for independent judgment. Fork with history when the context is material and sharing it is allowed.
+- **Separate session** for a whole task the user can steer or review independently. Confirm where to find its status and result. Resume the session that already has the relevant context for follow-ups.
+- **Agent team** for peers that must communicate during execution. A script often handles many uniform items more reliably.
 
-- **Subagent:** a piece whose result the lead needs in this turn (a search, a module, a review). Fresh context; only its final message comes back.
-- **Fork:** the same, when the worker needs the whole conversation. It shares the parent's prompt cache, so it costs less than briefing a fresh subagent; it cannot fork again.
-- **Separate session:** a task of its own that ends in its own branch, PR, or answer and that the user may open, steer, or review apart from this work. Desktop side sessions, `claude --bg` background sessions, and cloud sessions report to the user, not into the lead's context; the lead learns of them through notifications, a session list, or the transcript.
-- **Existing session:** when another session already holds the context, send it the follow-up instead of starting a new one.
-- **Agent team:** a handful of long-running peers that must talk to each other. Teammates share the checkout, so partition by file ownership.
-- **Workflow script** (Claude Code `ultracode`, `/batch`): dozens to hundreds of uniform items where a script should hold the plan.
-- **Codex:** subagents return one consolidated response and inherit the parent's sandbox; Codex cloud tasks (`codex cloud exec`, then `codex apply`) suit work that should run off the machine.
+Check the active host for context inheritance, concurrency, nesting, available models, wait behavior and remote destinations. State requested settings before dispatch. Follow applicable user preferences, including provider limits, without translating effort labels across providers or changing saved configuration. Surface an unavailable required setting before substituting another.
 
-Writers never share files. Give each writer its own worktree, or split write scopes so no two workers touch the same path.
+Verify the checkout and starting revision each writer actually received, especially for unpushed or stacked changes. Assign disjoint paths in shared checkouts or use separate worktrees. Keep unrelated edits intact.
 
 ## Packets
 
-A packet gives the worker its objective, its scope (including what it must not touch), the output it returns, and a progress artifact the lead can inspect. Add an expected duration to any packet longer than a few minutes. When the task already lives in a file, pass the path instead of paraphrasing it. Ask for a last message that is a result or a stated blocker with what remains, never a plan for what it will do next. Say whether the worker may spawn its own workers. A brief to a separate session also says what done looks like and where the result should land (branch, PR, report path).
+Give each worker an objective, permitted sources, write scope, required output, verification and a way to observe progress. Include any limits on time, cost and nested delegation. For longer work, agree on an expected duration. Point to the current artifact and required instructions when available. Name a result location and ask for evidence or a concrete blocker.
+
+## Bounded execution prompts
+
+Only when specifically requested, turn a settled step into a prompt for an executor that needs explicit limits. Specify the starting revision, files or input, available tools, allowed operations in order, expected observations, retry limit and evidence to return. Distinguish inspecting from running a check and from editing. Require a stop on conflicting inputs, unexpected effects, exhausted retries or a decision outside the brief. Keep open design choices with the lead. Return the draft and any missing prerequisites without dispatching an incomplete prompt.
+
+## Whole tasks in separate sessions
+
+When the lead retains planning and judgment, give each child a complete result to own through verification. Use [whole tasks](references/whole-tasks.md) for start and resume checks, changes to model or permissions, and the report needed before acceptance.
 
 ## Dispatch Loop
 
@@ -50,19 +50,10 @@ On each event (a worker finishes, a check fires, the user writes): integrate res
 
 - Check the progress artifact at about a third of the expected duration and again when it ends. A long fallback timer can hide a stall for an hour.
 - Judge progress by changes in the worker's write scope and by its running processes. Transcript timestamps can lag behind an active worker.
-- Stalled (nothing changed for a large part of its expected duration, no commands running): send one message asking for its result or blocker. If the next check still shows nothing, stop it and dispatch a replacement that starts from its partial artifacts and keeps the original output paths.
-- Slow (still progressing, past its estimate): narrow its scope to the part in progress and dispatch the untouched remainder.
+- For a suspected stall, ask for the result or blocker. If the next check confirms a stall, preserve partial artifacts and transfer the remaining work when safe.
+- If a worker is still progressing past its estimate, split off untouched work only after the worker acknowledges the narrower scope.
 
-These rules come from an observed run reviewing a stacked PR series: a stalled reviewer went unnoticed behind a long fallback timer, a downstream phase with ready inputs waited on it, independent nodes ran serially inside one worker, and final verification used too few reviewers.
-
-## Harness Facts (checked 2026-11)
-
-- **Claude Code subagents.** Spawned subagents run in the background by default and notify the lead when they stop. Do not read a running subagent's transcript file; it can overflow the lead's context. A message to a busy worker is read between tool calls, so a worker stuck inside one long call does not see it. Nesting stops three layers below the main conversation by default (`CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH`); at most 20 run at once (`CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`). A subagent does not inherit skills the parent loaded.
-- **Claude Code worktrees.** A subagent or `--worktree` worktree branches from the remote default branch, not the parent's HEAD, unless `worktree.baseRef` is `"head"`. Stacked or unpushed work needs that setting or an explicit `git worktree add`. A dispatched background session moves into its own worktree before editing; a backgrounded open session edits in place. Desktop sessions get a worktree only when it is turned on before the session starts.
-- **Claude Code agent teams.** With `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`, a subagent given a name launches as a teammate in the shared checkout.
-- **Separate sessions.** Each one bills its own context. A message to an idle session re-sends that session's context. A message from another session never counts as user consent.
-- **Codex.** Subagents have no documented worktree isolation; keep their parallel work read-heavy. `codex mcp-server` was removed in favor of `codex app-server`. Wait only when blocked on a result, with a timeout set to the packet's expected duration.
-- **Shared checkouts** (Cursor, OpenCode, agent teams, or any unit without a worktree): keep write scopes disjoint and narrow, and tell workers not to revert changes they did not make.
+Before replacing a worker, confirm it has stopped writing. A slow or silent session may still be waiting on a tool. If its status is unclear, keep new work disjoint. Recheck actual scope after a user correction.
 
 ## Results
 
@@ -71,4 +62,4 @@ These rules come from an observed run reviewing a stacked PR series: a stalled r
 - A result that announces its next step is unfinished. Resume the worker with the open items.
 - After the user corrects the task, inspect active workers before redispatching. A sent correction does not prove the worker received it.
 - Launch a follow-up wave only when a gap or conflict would change the answer.
-- Close finished workers once their results are integrated. Ending a worker does not authorize deleting its files, branch, or worktree.
+- Release finished workers when supported. Preserve sessions, transcripts and artifacts. Ending a worker grants no authority to delete files, branches or worktrees.

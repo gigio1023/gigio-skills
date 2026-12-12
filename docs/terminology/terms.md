@@ -28,11 +28,11 @@
 
 ## dispatch
 
-**Meaning and status:** The act of handing a task to a subagent. Developer usage in the peer routing package AqueGen/model-routing ("Route every dispatch"); the routing skills use it for the one-line statement made before each spawn.
+**Meaning and status:** The act of handing a task to a subagent. The peer routing package AqueGen/model-routing uses the same term.
 
-**Use and distinctions:** A dispatch statement identifies the delegated task, role when used, model, effort, configuration source, and observed runtime status. Its format follows the current routing skill. Do not use "dispatch" for the configured record or for the standing policy.
+**Use and distinctions:** A dispatch identifies the task and worker. If model or effort matters, distinguish the requested setting, host default, and observed runtime value.
 
-**Reference:** [R010](references.md#r010), [R011](references.md#r011).
+**Reference:** [R010](references.md#r010), [R011](references.md#r011), [R021](references.md#r021).
 
 ## route
 
@@ -44,19 +44,19 @@
 
 ## tier
 
-**Meaning and status:** A task-difficulty class used by a routing policy. The earlier pack policy used four classes: mechanical collection, bounded execution, judgment-adjacent support, and judgment core. Current GPT routing distinguishes ordinary research from complex judgment rather than treating all semantic work as one class. A fixed scope does not make implementation, diagnosis, or summarization mechanical. Developer usage in AqueGen/model-routing uses the same general noun ("Think in tiers, not model names").
+**Meaning and status:** A difficulty class used by a routing policy. The host decides whether such a policy applies. A bounded task can still require judgment.
 
 **Use and distinctions:** Reserved for difficulty. Do not use "tier" for a model class or a service tier; say "model class" and "service tier" in full.
 
-**Reference:** [R010](references.md#r010), [R011](references.md#r011), [R017](references.md#r017).
+**Reference:** [R010](references.md#r010), [R011](references.md#r011), [R021](references.md#r021).
 
 ## install set
 
-**Meaning and status:** One of this pack's two package directories. `skills/minimal/` holds the skills installed by default; `skills/additional/` holds the skills installed on request. A local name chosen by the maintainer on 2026-10-12.
+**Meaning and status:** One of this pack's two package directories. `skills/minimal/` contains the general and AI groups. `skills/additional/` contains optional skills. The pack introduced this term on 2026-10-12.
 
 **Use and distinctions:** Describes availability only. Whether and when a skill runs is still decided by its description and invocation settings, so a skill in the minimal set may still open only on an explicit request. Do not call a set a "tier"; that word is reserved for routing difficulty.
 
-**Reference:** [R016](references.md#r016).
+**Reference:** [R016](references.md#r016), [R021](references.md#r021).
 
 ## role
 
@@ -68,11 +68,11 @@
 
 ## effort floor
 
-**Meaning and status:** Historical name for the pack's 2026-09-20 rule that every below-frontier model ran at `xhigh` by default. It is not a universal current requirement. Current routing respects explicit session settings and uses the defaults in the relevant model-routing skill without automatically lowering a frontier worker's effort.
+**Meaning and status:** Historical name for the 2026-09-20 rule that every below-frontier model ran at `xhigh` by default. The pack now leaves unspecified effort to the host.
 
 **Use and distinctions:** A local policy name, not an industry term. Retain it when explaining the earlier policy; do not use it to override a current routing decision.
 
-**Reference:** [R011](references.md#r011), [R015](references.md#r015).
+**Reference:** [R011](references.md#r011), [R015](references.md#r015), [R021](references.md#r021).
 
 ## item and sample
 

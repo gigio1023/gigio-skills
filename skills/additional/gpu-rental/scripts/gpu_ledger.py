@@ -216,45 +216,66 @@ class Ledger:
         self.running_since = None
 
 
-def bill(events: list[dict[str, Any]], rates: dict[str, Any], now: dt.datetime) -> dict[str, Ledger]:
+LedgerKey = str | tuple[str, str]
+
+
+def bill(events: list[dict[str, Any]], rates: dict[str, Any], now: dt.datetime) -> dict[LedgerKey, Ledger]:
     """Turn events into billed hours. Compute bills while running; storage bills from create to delete.
 
     Each interval uses the rate recorded on the event that opened it (the price read at that start),
     then the resource's last known rate, then the rates file. Events with "ok": false are ignored,
     because a start that never reached RUNNING or a failed stop did not change billing.
+    Keep bare keys for unique resource IDs. Shared IDs need (provider, resource) keys.
     """
-    books: dict[str, Ledger] = {}
-    for event in events:
-        if event.get("ok") is False or event["_t"] > now:
-            continue
+    active = [e for e in events if e.get("ok") is not False and e["_t"] <= now]
+    providers: dict[str, set[str]] = defaultdict(set)
+    for event in active:
+        if event.get("provider"):
+            providers[event["resource"]].add(event["provider"])
+
+    accounts: dict[LedgerKey, str] = {}
+    books: dict[LedgerKey, Ledger] = {}
+    for event in active:
         rid = event["resource"]
-        book = books.get(rid)
+        key: LedgerKey = rid
+        if len(providers[rid]) > 1:
+            if not event.get("provider"):
+                die(f"multiple providers use {rid!r}; specify a provider on each event")
+            if rid in rates:
+                die(f"ambiguous rate for {rid!r}; log rates per provider or split the input by provider")
+            key = (event["provider"], rid)
+        # Imported events may identify accounts even when --provider was not scoped.
+        account = event.get("account_id", event.get("account"))
+        if account is not None and accounts.setdefault(key, str(account)) != str(account):
+            die("multiple accounts share a resource ID; use distinct provider aliases or split the input by account")
+        book = books.get(key)
         if book is None:
             override = rates.get(rid, {})
-            book = books[rid] = Ledger(rid, kind=event.get("kind") or override.get("kind", "compute"))
+            book = books[key] = Ledger(rid, kind=event.get("kind") or override.get("kind", "compute"))
             book.rate = override.get("usd_per_hour")
         book.name = event.get("name") or book.name
         book.provider = event.get("provider") or book.provider
         if event.get("kind"):
             book.kind = event["kind"]
-        if event.get("usd_per_hour") is not None:
-            book.rate = float(event["usd_per_hour"])
         action, moment = event["action"], event["_t"]
         if book.deleted and action not in ("hold", "release"):
             book.notes.append(f"{action} after delete at {moment.isoformat()}")
             continue
-        if action == "create":
-            if book.kind == "storage" or event.get("running", True):
-                book.running_since = book.running_since or moment
-                book.starts += 1
-        elif action == "start":
-            if book.running_since is None:
+        rate = event.get("usd_per_hour")
+        if action in ("create", "start"):
+            if book.running_since is not None:
+                continue
+            if rate is not None:
+                book.rate = float(rate)
+            if action == "start" or book.kind == "storage" or event.get("running", True):
                 book.running_since = moment
                 book.starts += 1
         elif action in STOPS:
-            if book.kind == "storage":
-                continue  # a stopped VM's disk keeps billing
+            if book.kind == "storage" or book.running_since is None:
+                continue
             book.close(moment)
+            if rate is not None:
+                book.rate = float(rate)  # fallback for a later start, never the interval just closed
         elif action == "delete":
             book.close(moment)
             book.deleted = True
@@ -407,7 +428,8 @@ def load_model_prices(path: Path) -> dict[str, tuple[float, float, float]]:
         pricing = model.get("pricing") or {}
         try:
             prompt = float(pricing["prompt"])
-            cached = float(pricing.get("input_cache_read") or prompt)
+            cache_price = pricing.get("input_cache_read")
+            cached = prompt if cache_price is None or cache_price == "" else float(cache_price)
             prices[model["id"]] = (prompt, cached, float(pricing["completion"]))
         except (KeyError, TypeError, ValueError):
             continue

@@ -2,7 +2,8 @@
 
 ## Pack layout and authoring
 
-- Packages live in two install sets: `skills/minimal/` is installed by default and `skills/additional/` on request. A set decides availability only; each skill's description and invocation settings decide when it runs. Say "install set", not "tier", which is reserved for routing difficulty.
+- The default install set, `skills/minimal/`, has eight general skills and four AI skills. Keep both groups independently installable. The 37 optional packages live in `skills/additional/`. The README lists all 49 skills and the three install commands for the general group, the AI group, and the full minimal set.
+- An install set decides availability only. Each skill's description and invocation settings decide when it runs. Reserve "tier" for routing difficulty.
 - A minimal skill works without any additional or external skill. It may point to one with "when installed", but it does not require it.
 - A package belongs in the minimal set when its absence would leave a recurring kind of the maintainer's work without an owner, an ordinary work request selects it rather than its name, and it needs no tool, account, or harness the installer may lack. By-name skills, harness-specific delegation, and personal tools stay additional. The minimal set is the maintainer's default; another installer chooses sets and skills by their own work.
 - Public skills and documentation are English. Keep Markdown prose as natural paragraphs on one source line. Use established field language; do not invent framework terminology or require a fixed thinking sequence.
@@ -16,8 +17,8 @@
 
 - The user owns direction, tradeoffs, and authority; agents maintain findings and current understanding. Plan only through the next useful decision. A finding, rejected hypothesis, unsuitable dataset, or unresolved comparison can be a useful result without a code change.
 - Quick checks within the same question and granted resources can proceed. Ask before a new direction, a newly proposed long activity, or spending beyond a stated budget, unless already authorized. A request that covers several steps grants those steps.
-- An explicit user choice about delegation governs; otherwise the lead decides within the active harness policy.
-- The `credo-` skills are the paper track: apply them only to work aimed at a paper or a publishable research claim. Product, customer, and capability decisions use the work-track skills and `praxis-direction`. A design skill never declares its own instrument ready; `evaluation-audit` reads the artifacts.
+- Honor explicit delegation choices within the active harness policy. `orchestrate-subagents` covers task division, handoffs, and acceptance. Leave unspecified model and effort settings to the host.
+- The `credo-` skills are the paper track: apply them only to work aimed at a paper or a publishable research claim. Product, customer, and capability decisions use the general and AI skills, with `praxis-direction` when installed. A design alone cannot establish readiness. Inspect the artifacts directly or use `evaluation-audit` when installed.
 
 ## Validation and publication
 

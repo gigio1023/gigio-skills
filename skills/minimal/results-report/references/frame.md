@@ -10,7 +10,7 @@ Read before computing any difference. Write the frame in the working notes, 8 to
 - **Design.** Shared items or workload, K repeats, groups or clusters, single run, step ramp.
 - **Grain available.** Raw rows, per-run summaries, or only a summary table. Each permits less than the one before: percentiles recompute only from raw rows, and per-run summaries support ranges, not intervals over requests.
 - **Compared rows.** Model id, provider or route, effort, hardware, config, harness, judge, and date, taken from source records rather than file names; mark which fields differ between rows.
-- **Counts.** Attempted, completed, and failed per row.
+- **Counts.** Attempts, exclusions with reasons, eligible attempts, successes, errors, and timeouts per row. Record the timed population for each percentile.
 - **Missing conditions.** What the decision needs that the data lacks: another load level, other hardware, another input mix, a second run.
 
 ## Rules

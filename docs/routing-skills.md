@@ -1,40 +1,23 @@
-# Model routing skill composition
+# Delegation and model selection
 
-GPT-6.1 Sol handles most ordinary research, source selection, collection, organization, and summaries. GPT-6 Astra handles consequential judgment, synthesis for decisions, complex work, and final review. Independent research can run on Sol while Astra handles the decision it informs.
+[orchestrate-subagents](../skills/minimal/orchestrate-subagents/) helps the lead decide what to delegate and whether the returned evidence is sufficient. The host supplies model and effort defaults. The pack retired its model assignment table on [2026-12-12](migration.md#install-sets-and-merged-skills-on-2026-12-12).
 
-| Skill | Responsibility |
+## Responsibility by decision
+
+| Decision | Owner |
 | --- | --- |
-| `model-routing` | GPT and Fable model and effort policies, worker roles, and nested delegation |
-| `orchestrate-subagents` | Decomposition, ownership, coordination, and synthesis |
-| `lead-delegate` | The split between a lead and child sessions that own whole tasks: brief, report, acceptance, and session mechanics |
-| `small-model-handoff` | Fixed execution contracts for a deliberately selected mechanical or weaker executor |
-| `codex-delegate` | External Codex mission launch, authority, runtime, and evidence |
+| Which parts can proceed independently and which decisions stay with the lead? | `orchestrate-subagents` |
+| What context, permissions, output, and verification does a worker need? | `orchestrate-subagents` |
+| Which models and effort settings are available? | Active host and its configuration |
+| How does a separate Codex run start or resume? | [codex-delegate](../skills/additional/codex-delegate/) when installed |
+| Which findings from independent reviews hold up? | [review-panel](../skills/additional/review-panel/) when installed |
 
-GPT routing applies inside delegated missions and under non-GPT leads whenever the worker is a GPT model. The external `codex-delegate` mission still defaults to an Astra lead. Fable routing keeps its Anthropic choices separate. The [terminology index](../terminology.md) records shared orchestration vocabulary.
+## Explicit and inherited settings
 
-## Research And Decisions
+Honor an explicit model or effort choice within the host's supported settings. If a required option is unavailable, report the constraint before substituting. Leave unspecified options unset so the host can resolve them. Do not change saved settings to launch one worker.
 
-| Packet | GPT route |
-| --- | --- |
-| Download specified URLs and return file hashes | Script or Sol 6.1 |
-| Select sources and summarize a paper's methods and limitations | Sol 6.1 |
-| Organize cited evidence and compare documented options | Sol 6.1 |
-| Decide whether conflicting evidence justifies a direction | Astra |
-| Diagnose a difficult failure, design or implement a system, conduct final review | Astra |
-| Research followed by a consequential recommendation | Sol research plus Astra decision synthesis |
+A request, a configured default, and an observed runtime value are different evidence. If the host only confirms that a worker started, record the launch and leave its actual model unconfirmed. Check the returned result against the original task and supporting artifacts regardless of the model used.
 
-Sol may refine queries, select sources, interpret and organize evidence, and pursue routine follow-ups within the assigned question. It returns citations, limitations, contradictions, and missing coverage. Astra resolves consequential conflicts and verifies the evidence that drives a decision. A mixed packet stays with Astra when its difficult decisions cannot be separated usefully.
+## Example
 
-The mechanical-only contract remains available through `sol-clerk`. Its restrictions do not apply to `sol-scout` or every Sol worker, and ordinary research does not need `small-model-handoff`.
-
-## Effort And Authority
-
-Preserve an explicit user choice and the effective session effort where supported. The Codex assets default unnamed workers to Sol 6.1 at `xhigh`; Astra roles remain at `xhigh` and must be selected for complex work and consequential decisions. Fable assets preserve selected session effort; Sonnet and Opus retain their separate defaults.
-
-Actual user budgets, concurrency limits, and scope remain binding at every delegation depth. Each dispatch states task, role, model, effort, configuration source, and whether runtime settings were observed. Selecting a role or accepting a request does not prove which settings ran. The routing change is an operating choice, not a measured cost or quality improvement.
-
-## Adoption
-
-Editing or installing a routing skill does not activate its role assets. Apply configuration changes only under the user's configuration grant and preserve unrelated settings. Current harness schemas control role fields, override support, and fork modes.
-
-Add the current Sol 6.1 `sol-scout`, retain `astra-scout` for difficult investigation and decision synthesis, and preserve the Astra builder and judge roles. Replace any legacy GPT-6 Sol `sol-scout` with the new asset. The mechanical `sol-clerk` stays available. Update obsolete `sol-builder` references to `astra-builder`; retire obsolete files only within the installation grant. The repository assets and an installed runtime are separate verification targets.
+For a comparison of two evaluation methods, one worker can inspect the scoring code while another checks examples where the methods disagree. Give both the same revision and case identifiers. The lead checks whether they compared the same outputs, reconciles conflicting findings, and states which questions remain open.

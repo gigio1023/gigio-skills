@@ -1,7 +1,7 @@
 ---
 name: spot-gpu-evaluation
 description: >
-  Plan and operate LLM and agent evaluation runs on GPU nodes, spot or preemptible as well as the on-demand or reserved H100, H200, B200, B300, and RTX PRO 6000 servers an eval runs on: placement, keeping every episode's result when a node is lost, restart and resume, results published while the run is live, and preemption-aware scoring. Use for "run the eval on the H200 box", "use every GPU for the eval", "GPU 풀리 다 써서 평가 돌려줘", "자원 fully 써줘", "최소 3회씩 돌려줘", "스팟 GPU로 평가 돌려줘", "the spot node keeps getting preempted", "선점돼도 이어서 돌게 해줘".
+  Plan, run or resume model and agent evaluations on spot, reserved or on-demand GPUs and measure interruption bias. Use only on request, such as "run the eval on the GPU node", "스팟 GPU로 평가 돌려줘", "선점돼도 이어서 돌게 해줘". NOT for account-wide spend (gpu-rental) or status alone (work-status).
 ---
 
 # Spot GPU Evaluation
@@ -14,7 +14,7 @@ The method applies to any provider with interruptible capacity: Nebius preemptib
 
 - The workload is evaluation: serving a model and running benchmark episodes against it, at the level of one node and its runs.
 - Creating, starting, and stopping instances, disks, buckets, and addresses spends money, and deleting a disk is irreversible. Act within the user's grant: budget, hourly price cap, regions, instance types, and stop rules. A status question does not authorize a start. When a price cap exists, read the current spot price before each start.
-- Keep GPUs stopped whenever they are not serving or running evaluations, including while waiting for a decision, a code change, or a review. Place the holds described below before stopping.
+- Identify who owns the host and recovery. On shared or reserved hosts operate only the assigned job unless the user explicitly grants machine control. A managed scheduler owns retries and shutdown. Avoid a second restart loop. Apply instance holds, shutdown hooks and automatic stops below only to self-managed dedicated instances within the authorized stop rules. Stop idle dedicated rentals when those rules require it.
 - Record instance IDs, addresses, bucket names, account names, and prices in the project's private run record. Shared reports carry the method and the measurements without them.
 
 ## Decide placement before building recovery
@@ -45,7 +45,7 @@ Before a scored run, these checks on the first node catch most surprises; skip w
 1. **Platform features.** Check what the benchmark needs: `/dev/kvm` and `vmx` or `svm` CPU flags for VM-based targets, a Docker daemon the harness controls, systemd, and root. Probe on the node; provider documentation often omits these.
 2. **Disk throughput.** Measure cold reads of the checkpoint with `scripts/disk_read_throughput.sh`, single and parallel streams. Documented figures for network disks can be off by more than 2x.
 3. **Startup breakdown.** Time a cold start and a warm start stage by stage, as in [restart path](references/restart-path.md).
-4. **Forced stop with a live run.** Stop the instance mid-episode without a hold. Check that the shutdown hook ran within the notice window, partial episodes were salvaged and marked, the restarter started the instance, the run resumed, and records written late reached object storage after reboot. Then stop again during boot resume.
+4. **Recovery check.** Simulate an interruption of the test job and verify checkpoints, partial episode labels and publication. Only exercise VM stop and boot on a dedicated test instance explicitly approved for that interruption. Use the existing scheduler’s recovery test for managed jobs.
 5. **Records round trip.** Pull the run from object storage into an empty directory and confirm every episode can be reconstructed from what was published.
 
 Write stop rules into the run record before starting, for example: hold and report after 45 minutes of failed starts, after two preemptions before the server becomes healthy, or after three preemptions before 20 episodes finish.
@@ -67,7 +67,7 @@ Weight reading dominates a cold start: about 700 GB at about 2 GB/s takes about 
 
 ## Control the lifecycle from outside and inside
 
-Spot instances do not restart themselves on most providers. Use two cooperating parts, with holds that make every automatic action stoppable:
+For a dedicated self-managed instance with authorized recovery and no existing restart controller, use the following two cooperating parts. Skip this setup on shared hosts and managed jobs.
 
 - **External restarter** on a small non-preemptible VM that stays reachable while the GPU node is down. It polls instance state every 60 s, waits a grace period after STOPPED, starts the instance, and writes one decision line per poll. It classifies each stop: a start that never reached RUNNING is a capacity failure and only advances backoff, capped near the length of one failed start; a run that reached RUNNING and stopped soon after counts toward a loop guard. Judge a start by observing RUNNING, because start commands can return an error while the operation continues.
 - **Guest units** on the GPU node: a shutdown hook that stops the run through its own stop path inside the notice window, a boot resume unit, a publication follower, an idle guard, and an end handler that publishes, places holds, and powers off when the run completes or a deadline passes.
@@ -79,8 +79,8 @@ Read [lifecycle control](references/lifecycle-control.md) for restarter settings
 
 - Keep the run directory on a persistent disk separate from the boot disk, verified by filesystem UUID and a sentinel file before writes. Local NVMe usually loses its contents on stop and start.
 - Publish each finished episode and the run state to object storage on a short interval, such as 60 s, with a bounded final pass at shutdown; the next boot uploads what the final pass missed. Verify by pulling into an empty directory.
-- On interruption, stop the agent processes before copying their logs, write an interruption marker, and settle each interrupted episode by a declared policy: rerun from scratch with the remaining budget, or with a fresh full budget. Disclose which.
-- Score preemption-interrupted and budget-shortened episodes as their own classes, apart from model failures and harness errors. Compute throughput only from windows that ended naturally; a window ended by a stop finished only its short episodes.
+- On interruption, stop only this job’s workers within the granted scope. Join each attempt to its original case ID. Record output length so far, elapsed time, interruption reason and remaining retry budget. Resume only unfinished cases with budget left. Verify durable results before scheduling retries.
+- Score preemption-interrupted and budget-shortened episodes as their own classes, apart from model failures and harness errors. Report planned, completed, interrupted and skipped case counts alongside the score. Show how output length and retry policy changed the scored sample. Compute throughput only from windows that ended naturally; a window ended by a stop finished only its short episodes.
 - Keep a timestamped log of every start, stop, capacity failure, and preemption with its source, reason, and the price read at start.
 
 Read [run durability](references/run-durability.md) for durable volumes, publication pitfalls with S3-compatible stores, salvage, budget settlement, scoring classes, and the event log.
@@ -99,7 +99,7 @@ Compute bills while the instance runs; disks, reserved addresses, and the restar
 
 ## Ending a run
 
-At the end, the end handler has published with nothing pending, both holds are placed, the instance is STOPPED, spend is recorded, and unfinished episodes are listed.
+Verify publication, spend and unfinished episodes. Confirm completion or release of the assigned job on shared or managed capacity. On a dedicated instance governed by a stop rule, check holds and the final provider state against that rule.
 
 ## Resources
 

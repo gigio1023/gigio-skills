@@ -92,7 +92,7 @@ Flowchart edge labels need a separate contrast pair. `edgeLabelBackground` sets 
 
 ## Dark-Mode Survival
 
-GitHub (and similar hosts) auto-switch Mermaid's theme with the viewer's mode **only when the diagram sets no explicit theme or colors**. Two safe strategies:
+An explicit theme or fixed colors can prevent the host from adapting to a viewer's light or dark mode. Inspect both modes when choosing between these options.
 
 1. **No colors at all** — fully adaptive, best default.
 2. **Self-contained triplets** — every `classDef` sets `fill` + `stroke` + `color` together (as the palettes above do), so contrast never depends on the host's text or background defaults.

@@ -64,6 +64,8 @@ NEGATION_DEFINITION = [
 # drafting machine. A reference that a reader can resolve inside the document ("위 표", "the table
 # above", "앞 절") is deliberately absent.
 SESSION_LEAK = [
+    # Flag local Markdown targets in a draft for colleagues, including home paths.
+    r"(?:\]\(|\[[^\]\n]+\]:)\s*<?(?:file://|~/|/(?:Users|home|private/var)/|[a-z]:[\\/])",
     r"\bas (?:we|you|I) (?:discussed|agreed|asked|requested|mentioned)\b",
     r"\bas (?:you )?requested\b", r"\bper your (?:request|instructions?)\b",
     r"\b(?:in|during|from) (?:this|our) (?:session|conversation|chat)\b",
@@ -186,7 +188,11 @@ def check_sentence_categories(blocks: list[Block]) -> list[Finding]:
     findings: list[Finding] = []
     for block in blocks:
         if block.kind == "table":
-            continue  # table cells are judged separately by check_long_cells
+            # A source linked from a table must be as accessible as one linked in prose.
+            for line_no, line in block.lines:
+                if any(pattern.search(line) for pattern in CATEGORY_PATTERNS["session_leak"]):
+                    findings.append(Finding(line_no, 1, "session_leak", trim(line)))
+            continue
         for line_no, col, sentence in split_sentences(block):
             for category, patterns in CATEGORY_PATTERNS.items():
                 if category == "negation_definition" and NEGATION_SAFE_PHRASE in sentence:

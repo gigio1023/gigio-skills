@@ -1,8 +1,10 @@
 # Repository Structure
 
-The README presents the bundled skills in task-oriented categories. Bundled source paths use two install sets: `skills/minimal/` holds the skills installed by default, and `skills/additional/` holds the skills installed on request. A set describes availability only; each skill's description and invocation settings still decide when it runs. The Skills CLI tracks exact source paths for updates; the explicit cross-repository moves in [migration.md](migration.md) require a source refresh. Catalog regrouping alone does not move a package.
+[The catalog](../README.md#skill-catalog) groups 49 packages by task. `skills/minimal/` contains eight general skills and four AI skills. Each group can be installed independently or together as the recommended default. `skills/additional/` contains 37 optional skills. The install set determines availability. Each skill's description and invocation settings determine when it runs.
 
-Installation has one owner: [`npx skills`](https://github.com/vercel-labs/skills). The CLI discovers the pack, records remote-source metadata, and manages the destinations for explicitly selected agents. This repository does not carry per-harness installation adapters.
+The Skills CLI tracks source paths. When a package changes directories, follow the [migration notes](migration.md) to refresh the tracked source. A change to a catalog heading alone does not move a package. The diagrams in `docs/figures/readme/` show an earlier layout.
+
+The [Skills CLI](https://github.com/vercel-labs/skills) discovers the pack, records remote-source metadata, and manages the destinations for explicitly selected agents. This repository does not carry per-harness installation adapters.
 
 ```mermaid
 ---
@@ -14,11 +16,11 @@ config:
 ---
 flowchart LR
   accTitle: gigio-skills catalog, source, and installation boundaries
-  accDescr: The README groups skills by task. Stable source paths flow through the Skills CLI into selected agents, while standalone repositories are referenced only.
+  accDescr: The README groups skills by task. The two install sets flow through the Skills CLI into selected agents, while standalone repositories are referenced only.
 
   subgraph repo ["gigio-skills repository"]
     IDX["README catalog<br/>task categories"]
-    SRC["Stable skill sources<br/>minimal · additional"]
+    SRC["Packaged skills<br/>minimal · additional"]
   end
 
   CLI["npx skills<br/>add · list · update"]
@@ -47,11 +49,12 @@ flowchart LR
   linkStyle default stroke:#64748b,stroke-width:1.6px;
 ```
 
-Color key: blue is the packaged source, green is the installation and update path, gray is outside the pack, and white is the reader-facing index. The README tables are the source of truth for catalog membership.
+Blue is the packaged source, green is the installation and update path, gray is outside the pack, and white is the reader-facing index. The README tables are the source of truth for catalog membership.
 
 ## Boundaries
 
 - `README.md` owns discovery, task categories, installation, and update guidance.
 - `skills/<install-set>/<skill-name>/` owns each bundled skill and its colocated references, scripts, and assets.
+- `tools/` holds standalone utilities that run directly from a checkout and are outside skill discovery.
 - `npx skills` owns agent selection, installation destinations, lock metadata, and on-demand updates.
 - Related standalone and external repositories are linked for discovery but are not copied into this pack.

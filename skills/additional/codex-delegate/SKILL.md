@@ -23,10 +23,11 @@ Ask for a final response with the result, deliverable paths, material decisions,
 
 ## Model and tier
 
-- New run default: `gpt-6-astra`, effort `xhigh`, fast tier (`--fast-requested yes`, recorded as `tier=priority`). Keep an explicit user model, effort, or tier choice; effort and tier are separate settings.
-- GPT-6 Astra suits design, implementation, difficult diagnosis, consequential judgment, and final review. GPT-6.1 Sol (`gpt-6.1-sol`) suits ordinary research, source collection, cited summaries, factual comparisons, and mechanical execution, when the user picks it for a mission.
-- Codex may use internal subagents and chooses their roles and models; an Astra mission can hand separable ordinary research to Sol workers. Descendants keep the mission's scope, data boundary, and resource limits. Before its final response, the delegate integrates child evidence and settles active children.
-- On resume, the launcher inherits the source run's recorded settings; pass explicit options and a matching `--routing-reason` to change them.
+- On a new run, pass only the choices the user or their routing policy specifies. Omit `--model`, `--effort`, and `--fast-requested` independently so Codex can resolve any unspecified settings. A model or effort override can also affect the other setting under Codex policy.
+- Use `--fast-requested yes` for priority or `--fast-requested no` for default service only when requested. Omitting the flag leaves the service tier to Codex.
+- The launcher records requests. `@cli` means it omitted the corresponding override. Verify the effective session settings separately when they matter. If a required value cannot be confirmed, report that limit.
+- On resume, explicit source settings are replayed and omitted settings stay omitted unless overridden. Codex may resolve omitted values differently. Record changes in `--routing-reason`.
+- Descendants share the mission's scope, data boundary, and resource limits. The delegate integrates their evidence and settles active children before reporting.
 
 ## Runtime
 
@@ -48,9 +49,6 @@ bash "$SKILL_DIR/scripts/launch-run.sh" \
   --sandbox workspace-write \
   --packet "$PACKET" \
   --run-dir "$RUN" \
-  --model gpt-6-astra \
-  --effort xhigh \
-  --fast-requested yes \
   --network-access no \
   --host-route direct-main \
   --host-model "$HOST_MODEL" \
