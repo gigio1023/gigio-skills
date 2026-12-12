@@ -13,7 +13,7 @@ Findings are judged by evidence in the artifact, never by how many reviewers rai
 
 ## Reviewers
 
-An explicit user choice of reviewers, models, or count governs. Otherwise the lead picks the reviewers and their number from what is reachable and what a missed defect would cost. Different model families may still share assumptions. A subagent on the same model qualifies for a separate reading only if it receives the packet and artifact without the conversation. Say which reviewers ran.
+An explicit user choice of reviewers, models, or count governs. Leave unspecified model and effort settings to the host. Choose the number of independent reviewers based on availability and the cost of a missed defect. Different model families may still share assumptions. A subagent on the same model qualifies for a separate reading only if it receives the packet and artifact without the conversation. Say which reviewers ran.
 
 Independence is what the panel buys. A reviewer that saw the authoring conversation is not independent, and neither is a review the session performs itself; if no separate context can be started, say so and label the review as not independent. If a requested model cannot be reached, say so rather than substituting silently.
 
