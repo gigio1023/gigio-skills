@@ -1,15 +1,35 @@
 ---
 name: zcode-cli
 description: >
-  Find the installed ZCode CLI and run or resume an explicitly requested task with verified session settings for "use ZCode", "resume my ZCode session", "ZCode로 실행해줘" or "같은 ZCode 세션에서 이어서 해줘", NOT for general delegation with orchestrate-subagents, codex-delegate or cursor-cli-delegation.
+  Run a task with the official ZCode Agent CLI or resume its exact session, verify the selected model and check the result for "use ZCode", "resume my ZCode session", "ZCode로 실행해줘" or "같은 ZCode 세션에서 이어서 해줘", NOT for reading another agent's history with read-agent-sessions or choosing a delegate with orchestrate-subagents.
 ---
 
 # ZCode CLI
 
-Only a request to use ZCode authorizes a run. Discussing its capabilities or configuration does not authorize sending a prompt, starting a paid job, changing defaults or signing in. Check the [installed command and mode](references/cli-contract.md) first.
+Use the official ZCode Agent CLI through the user's configured `zcode` command. Run a task when the user has requested or authorized ZCode execution. A request for advice, an audit or a ready-to-paste prompt alone does not start a model job. Keep an existing session with its original client. Never pass another client's session ID to ZCode.
 
-For a continuation, inspect the requested session in its original workspace before considering the current defaults. A default can change while an older session retains its selection. For a new task, use the host selection unless the user specifies a model or effort. Check requested values against the enabled catalog, then read the actual session selection after any change. If a requested value is unavailable, report the mismatch. A newly listed model is a comparison candidate, never a reason to change defaults.
+Read the [CLI contract](references/cli-contract.md) for command discovery, model checks, automation and recovery. Check the actual executable and its local help. A configured entry point can add options that the bundled Node CLI does not parse. Use the local guide named by the command, when present, for provider selection and current limits. Honor the user's model and effort choices. Do not switch models, accounts or providers when a request fails.
 
-Select permissions explicitly for each run. Do not accept unattended defaults on a read-only task or escalate automatically after denial. Keep unrelated sessions independent and avoid concurrent continuations. After interruption, inspect existing work and any active process before sending a second request.
+## Full-access workflow
 
-Verify the outcome against the user's task and report the settings actually observed, distinguishing configuration from a completed model response. Keep session identifiers private and preserve the exact returned ID for related follow-ups. State which settings the runtime did not expose.
+Use **`--mode yolo` for every ordinary task** in the full-access workflow, including analysis, review and edits. The user's configured local guide can establish that preference for future calls. Do not ask again for each task. Do not switch to another permission mode based on the task type. Do not add a tool denylist by default. An explicit mode or restriction in the current request takes precedence. Keep the task within the authorized workspace and scope. Full access allows file changes and shell commands without an approval prompt.
+
+For a single authorized task in that workflow, pass one quoted prompt and the intended workspace. `TASK` contains the user's task, and `WORKSPACE` is its absolute directory.
+
+```bash
+zcode --cwd "${WORKSPACE:?}" --mode yolo --output-format json -p "${TASK:?}"
+```
+
+## Model and effort
+
+Follow the local guide. When it specifies GLM-5.4 only, require the selected provider's exact GLM-5.4 model ID. Use `max` for ordinary work, including design, implementation, debugging and review. Reserve `high` for a narrow task with an immediate check, such as a format conversion. Use `--effort high` only if the configured command supports it. A rate limit is never a reason to lower effort or change the model. On other hosts, keep their configured defaults.
+
+When the command offers `--check`, verify the active provider, model, effort and mode. A local configuration check does not prove a live response.
+
+## Capacity and completion
+
+When available, use `zcode --limits` before dispatching multiple tasks. The command's own admission decision is authoritative. Submit only work that fits. When the configured command reports a busy slot before launch, keep running work intact and return a single ready-to-paste prompt with the workspace, provider, expected result and verification criteria. Do not enqueue retries, start a parallel copy or silently change the billing route. Spell out whether a task was sent.
+
+For a follow-up, use the original workspace, provider, storage and exact returned session ID. Verify the saved model and effort, then resume once. Never turn a failed resume into a new task. Keep session IDs private.
+
+Check the final response and actual result, including any requested files and tests. A tool can fail even when the CLI exits successfully. Separate verified changes from outstanding work, and report any runtime selection the CLI could not confirm.
