@@ -27,6 +27,14 @@ Ask the user before installing anything. Noto Serif KR and Noto Sans KR give the
 
 To use KoPub Batang, download it from the publisher, put `KoPubBatang-Regular.ttf` and `KoPubBatang-Bold.ttf` in one directory and pass it with `--fonts`. Check the license of any font before shipping it with a report.
 
+## Web fonts for an artifact
+
+An artifact cannot load files from `fonts/`, and its viewers see it with their own installed fonts. For the same look on every device, add this line to the `<head>` before `<style>`; the free Noto fonts in the stacks then load from Google Fonts. Leave it out of a PDF or an offline HTML file.
+
+```html
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=Noto+Serif+KR:wght@400;700&display=swap">
+```
+
 ## Confirming the result
 
 `build_pdf.py` prints the fonts embedded in the PDF on its `fonts:` line. Chrome embeds some system fonts, Apple SD Gothic Neo among them, as nameless Type3 glyphs; the line then shows `unnamed Type3 font`, and the preview sheets show what it looks like. Tell the user which body font the PDF used. When it is a fallback the user did not expect, such as Malgun Gothic for the body on Windows, say so and offer the install step above.
