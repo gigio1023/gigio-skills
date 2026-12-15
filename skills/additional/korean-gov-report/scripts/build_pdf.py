@@ -17,6 +17,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+FONT_COPY_MARK = ".copied-by-build_pdf"
+
 CHROME_CANDIDATES = (
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     "/Applications/Chromium.app/Contents/MacOS/Chromium",
@@ -35,7 +37,9 @@ CHROME_CANDIDATES = (
 def find_chrome() -> str | None:
     override = os.environ.get("CHROME")
     if override:
-        return override if (Path(override).exists() or shutil.which(override)) else None
+        if Path(override).exists():
+            return override
+        return shutil.which(override)
     for candidate in CHROME_CANDIDATES:
         if Path(candidate).exists():
             return candidate
@@ -47,7 +51,10 @@ def find_chrome() -> str | None:
 
 def korean_font_missing() -> bool:
     """On Linux, report whether fontconfig knows no font that covers Korean. Other systems ship one."""
-    if not sys.platform.startswith("linux") or shutil.which("fc-list") is None:
+    if not sys.platform.startswith("linux"):
+        return False
+    if shutil.which("fc-list") is None:
+        print("warning: fc-list not found; cannot confirm that a Korean font is installed", file=sys.stderr)
         return False
     listed = subprocess.run(["fc-list", ":lang=ko", "family"], capture_output=True, text=True)
     return listed.returncode == 0 and not listed.stdout.strip()
@@ -68,12 +75,24 @@ def link_fonts(html: Path, fonts: Path) -> None:
     target = html.parent / "fonts"
     if target.is_symlink():
         target.unlink()
+    elif (target / FONT_COPY_MARK).exists():
+        shutil.rmtree(target)
     elif target.exists():
-        return
+        return  # a fonts/ folder the user made; leave it alone
     try:
         target.symlink_to(fonts.resolve(), target_is_directory=True)
     except OSError:  # Windows without symlink privilege
         shutil.copytree(fonts, target)
+        (target / FONT_COPY_MARK).touch()
+
+
+def browser_flags() -> list[str]:
+    flags = ["--headless=new", "--disable-gpu", "--no-pdf-header-footer"]
+    if sys.platform.startswith("linux"):
+        flags.append("--disable-dev-shm-usage")  # containers often have a small /dev/shm
+        if os.geteuid() == 0:
+            flags.append("--no-sandbox")  # Chrome refuses to run as root with the sandbox on
+    return flags
 
 
 def main() -> int:
@@ -85,6 +104,9 @@ def main() -> int:
     parser.add_argument("--dpi", type=int, default=70, help="preview resolution (default 70)")
     parser.add_argument("--no-page-numbers", action="store_true")
     args = parser.parse_args()
+    for stream in (sys.stdout, sys.stderr):  # Korean output through a pipe on non-Korean Windows
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
 
     html = args.html.resolve()
     if not html.is_file():
@@ -113,15 +135,23 @@ def main() -> int:
         link_fonts(html, args.fonts)
 
     out = (args.out or html.with_suffix(".pdf")).resolve()
-    with tempfile.TemporaryDirectory() as tmp:
-        raw = Path(tmp) / "raw.pdf"
-        result = subprocess.run(
-            [chrome, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
-             f"--user-data-dir={Path(tmp) / 'profile'}", f"--print-to-pdf={raw}", html.as_uri()],
-            capture_output=True, text=True, timeout=180,
-        )
+    # Work beside the output, not in the system temp folder: snap Chromium on Ubuntu sees a private /tmp.
+    tmp = Path(tempfile.mkdtemp(prefix="build_pdf-tmp-", dir=out.parent))
+    try:
+        raw = tmp / "raw.pdf"
+        try:
+            result = subprocess.run(
+                [chrome, *browser_flags(), f"--user-data-dir={tmp / 'profile'}", f"--print-to-pdf={raw}", html.as_uri()],
+                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180,
+            )
+        except subprocess.TimeoutExpired:
+            print("error: Chrome did not finish printing within 180 seconds", file=sys.stderr)
+            return 1
         if not raw.is_file():
             print("error: Chrome did not produce a PDF", file=sys.stderr)
+            if "/snap/" in chrome:
+                print("hint: snap Chromium cannot read or write /tmp or hidden folders; keep the report in a "
+                      "plain folder under your home directory, or install Google Chrome", file=sys.stderr)
             print(result.stderr[-2000:], file=sys.stderr)
             return 1
         doc = pymupdf.open(raw)
@@ -131,6 +161,9 @@ def main() -> int:
                 width = pymupdf.get_text_length(label, fontname="helv", fontsize=9)
                 page.insert_text(((page.rect.width - width) / 2, page.rect.height - 22.7), label, fontname="helv", fontsize=9)
         doc.save(out)
+        doc.close()  # Windows cannot delete a file that is still open
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)  # a browser helper may still hold the profile on Windows
 
     doc = pymupdf.open(out)
     preview_dir = out.parent / f"{out.stem}-preview"

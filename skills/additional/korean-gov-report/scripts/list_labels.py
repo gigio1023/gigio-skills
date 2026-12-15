@@ -102,6 +102,8 @@ class Collector(HTMLParser):
 
 
 def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):  # Korean output through a pipe on non-Korean Windows
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     args = [arg for arg in sys.argv[1:] if not arg.startswith("--")]
     if len(args) != 1:
         print(__doc__.strip(), file=sys.stderr)
