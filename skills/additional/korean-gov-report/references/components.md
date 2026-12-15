@@ -25,6 +25,8 @@ Each block below exists in `assets/template.html`. Copy the markup from there; t
 
 `h2` with `span.no` for the Roman numeral (Ⅰ, Ⅱ, Ⅲ) and `span.tx` for the heading. Section headings are noun phrases.
 
+Type steps down with the bullet level as in ministry reports: 22pt title, 17pt section headings, □ lines at 15pt, ○ at 14pt, - and ⇒ at 13pt, ※ notes at 12pt in gothic, tables at 12pt. These sizes are the template's; keep them when a report runs long and cut text instead.
+
 | Markup | Symbol | Use |
 |---|---|---|
 | `ul.sq > li` | □ | one point of the argument |

@@ -66,7 +66,7 @@ Open every preview sheet. Fix these before delivering:
 - a title that wraps to a single trailing word; shorten the title or use `<h1 class="tight">`
 - a table whose first column wraps on every row; widen it with an inline `style="width:..%"` or shorten the labels
 - a figure whose box headings wrap or whose boxes differ much in height; shorten the text or widen a box with `st w`
-- a chart whose value labels or category labels overlap; pass a larger `height`, shorter labels or `--type hbar`
+- a chart whose value labels or category labels overlap; pass a larger `height`, shorter labels or `"type": "hbar"` in the chart's JSON
 
 ## Check the labels and terms
 

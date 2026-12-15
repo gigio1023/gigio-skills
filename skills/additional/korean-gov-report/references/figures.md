@@ -1,6 +1,6 @@
 # Figures
 
-A figure in this format looks like the tables around it: black rules, a navy header band, gothic type, one hue. Ministry reports use figures sparingly, for the few things bullets carry badly. This page covers when to add one, which form to use, and the conventions for a diagram and a data chart.
+A figure in this format looks like the tables around it: black rules, a navy header band, gothic type at about the table's size, one hue. Ministry reports use figures sparingly, for the few things bullets carry badly. This page covers when to add one, which form to use, and the conventions for a diagram and a data chart.
 
 ## Contents
 
@@ -64,11 +64,11 @@ python3 scripts/make_chart.py chart.json > chart.svg
   "series": [{"values": [0.1, 0.5, 21.2]}],
   "highlight": ["반복 예약의 일정 변경"],
   "decimals": 1,
-  "height": 150
+  "height": 190
 }
 ```
 
-`type` is `bar`, `hbar` or `line`. Up to three series are drawn in stepped shades of one hue with a legend at the top right. `groups` brackets runs of categories under a bar chart, for example the first twelve and the last thirteen. The script's docstring lists every key.
+`type` is `bar`, `hbar` or `line`. The plot area is framed, bars are outlined, and chart text is about 10.5pt at A4 width, as in charts pasted into ministry reports. Up to three series are drawn in stepped shades of one hue with a legend in a ruled box at the top right. `groups` brackets runs of categories under a bar chart, for example the first twelve and the last thirteen. The script's docstring lists every key.
 
 The script applies the chart rules of the Statistics Korea training text 『통계보고서 작성』, which restates the agency's 2007 release manual, on pages 89 to 91:
 
