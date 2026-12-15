@@ -2,8 +2,9 @@
 name: korean-gov-report
 description: >
   Write a Korean government-style briefing report (개조식 보고서: title box, 요약 box,
-  Ⅰ Ⅱ sections, □ - ⇒ ※ bullet hierarchy, grid tables, 붙임) and build it as an A4 PDF
-  from the bundled HTML template. Use only on request, such as "정부 보고서 양식으로 써줘",
+  Ⅰ Ⅱ sections, □ - ⇒ ※ bullet hierarchy, grid tables, 붙임) from the bundled HTML template
+  and deliver it as an A4 PDF, an HTML file or a Claude artifact, as the user chooses. Use only
+  on request, such as "정부 보고서 양식으로 써줘",
   "개조식 보고서 PDF로 만들어줘", "공문서 스타일로 정리해줘", "write this up as a Korean
   government-style report". NOT for interpreting measurements (results-report), prose
   editing alone (copydesk) or a Notion page (write-notion).
@@ -11,13 +12,25 @@ description: >
 
 # Korean Government-Style Report
 
-Produce a short Korean briefing report in the layout of a Korean ministry report and deliver it as a PDF. The format works because a reader can take the conclusion from the summary box, scan one bullet level for the argument, and find evidence in the attachments. Open this skill only when the user asks for this format; findings and decisions otherwise stay in the conversation.
+Produce a short Korean briefing report in the layout of a Korean ministry report and deliver it as an A4 PDF, an HTML file or a Claude artifact. The format works because a reader can take the conclusion from the summary box, scan one bullet level for the argument, and find evidence in the attachments. Open this skill only when the user asks for this format; findings and decisions otherwise stay in the conversation.
 
 ## Settle the content first
 
 The layout cannot rescue an unclear report. Before touching the template, write down the conclusion in two or three sentences, the three to six points that carry it, and the decisions the reader must make. If the conclusion is not known yet, finish the analysis first. Follow the user's writing profile and project terminology rules where they exist; they take precedence over this skill.
 
-Write the body in Markdown first when the report is long or will be kept beside its evidence. The Markdown copy may carry file paths, commit identifiers and other lookup detail. The PDF body carries none of them: it names things the way the reader would and moves the evidence to an attachment.
+Write the body in Markdown first when the report is long or will be kept beside its evidence. The Markdown copy may carry file paths, commit identifiers and other lookup detail. The report body carries none of them: it names things the way the reader would and moves the evidence to an attachment.
+
+## Choose the output
+
+Ask the user which form they want unless the request already names one, and offer only what the host can do. Use the host's question tool when it has one; when no one can be asked, make the PDF.
+
+| Form | Suits | Made by |
+|---|---|---|
+| A4 PDF | printing, attaching, sending | `build_pdf.py` |
+| HTML file | reading alone in a browser | the report HTML itself |
+| Claude artifact | a private page on claude.ai, opened from any device | the host's artifact publishing tool, only where it has one |
+
+All three come from the same HTML file, so another form later needs no rewrite. On screen the template shows the report as one A4-wide sheet, without page breaks or page numbers, and narrows to the phone width.
 
 ## Write the report
 
@@ -31,7 +44,9 @@ Three rules decide most of the quality:
 
 Keep the body to about six pages and move reference tables and sources to 붙임. A proposal is written as a proposal, and open decisions are gathered as questions in one boxed section near the end.
 
-## Build and inspect
+## Build and inspect the PDF
+
+For an HTML file or an artifact, skip to the next section; where the host can open pages, look at the report at desktop and phone width instead.
 
 Run from this skill's directory. The script needs Chrome, Chromium or Edge, the PyMuPDF package and, on Linux, an installed Korean font; it exits 2 and names the missing dependency instead of installing anything.
 
@@ -58,6 +73,10 @@ python3 scripts/list_labels.py <path-to-report.html> --text
 
 The first form lists every label by kind. Read the list on its own, without the report open, and rename any label that fails the test above. The second form prints the tag-stripped text; run the project's terminology or banned-phrase lint on it when the project has one.
 
+## Publish an artifact
+
+Follow the host's own rules for pages and read its guide before the first publish. An artifact is one self-contained document: `fonts/` does not travel with it, so add the web font line from [Fonts](references/fonts.md) to the `<head>`, and add any metadata the host requires. Publish privately and give the user the link; who else can see it stays the user's choice.
+
 ## Deliver
 
-Send the PDF itself, not the HTML or Markdown, unless the user asked for those. In the message, give the conclusion in a few lines, what is not verified, and the file path. Do not post or share the report anywhere without the user's explicit request.
+Send what the user chose: the PDF, the HTML file path, or the artifact link. In the message, give the conclusion in a few lines and what is not verified. Do not post or share the report anywhere without the user's explicit request.
