@@ -2,7 +2,7 @@
 
 ## Install sets and merged skills on 2026-12-12
 
-The [catalog](../README.md#skill-catalog) now has 49 packages. The recommended minimal set contains eight general skills and four AI skills. Choose either group or all 12 with the [install commands](../README.md#install). The other 37 skills remain available by name.
+The [catalog](../README.md#skill-catalog) now has 50 packages. The recommended minimal set contains eight general skills and four AI skills. Choose either group or all 12 with the [install commands](../README.md#install). The other 38 skills remain available by name.
 
 ### Package replacements
 
