@@ -2,7 +2,7 @@
 name: korean-gov-report
 description: >
   Write a Korean government-style briefing report (개조식 보고서: title box, 요약 box,
-  Ⅰ Ⅱ sections, □ - ⇒ ※ bullet hierarchy, grid tables, 붙임) from the bundled HTML template
+  Ⅰ Ⅱ sections, □ - ⇒ ※ bullet hierarchy, grid tables, ruled-box diagrams, one-hue charts, 붙임) from the bundled HTML template
   and deliver it as an A4 PDF, an HTML file or a Claude artifact, as the user chooses. Use only
   on request, such as "정부 보고서 양식으로 써줘",
   "개조식 보고서 PDF로 만들어줘", "공문서 스타일로 정리해줘", "write this up as a Korean
@@ -36,6 +36,8 @@ All three come from the same HTML file, so another form later needs no rewrite. 
 
 Copy `assets/template.html` next to where the PDF should live and replace its sample body. Keep the `<style>` block unchanged unless the user asks for a different look. [Components](references/components.md) lists each block with its markup and when to use it. [Writing rules](references/writing-rules.md) covers sentence form, the bullet hierarchy, tables and labels.
 
+Add a figure where a reader would otherwise have to rebuild a sequence, a structure or a comparison of numbers from bullets: a procedure diagram, a 현행 and 개선 pair, or a data chart. [Figures](references/figures.md) covers the choice of form, the ruled-box diagram markup and `scripts/make_chart.py`, which writes a one-hue SVG chart from a small JSON file. Figures follow the same look as the tables; do not bring in another chart style, colour palette or icon set.
+
 Three rules decide most of the quality:
 
 - The summary box states the conclusion, in three to six bullets, and reads alone. Background and method belong in section Ⅰ.
@@ -63,6 +65,8 @@ Open every preview sheet. Fix these before delivering:
 - a page that is mostly empty because a block was pushed to the next page; shorten the text above or let a long table split by removing its `keep` wrapper
 - a title that wraps to a single trailing word; shorten the title or use `<h1 class="tight">`
 - a table whose first column wraps on every row; widen it with an inline `style="width:..%"` or shorten the labels
+- a figure whose box headings wrap or whose boxes differ much in height; shorten the text or widen a box with `st w`
+- a chart whose value labels or category labels overlap; pass a larger `height`, shorter labels or `"type": "hbar"` in the chart's JSON
 
 ## Check the labels and terms
 

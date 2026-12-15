@@ -8,6 +8,7 @@ Each block below exists in `assets/template.html`. Copy the markup from there; t
 - [Summary box](#summary-box)
 - [Sections and bullets](#sections-and-bullets)
 - [Tables](#tables)
+- [Figures](#figures)
 - [Boxes](#boxes)
 - [Attachments](#attachments)
 - [Page control](#page-control)
@@ -23,6 +24,8 @@ Each block below exists in `assets/template.html`. Copy the markup from there; t
 ## Sections and bullets
 
 `h2` with `span.no` for the Roman numeral (Ⅰ, Ⅱ, Ⅲ) and `span.tx` for the heading. Section headings are noun phrases.
+
+Type steps down with the bullet level as in ministry reports: 22pt title, 17pt section headings, □ lines at 15pt, ○ at 14pt, - and ⇒ at 13pt, ※ notes at 12pt in gothic, tables at 12pt. These sizes are the template's; keep them when a report runs long and cut text instead.
 
 | Markup | Symbol | Use |
 |---|---|---|
@@ -46,6 +49,22 @@ A □ bullet may open with a bold bracketed lead-in, `<b>(현황)</b>`, that nam
 | `tr.hl` | the one row the reader should look at; say so in the caption |
 
 Set a different first-column width with an inline `style="width:28%"`. Use at most five columns. A cell holds a value or a short phrase; reasoning goes in bullets beside the table. Put a `div.note` directly under a table for its basis or period.
+
+## Figures
+
+`div.fig` wraps one figure and keeps it on one page. Inside it, in this order: `div.fcap` with the caption in the form `< 적용 절차 >`, an optional `div.unit` such as `(단위: %)`, the figure itself, and an optional `div.fsrc` that starts with `* 자료:` or `* 주:`.
+
+| Markup | Use |
+|---|---|
+| `div.flow` | a row of boxes read left to right: steps of a procedure, 현행 and 개선, parts of a structure |
+| `div.st` | one box. `div.hd` is its navy header band, `div.bd` its body. `st.w` is one and a half times as wide, `st.hl` tints the box the reader should look at |
+| `div.to` | the ▶ arrow between two boxes. Leave it out between boxes that are parallel, not sequential |
+| `div.it` | a ruled item inside a body, for a box that holds two or three separate things. `it.hl` fills it navy |
+| `span.tag` | a short value inside a body, such as one condition of a request. `tag.hl` fills it navy |
+| `span.pt` | the one phrase in the figure the reader must not miss |
+| `svg.chart` | a data chart written by `scripts/make_chart.py` |
+
+[Figures](figures.md) says when a figure earns its place, which form to use and how to make a chart.
 
 ## Boxes
 

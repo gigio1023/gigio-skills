@@ -4,7 +4,7 @@
 Usage: list_labels.py report.html           # labels grouped by kind
        list_labels.py report.html --text    # tag-stripped text, one block per line
 
-Labels are the title, subtitle, section and attachment headings, table captions, column headers,
+Labels are the title, subtitle, section and attachment headings, table and figure captions, figure box headings, column headers,
 row labels (td.k) and bold bracketed lead-ins such as "(현황)". The text dump keeps <code> content in backticks
 so identifier-aware lints still see it as code. Standard library only.
 """
@@ -38,8 +38,10 @@ class Collector(HTMLParser):
             return "section heading"
         if tag == "h3":
             return "attachment heading"
-        if tag == "div" and ("tcap" in names or "cap" in names):
+        if tag == "div" and ("tcap" in names or "cap" in names or "fcap" in names):
             return "caption"
+        if tag == "div" and "hd" in names:
+            return "figure box heading"
         if tag == "th":
             return "column header"
         if tag == "td" and "k" in names:
@@ -119,7 +121,7 @@ def main() -> int:
     if "--text" in sys.argv[1:]:
         print("\n".join(collector.text))
         return 0
-    order = ("title", "subtitle", "section heading", "attachment heading", "caption", "column header", "row label", "bracketed lead-in")
+    order = ("title", "subtitle", "section heading", "attachment heading", "caption", "figure box heading", "column header", "row label", "bracketed lead-in")
     for kind in order:
         values = collector.labels.get(kind, [])
         if not values:
