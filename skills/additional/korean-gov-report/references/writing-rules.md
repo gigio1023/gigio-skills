@@ -21,7 +21,7 @@ The summary box is written last. Each bullet is a conclusion or a proposal, with
 
 ## What the body leaves out
 
-The PDF is a standalone report. It does not mention the conversation, the investigation steps, earlier drafts or who asked for it. It carries no commit hashes, file paths, ticket numbers or internal aliases for experiments and components; those go to an attachment when the reader may need to look something up, and are otherwise left to the Markdown copy. Name a component by what it does, then give its identifier once in `code` if the reader will meet that identifier elsewhere.
+The report stands alone in every form. It does not mention the conversation, the investigation steps, earlier drafts or who asked for it. It carries no commit hashes, file paths, ticket numbers or internal aliases for experiments and components; those go to an attachment when the reader may need to look something up, and are otherwise left to the Markdown copy. Name a component by what it does, then give its identifier once in `code` if the reader will meet that identifier elsewhere.
 
 ## Labels
 

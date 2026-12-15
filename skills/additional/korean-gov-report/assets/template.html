@@ -2,6 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>회의실 예약 시스템의 중복 예약 원인과 개선 방향</title>
 <style>
   /* Fonts: Hancom government fonts when installed, then free fonts, then each OS's built-in Korean fonts
@@ -125,6 +127,20 @@
   .src { font-family: var(--gothic); font-size: 9pt; line-height: 1.5; }
   .src li { padding-left: 7mm; margin-top: 0.6mm; overflow-wrap: anywhere; }
   .src li::before { content: attr(data-n); position: absolute; left: 0; }
+
+  /* On screen (HTML file or Claude artifact) the report sits on a white A4-wide sheet; print ignores this block. */
+  @media screen {
+    html { background: #e8eaed; }
+    :root[data-theme=dark] { background: #1d1f23; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { background: #1d1f23; } }
+    body { max-width: 210mm; margin: 8mm auto; padding: 15mm 18mm 16mm; background: #fff; border-radius: 3px; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.18); }
+    .attach, .attach.pb { margin-top: 14mm; }
+    @media (max-width: 820px) {
+      body { margin: 0; padding: 6mm 4.5mm 10mm; border-radius: 0; box-shadow: none; }
+      .title h1.tight { white-space: normal; }
+      table.grid { font-size: 9pt; }
+    }
+  }
 </style>
 </head>
 <body>
