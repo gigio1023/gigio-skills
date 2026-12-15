@@ -2,7 +2,7 @@
 
 [![skills.sh](https://skills.sh/b/gigio1023/gigio-skills)](https://skills.sh/gigio1023/gigio-skills)
 
-49 [Agent Skills](https://agentskills.io/) for software engineering, AI research, evaluation, and writing. Choose the skills that help with the decision at hand. Each package has its own `SKILL.md` and can load supporting material as needed.
+50 [Agent Skills](https://agentskills.io/) for software engineering, AI research, evaluation, and writing. Choose the skills that help with the decision at hand. Each package has its own `SKILL.md` and can load supporting material as needed.
 
 [Install sets](#install-sets) · [Install](#install) · [Where to start](#where-to-start) · [Skill catalog](#skill-catalog) · [Migration](docs/migration.md) · [Related repositories](#related-repositories) · [Development](#development)
 
@@ -11,7 +11,7 @@
 | Install set | Skills | Scope |
 | --- | ---: | --- |
 | [Minimal](skills/minimal/) | 12 | Eight general skills and four for AI engineering and research |
-| [Additional](skills/additional/) | 37 | Optional methods, publishing workflows, and integrations |
+| [Additional](skills/additional/) | 38 | Optional methods, publishing workflows, and integrations |
 
 The recommended default is the minimal set. Either group within it also works independently. Installation makes a skill available. Its description, invocation settings, and the request determine when it runs.
 
@@ -139,6 +139,7 @@ For an in-place update of a tracked skill, use its name, for example `npx --yes 
 | --- | --- | --- |
 | [write-notion](skills/additional/write-notion/) | additional | Write or revise Notion pages while preserving existing content |
 | [meeting-notes](skills/additional/meeting-notes/) | additional | Extract decisions and action items and prepare meeting notes for review |
+| [korean-gov-report](skills/additional/korean-gov-report/) | additional | Write a Korean government-style briefing report and build it as an A4 PDF |
 | [vuln-report](skills/additional/vuln-report/) | additional | Write and check vulnerability reports, advisories, and evidence packages for each disclosure venue |
 | [release-notes](skills/additional/release-notes/) | additional | Explain changes between versions and reconcile counts for release notes |
 | [insight-dashboard](skills/additional/insight-dashboard/) | additional | Define dashboard metrics, denominators, comparisons, and filters |
@@ -188,7 +189,7 @@ Inspect a checkout without creating a tracked install:
 npx --yes skills@1.10.1 add . --list
 ```
 
-Before publishing, check that each `SKILL.md` name matches its folder, every referenced path exists, the catalog points to the right skill, and the listing finds 49 unique names.
+Before publishing, check that each `SKILL.md` name matches its folder, every referenced path exists, the catalog points to the right skill, and the listing finds 50 unique names.
 
 | Topic | Document |
 | --- | --- |
