@@ -48,7 +48,7 @@ Keep the body to about six pages and move reference tables and sources to 붙임
 
 For an HTML file or an artifact, skip to the next section; where the host can open pages, look at the report at desktop and phone width instead.
 
-Run from this skill's directory. The script needs Chrome, Chromium or Edge, the PyMuPDF package and, on Linux, an installed Korean font; it exits 2 and names the missing dependency instead of installing anything.
+Run from this skill's directory; on Windows use `py` or `python` where the commands say `python3`. The script needs Chrome, Chromium or Edge, the PyMuPDF package and, on Linux, an installed Korean font; it exits 2 and names the missing dependency instead of installing anything.
 
 ```bash
 python3 scripts/build_pdf.py <path-to-report.html> [--fonts <font-directory>]
