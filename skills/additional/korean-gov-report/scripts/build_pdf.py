@@ -3,12 +3,14 @@
 
 Usage: build_pdf.py report.html [--out report.pdf] [--fonts DIR] [--sheet N] [--dpi 70] [--no-page-numbers]
 
-Requires Chrome or Chromium and the PyMuPDF package. Exits 2 when either is missing and 1 when printing fails.
+Requires Chrome, Chromium or Edge, the PyMuPDF package and, on Linux, an installed Korean font.
+Exits 2 when one of them is missing and 1 when printing fails. Prints the fonts embedded in the PDF.
 """
 from __future__ import annotations
 
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -26,6 +28,7 @@ CHROME_CANDIDATES = (
     "google-chrome-stable",
     "chromium",
     "chromium-browser",
+    "microsoft-edge",
 )
 
 
@@ -40,6 +43,25 @@ def find_chrome() -> str | None:
         if found:
             return found
     return None
+
+
+def korean_font_missing() -> bool:
+    """On Linux, report whether fontconfig knows no font that covers Korean. Other systems ship one."""
+    if not sys.platform.startswith("linux") or shutil.which("fc-list") is None:
+        return False
+    listed = subprocess.run(["fc-list", ":lang=ko", "family"], capture_output=True, text=True)
+    return listed.returncode == 0 and not listed.stdout.strip()
+
+
+def embedded_fonts(doc) -> list[str]:
+    names: list[str] = []
+    for page in doc:
+        for font in page.get_fonts():
+            # Chrome embeds some system fonts, such as Apple SD Gothic Neo, as nameless Type3 glyphs.
+            name = "unnamed Type3 font" if font[2] == "Type3" else re.sub(r"^[A-Z]{6}\+", "", font[3])
+            if name and name != "Helvetica" and name not in names:
+                names.append(name)
+    return names
 
 
 def link_fonts(html: Path, fonts: Path) -> None:
@@ -79,6 +101,10 @@ def main() -> int:
     chrome = find_chrome()
     if chrome is None:
         print("error: Chrome or Chromium not found; set CHROME to its executable", file=sys.stderr)
+        return 2
+    if korean_font_missing():
+        print("error: no Korean font installed (fc-list :lang=ko is empty); "
+              "install one, e.g. sudo apt install fonts-noto-cjk", file=sys.stderr)
         return 2
     if args.fonts:
         if not args.fonts.is_dir():
@@ -126,6 +152,7 @@ def main() -> int:
 
     print(f"pdf: {out}")
     print(f"pages: {doc.page_count}")
+    print(f"fonts: {', '.join(embedded_fonts(doc)) or 'none'}")
     for index, page in enumerate(doc):
         lines = [line.strip() for line in page.get_text().splitlines() if line.strip()]
         body = [line for line in lines if line != f"- {index + 1} -"]

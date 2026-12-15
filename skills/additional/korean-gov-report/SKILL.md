@@ -33,13 +33,13 @@ Keep the body to about six pages and move reference tables and sources to 붙임
 
 ## Build and inspect
 
-Run from this skill's directory. The script needs Chrome or Chromium and the PyMuPDF package; it exits 2 and names the missing dependency instead of installing anything.
+Run from this skill's directory. The script needs Chrome, Chromium or Edge, the PyMuPDF package and, on Linux, an installed Korean font; it exits 2 and names the missing dependency instead of installing anything.
 
 ```bash
-python3 scripts/build_pdf.py <path-to-report.html> --fonts <font-directory>
+python3 scripts/build_pdf.py <path-to-report.html> [--fonts <font-directory>]
 ```
 
-It writes the PDF beside the HTML, adds `- n -` page numbers, renders preview sheets into `<name>-preview/`, and prints the first and last line and the filled share of every page. `--fonts` links a directory holding `KoPubBatang-Regular.ttf` and `KoPubBatang-Bold.ttf` as `fonts/` beside the HTML; without it the body falls back to the next installed serif. Fonts stay outside this package. Ask before downloading a font, and say which font the PDF ended up using.
+It writes the PDF beside the HTML, adds `- n -` page numbers, renders preview sheets into `<name>-preview/`, and prints the embedded fonts and the first and last line and the filled share of every page. The package ships no fonts: the template uses Hancom government fonts when installed, then free fonts such as Noto Serif KR, then the OS's own Korean fonts. [Fonts](references/fonts.md) lists them for macOS, Windows and Linux and how to install free ones. `--fonts` links a directory holding `KoPubBatang-Regular.ttf` and `KoPubBatang-Bold.ttf` as `fonts/` beside the HTML. Ask before installing or downloading a font, and say which body font the PDF ended up using.
 
 Open every preview sheet. Fix these before delivering:
 

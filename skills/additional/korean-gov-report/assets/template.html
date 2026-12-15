@@ -4,14 +4,16 @@
 <meta charset="utf-8">
 <title>회의실 예약 시스템의 중복 예약 원인과 개선 방향</title>
 <style>
-  /* Body font: KoPub Batang when its files sit in fonts/ beside this file; otherwise the next installed serif. */
+  /* Fonts: Hancom government fonts when installed, then free fonts, then each OS's built-in Korean fonts
+     (macOS: AppleMyungjo, Apple SD Gothic Neo; Windows: Batang, Malgun Gothic; Linux: Noto CJK, Nanum).
+     KoPub Batang files placed in fonts/ beside this file are used before the free system fonts. See references/fonts.md. */
   @font-face { font-family: "KoPubBatangLocal"; src: url("fonts/KoPubBatang-Regular.ttf"); font-weight: 400; }
   @font-face { font-family: "KoPubBatangLocal"; src: url("fonts/KoPubBatang-Bold.ttf"); font-weight: 700 900; }
   @page { size: A4; margin: 15mm 18mm 16mm 18mm; }
   :root {
-    --head: "HY헤드라인M", "HYHeadLine-Medium", "NanumSquare Neo", "NanumSquare", "Pretendard", "Apple SD Gothic Neo", "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
-    --gothic: "HY견고딕", "한컴돋움", "Nanum Gothic", "Pretendard", "Apple SD Gothic Neo", "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
-    --myeongjo: "휴먼명조", "KoPubBatangLocal", "KoPubWorldBatang", "Nanum Myeongjo", "AppleMyungjo", "Noto Serif CJK KR", "Batang", serif;
+    --head: "HY헤드라인M", "HYHeadLine-Medium", "NanumSquare Neo", "NanumSquare", "Pretendard", "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", "NanumGothic", "Nanum Gothic", sans-serif;
+    --gothic: "HY견고딕", "한컴돋움", "함초롬돋움", "HCR Dotum", "Nanum Gothic", "NanumGothic", "Pretendard", "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --myeongjo: "휴먼명조", "함초롬바탕", "HCR Batang", "KoPubBatangLocal", "KoPubWorldBatang", "Noto Serif KR", "Noto Serif CJK KR", "Nanum Myeongjo", "NanumMyeongjo", "AppleMyungjo", "Batang", "바탕", "Malgun Gothic", serif;
     --navy: #17365d;
     --blue: #1f4e9c;
     --sky: #dbe8f7;
@@ -30,7 +32,7 @@
     print-color-adjust: exact;
   }
   a { color: var(--blue); }
-  code { font-family: "Noto Sans Mono CJK KR", Menlo, Consolas, monospace; font-size: 0.84em; }
+  code { font-family: "Noto Sans Mono CJK KR", Menlo, Consolas, "DejaVu Sans Mono", monospace; font-size: 0.84em; }
   b.u { font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }
 
   /* Date and author line */
