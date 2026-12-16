@@ -5,7 +5,7 @@
 | Capability | Responsibility |
 | --- | --- |
 | `copydesk` | Write or revise text in Korean or English, including English prompts and explanations of wording choices |
-| `write-notion` | Own the genre choice, Notion page layout and toggles, people references, tables, figure upload, editing mechanics, and the re-fetch check; take a design doc's sections from `design-doc`, sentence-level writing from `copydesk`, and the look of figures from `gigio-figures` when installed |
+| `write-notion` | Own Notion page placement, first-screen contract, document-type blueprints, block and toggle choices, pre-publish cut list, people mentions, tables, figure upload, editing mechanics, and post-save verification; delegate sentence-level prose to `copydesk`, transcript extraction to `meeting-notes`, design decisions to `design-doc`, measurement statistics to `results-report`, and figure styling to `gigio-figures` when installed |
 | `results-report` | Settle what a report of measured results may claim and at what strength, the data's traps, the chart for each claim, and the headline; `copydesk` then writes the sentences and `gigio-figures`, when installed, draws the charts |
 | `gigio-figures` ([Gigio Figures](https://github.com/gigio1023/gigio-figures), installed separately) | Own the look of every figure and chart in Notion, artifacts, PDF, and repository documents: form, color, type, labels, denominators, captions, and rendering |
 | `insight-dashboard` | Design a useful initial comparison and keep data definitions, selections, values, commentary, and exports consistent |
