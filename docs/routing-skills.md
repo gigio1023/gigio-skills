@@ -8,6 +8,7 @@
 | --- | --- |
 | Which parts can proceed independently and which decisions stay with the lead? | `orchestrate-subagents` |
 | What context, permissions, output, and verification does a worker need? | `orchestrate-subagents` |
+| How does a lead session keep a standing coordinator role across many child sessions? | [coordinator](../skills/additional/coordinator/) when installed |
 | Which models and effort settings are available? | Active host and its configuration |
 | How does a separate Codex run start or resume? | [codex-delegate](../skills/additional/codex-delegate/) when installed |
 | Which findings from independent reviews hold up? | [review-panel](../skills/additional/review-panel/) when installed |

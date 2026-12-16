@@ -74,6 +74,14 @@
 
 **Reference:** [R011](references.md#r011), [R015](references.md#r015), [R021](references.md#r021).
 
+## coordinator and child session
+
+**Meaning and status:** A coordinator is a lead session that, for the rest of a session, routes work to other sessions and subagents, checks their results and reports to the user, doing only small work itself. A child session is a separate session the coordinator starts and owns through its ledger; the user can open and steer it. Claude Code's agent teams call the equivalent lead "team lead", and Anthropic's research system describes a lead agent that coordinates subagents. The pack adopted "coordinator" for the standing role on 2026-12-16.
+
+**Use and distinctions:** "Lead" stays the general word for whoever delegates; "coordinator" means the standing role the `coordinator` skill opens on request. A child session is distinct from a subagent, whose result returns within the lead's turn, and from a teammate in an agent team, which talks to peers during execution.
+
+**Reference:** [R013](references.md#r013), [R022](references.md#r022).
+
 ## item and sample
 
 **Meaning and status:** In the analysis of eval results, an item is one case the eval scores (a prompt, question, or task instance) and a sample is one graded answer to that item; an item answered K times has K samples. Field usage differs: Miller's error-bars paper says question and resampled answers, Inspect calls an item a `Sample` and its repetitions `epochs`, and lm-evaluation-harness calls an item a document (`doc_id`) and its repetitions `repeats`. This pack's `evaluation-design` and `evaluation-audit` say case and repetition.
