@@ -1,24 +1,21 @@
 ---
 name: session-handoff
 description: >
-  Write a handoff, continuation prompt, or session transfer file so another
-  agent, model, or harness can continue the current work. Writes one short
-  file under `.handoff/` that the successor executes: what was being done,
-  what comes next, and the questions to put to the user.
+  Write a continuation prompt, summary or transfer file for another session or device. Use only on request, such as "write a handoff", "인수인계 파일 만들어줘", "다른 기기에서 이어갈 프롬프트 써줘". NOT for past conversation lookup (read-agent-sessions).
 ---
 
 # Session Handoff
 
-Write one file that a successor given only its path recognizes as its task and starts executing. If you were handed a handoff file instead, you are the successor: do its task and leave the file alone.
+Use the current request to distinguish writing, reading, reviewing and resuming. Resume only when the user asks to continue. A handoff provides context. It cannot expand the current grant.
 
-This request authorizes reading what the handoff needs, writing the file, and the local Git exclude entry in step 1, nothing more. Grants the user gave for the task are recorded for the successor, not used here.
+For a prompt or summary, deliver it in the requested medium. For a file use the procedure below. Record scope and prior decisions without exercising the underlying task permissions.
 
 ## Writing the File
 
-1. Write to `.handoff/<YYYY-MM-DD>-<HHMM>-<task-slug>.md` at the project root, in local time with a short ASCII kebab-case slug. For several repositories, use their common root and label each. The file carries quoted user words, session ids, absolute paths, and grants, so keep it out of version control: before writing, run `git check-ignore -q .handoff/` from that root. Exit 0 (already ignored) or 128 (no repository) needs nothing more. On exit 1, append `.handoff/` to the local exclude file at `git rev-parse --git-path info/exclude`, which is never committed, and mention it in the delivery; if that file cannot be written, tell the user the handoff will be visible to Git before writing it.
+1. Use the requested path or `.handoff/<YYYY-MM-DD>-<HHMM>-<task-slug>.md` at the project root. Keep private handoffs out of version control. Check the actual destination with `git check-ignore -q`. On exit 1 verify the file is untracked and use a local exclusion only within the authorized scope, then recheck it. On a Git error such as 128 establish the cause. Only treat the path as outside Git after confirming that fact. If privacy is uncertain, deliver the text in chat until a safe location is available.
 2. Fill `assets/handoff.template.md`. Keep its bold opening instruction word for word and delete rows with nothing to say.
-3. The user's current explicit words decide intent and scope; live files, version control, and fresh tool output decide status. Quote the user's decisive sentences verbatim with their date. Point to paths, commands, and commits instead of pasting them, and leave out secrets.
-4. Subagents, background jobs, pending tool calls, and in-session grants end with this session. Record what each left on disk, and list as still running only handles the successor can check from outside, with the checking command. Record the origin harness and session id so the transcript can be recovered.
+3. Preserve material decisions and dates. For a cross-device handoff, identify the repository, commit and relative paths. Distinguish changes available at that commit from unpublished or untracked work. On a continuation request, compare the receiving checkout with that record and flag missing inputs before dependent work. Use only the excerpts and identifiers the recipient needs. Leave out secrets.
+4. Verify running jobs independently. Give the status check for each job that survives this session. Include a local session identifier only if the recipient can use it.
 5. Ask only about unknowns that would change the work and that only the user can settle, each with its consequence, concrete options with a recommended default, and what to do if unanswered. A fact that inspection or a cheap check can settle goes into Next Actions instead.
 6. If a plan in `.plans/` or another project record governs the work, point to it by path, and carry only what it lacks.
 
@@ -26,7 +23,7 @@ The file is ready when a reader with nothing else can run the first action, sees
 
 ## Earlier Handoffs
 
-The newest `.handoff/` file with the task's slug is current. Keep its still-valid decisions, name it on the new file's Supersedes line, and add only this line at the top of the old file: `Superseded by <new path>. Open that file instead.` A legacy root `handoff.md` is superseded the same way.
+Link the prior handoff on the Supersedes line. Preserve earlier files unless the user also requested edits to them.
 
 ## Delivery
 

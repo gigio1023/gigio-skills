@@ -1,14 +1,24 @@
 ---
 name: coding-standards
 description: >
-  The owner's code defaults for writing, structuring, refactoring, or reviewing code in any language: module layout, explicit domain types, annotations, verification through real runs, and when a test is worth writing. Use for "how should I structure this", "split this module", "add type hints", "does this need tests", "구조 잡아줘", "리팩토링해줘", "타입 힌트 달아줘", "테스트 짜줘", "docstring 추가".
+  Write, refactor or review code with explicit contracts, project conventions and focused verification. Use for "split this module", "outline the changed code", "check Python types", "fix this layout", "리팩토링해줘", "타입 힌트 달아줘", "테스트 짜줘", "UI 고쳐줘". NOT for investigating the cause of a failure (bug-diagnosis) or choosing what an evaluation should measure (evaluation-design).
 ---
 
 # Coding Standards
 
-These are the owner's defaults where a frontier model would otherwise choose differently. The current request comes first, then the repository's written rules and consistent local conventions, then these defaults, which apply to new and changed code. Preserve existing public imports, accepted inputs, serialized values, and configured tooling unless the request covers changing them.
+The current request comes first, then the repository's written rules and consistent local conventions, then these defaults, which apply to new and changed code. Preserve existing public imports, accepted inputs, serialized values, and configured tooling unless the request covers changing them.
 
 A change request includes its relevant local checks and nothing more: no repository-wide migration, cleanup, restructuring, or publication. A pre-existing problem met on the way is a follow-up in the summary. A review or diagnosis returns findings without edits.
+
+## Code navigation
+
+Start with the entry point and relevant callers. For a fast symbol map or a bounded list of changed files, see [code navigation](references/navigation.md). Trace the actual configuration and run the path before claiming a caller is reachable or a change is safe.
+
+## Existing interfaces
+
+For a UI fix or extension, inspect the existing view, components, tokens and neighboring states first. Preserve layout hierarchy, interaction patterns, focus order, copy and accessibility outside the requested change. Reuse the product's own components. A styling request leaves metric definitions, filters and the underlying selection intact.
+
+Compare the rendered result with the original at affected widths. Exercise keyboard interaction, long content, and relevant loading, empty, error and success states. For a report, follow one selection through to the displayed numbers and explanation. Say which states were inspected only in source when rendering is unavailable.
 
 ## Structure
 
@@ -32,7 +42,7 @@ A documentation-only request authorizes no executable change. For Python, check 
 python3 <skill-dir>/scripts/verify_doc_only_diff.py --base HEAD -- path/to/file.py
 ```
 
-It fails on any executable AST change or changed tool directive. For another language, inspect the diff by hand and say so.
+The guard compares executable syntax and directive text. Also check where directives apply. Moving the same suppression to another statement can change lint results without changing either comparison. Run the repository’s configured check on affected files and check runtime consumers of edited docstrings. For another language, inspect the diff by hand and say so.
 
 ## Verification
 
@@ -50,6 +60,7 @@ It fails on any executable AST change or changed tool directive. For another lan
 
 Read these only when the task needs the depth:
 
+- [Python tooling](references/python/errors-and-checks.md) for running uv, Ruff and ty in an existing project. [Project environment](references/python/project-environment.md) for dependencies and groups.
 - [Python](references/python/overview.md): the Python form of these rules, linking project environment, types and enums, Pydantic, docstrings, errors, and measured reference repositories.
 - [Architecture selection](references/architecture-selection.md): layouts, triggers for ports, the composition root, implementing from a design document, and agent-loop shape.
 - [Functions and modules](references/functions-and-modules.md): the optional skeleton pass, size prompts, and moving code safely.

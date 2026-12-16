@@ -1,6 +1,6 @@
 # Comparison Patterns
 
-Read when choosing how to show one change between the as-is and to-be versions. Choose by what the reader must find: the size of a gap, the direction or rank, where an item went, or what a definition now says. The builder draws the patterns marked built in; draw the others with `technical-figure` when installed and include them as `svg` figures.
+Read when choosing how to show one change between the as-is and to-be versions. Choose by what the reader must find: the size of a gap, the direction or rank, where an item went, or what a definition now says. The builder draws the patterns marked built in; draw the others with `gigio-figures` when installed and include them as `svg` figures.
 
 ## Encoding rules
 
@@ -20,15 +20,15 @@ These hold for every pattern, built in or drawn elsewhere:
 | --- | --- | --- | --- | --- |
 | How much changed, by kind | Bars of counts per kind | Built in: `change-kinds` | Value at the bar end; caption states that a record can count under several kinds | Stacking overlapping kinds as if they added up |
 | How big is the gap per group or item | Dumbbell, hollow as-is and filled to-be | Built in: `group-dumbbell`, `field-dumbbell`, and `facts-dumbbell` for counts passed as facts | Both values at the dots, to-be in bold blue; rows sorted by change, or in the order given for facts | Unsorted rows; more than about 15 rows in one panel; facts of very different size on one scale |
-| Which way did ranks or values move, for many items | Slope chart, two columns | `technical-figure` | Item name and value at both ends; changed items in blue, the rest gray | Crossing lines when many items change rank |
+| Which way did ranks or values move, for many items | Slope chart, two columns | `gigio-figures` | Item name and value at both ends; changed items in blue, the rest gray | Crossing lines when many items change rank |
 | What exactly are the old and new values | Table with as-is, to-be, and change columns | Built in: mapping and index tables | Short values in cells; reasons beside the table | Sign or direction shown by color alone |
-| Where did a renamed, merged, or moved item go | Mapping table, or two ranked columns joined by lines | Built in: mapping table; `technical-figure` for the drawn map | Old and new IDs at the line ends; line style per kind so it survives grayscale | Many-to-one merges crossing; color-only kinds |
-| How many items flowed between categories | Sankey or alluvial | `technical-figure` | Node totals; only the largest flows labeled | Clutter from many small flows; use the mapping map instead when items matter more than counts |
-| Which part of a hierarchy or pipeline changed | Structure diagram, unchanged parts ghosted | `technical-figure` | Added parts in blue; removed parts in place with a struck label; caption names the encoding | Redrawing the whole structure at full weight |
+| Where did a renamed, merged, or moved item go | Mapping table, or two ranked columns joined by lines | Built in: mapping table; `gigio-figures` for the drawn map | Old and new IDs at the line ends; line style per kind so it survives grayscale | Many-to-one merges crossing; color-only kinds |
+| How many items flowed between categories | Sankey or alluvial | `gigio-figures` | Node totals; only the largest flows labeled | Clutter from many small flows; use the mapping map instead when items matter more than counts |
+| Which part of a hierarchy or pipeline changed | Structure diagram, unchanged parts ghosted | `gigio-figures` | Added parts in blue; removed parts in place with a struck label; caption names the encoding | Redrawing the whole structure at full weight |
 | What does the definition say now | Word-level text change | Built in: `text-diff` view | Removed words struck through, added words bold; the field name beside both; unchanged text beyond the sentence around each change shortened to an ellipsis | Long blocks; red and green only |
 | What does the change do to one concrete record | Two field cards, as-is and to-be | Built in: `cards` view | Same fields on both sides; changed fields bold | Choosing a flattering example; say why this record was chosen when it is not the only one |
 | What changed overall, at a glance | Drawn overview: before and after columns, flows between groups, or annotated arrows | Author-drawn `overview` SVG on page one | IDs, short names, counts; few words | A row of number cards or tiles |
-| Same measure across several configurations | Small multiples on one shared scale | `technical-figure` | Same axes and order in every panel; only the changed series in blue | Different scales per panel |
+| Same measure across several configurations | Small multiples on one shared scale | `gigio-figures` | Same axes and order in every panel; only the changed series in blue | Different scales per panel |
 
 ## Choosing for common changes
 
@@ -38,7 +38,7 @@ These hold for every pattern, built in or drawn elsewhere:
 - **Records moving between groups:** a `group-dumbbell`, with a caption naming the IDs that moved, were added, or were removed.
 - **A changed priority, weight, or threshold** on several records: a `field-dumbbell` on that field.
 - **Counts from outside the record diff,** such as stored tags per record or documents in a second record set: a `facts-dumbbell` whose rows name the as-is and to-be facts.
-- **A new top-level structure:** a structure diagram from `technical-figure`, the old structure ghosted in place.
+- **A new top-level structure:** a structure diagram from `gigio-figures`, the old structure ghosted in place.
 
 ## Sources
 

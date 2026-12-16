@@ -12,7 +12,7 @@ Read when preparing a machine to render, when a render fails, or when delivering
 | `uv` | PyMuPDF for `check_pdf.py`, pypdf for `check_numbers.py --pdf`, WeasyPrint for the fallback | `uv --version` | `uv run --with pymupdf ...` downloads into uv's cache |
 | Pretendard or Noto Sans CJK KR | All rendering | The render stops naming the font that drew text | Pretendard from its [releases](https://github.com/orioncactus/pretendard); Noto Sans CJK KR from the `fonts-noto-cjk` package |
 
-Installing a package, browser, or font changes the machine; do it only with the user's grant, and prefer a project-local or cache-local install. A machine that already has `technical-figure`'s setup has `playwright-core` in that skill's cache, `~/.cache/technical-figure/node/node_modules` by default.
+Installing a package, browser, or font changes the machine; do it only with the user's grant, and prefer a project-local or cache-local install.
 
 ## Commands
 

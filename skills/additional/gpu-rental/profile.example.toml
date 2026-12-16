@@ -1,0 +1,60 @@
+# gpu-rental profile. Copy to ~/.config/gpu-rental/profile.toml (mode 0600) and fill in.
+# Account ids, host names, and contract prices live here, never in the skill package.
+# Every value below is a synthetic placeholder.
+
+timezone = "Asia/Seoul"                               # times in reports and the event log display
+events_file = "~/.local/state/gpu-rental/events.jsonl" # start, stop, create, delete, preempt, hold records
+
+[nebius]
+cli = "~/.nebius/bin/nebius"
+cli_profile = "default"
+tenant_id = "tenant-example0000000000"
+subject = "you@example.com"        # audit-event authentication.subject.name that counts as "mine"
+regions = ["eu-north1", "us-central1"]
+shared_tenant = true               # other people create resources in this tenant too
+
+[runpod]
+account = "team@example.com"       # what get-account returns
+account_scope = "shared"           # shared: the audit log names the account, not the person;
+                                   # attribute pods from events_file instead
+monthly_budget_usd = 0             # 0 = none recorded
+
+[skypilot]
+cli = "~/.local/bin/sky"
+user = "your-sky-user"             # `sky status -u` shows every user; filter to this one
+
+[token_factory]
+base_url = "https://api.example-inference.cloud/v1"
+key_file = "~/.config/example/inference.env"   # file that exports the API key; never print it
+models_cache = "~/.cache/example/models.json"  # saved GET /v1/models?verbose=true
+usage_logs = ["~/.cache/example/usage.jsonl"]  # local records with per-call token counts
+default_models = ["example-org/Model-A", "example-org/Model-B"]
+[token_factory.aliases]                        # names a tool logged -> catalog id
+"example/model-a" = "example-org/Model-A"
+
+# Owned or long-term hosts. `ssh` is an alias from ~/.ssh/config; addresses stay there.
+[[hosts]]
+name = "gpu-node-1"
+ssh = "gpu-node-1"
+gpu = "H200 141GB"
+count = 8
+role = "evaluation and serving"
+billing = "owned"                  # owned | reserved | on-demand
+
+[[hosts]]
+name = "workstation-a"
+ssh = "workstation-a"
+gpu = "GB10 128GB unified"
+count = 1
+role = "long CPU or small-GPU jobs instead of the laptop"
+billing = "owned"
+
+[[hosts]]
+name = "research-vm"
+ssh = "research-vm"
+gpu = "none"
+count = 0
+role = "CPU research workloads"
+billing = "on-demand"
+provider = "nebius"
+note = "bills while running; stop when idle"

@@ -28,11 +28,11 @@
 
 ## dispatch
 
-**Meaning and status:** The act of handing a task to a subagent. Developer usage in the peer routing package AqueGen/model-routing ("Route every dispatch"); the routing skills use it for the one-line statement made before each spawn.
+**Meaning and status:** The act of handing a task to a subagent. The peer routing package AqueGen/model-routing uses the same term.
 
-**Use and distinctions:** A dispatch statement identifies the delegated task, role when used, model, effort, configuration source, and observed runtime status. Its format follows the current routing skill. Do not use "dispatch" for the configured record or for the standing policy.
+**Use and distinctions:** A dispatch identifies the task and worker. If model or effort matters, distinguish the requested setting, host default, and observed runtime value.
 
-**Reference:** [R010](references.md#r010), [R011](references.md#r011).
+**Reference:** [R010](references.md#r010), [R011](references.md#r011), [R021](references.md#r021).
 
 ## route
 
@@ -44,19 +44,19 @@
 
 ## tier
 
-**Meaning and status:** A task-difficulty class used by a routing policy. The earlier pack policy used four classes: mechanical collection, bounded execution, judgment-adjacent support, and judgment core. Current GPT routing distinguishes ordinary research from complex judgment rather than treating all semantic work as one class. A fixed scope does not make implementation, diagnosis, or summarization mechanical. Developer usage in AqueGen/model-routing uses the same general noun ("Think in tiers, not model names").
+**Meaning and status:** A difficulty class used by a routing policy. The host decides whether such a policy applies. A bounded task can still require judgment.
 
 **Use and distinctions:** Reserved for difficulty. Do not use "tier" for a model class or a service tier; say "model class" and "service tier" in full.
 
-**Reference:** [R010](references.md#r010), [R011](references.md#r011), [R017](references.md#r017).
+**Reference:** [R010](references.md#r010), [R011](references.md#r011), [R021](references.md#r021).
 
 ## install set
 
-**Meaning and status:** One of this pack's two package directories. `skills/minimal/` holds the skills installed by default; `skills/additional/` holds the skills installed on request. A local name chosen by the maintainer on 2026-10-12.
+**Meaning and status:** One of this pack's two package directories. `skills/minimal/` contains the general and AI groups. `skills/additional/` contains optional skills. The pack introduced this term on 2026-10-12.
 
 **Use and distinctions:** Describes availability only. Whether and when a skill runs is still decided by its description and invocation settings, so a skill in the minimal set may still open only on an explicit request. Do not call a set a "tier"; that word is reserved for routing difficulty.
 
-**Reference:** [R016](references.md#r016).
+**Reference:** [R016](references.md#r016), [R021](references.md#r021).
 
 ## role
 
@@ -68,16 +68,24 @@
 
 ## effort floor
 
-**Meaning and status:** Historical name for the pack's 2026-09-20 rule that every below-frontier model ran at `xhigh` by default. It is not a universal current requirement. Current routing respects explicit session settings and uses the defaults in the relevant model-routing skill without automatically lowering a frontier worker's effort.
+**Meaning and status:** Historical name for the 2026-09-20 rule that every below-frontier model ran at `xhigh` by default. The pack now leaves unspecified effort to the host.
 
 **Use and distinctions:** A local policy name, not an industry term. Retain it when explaining the earlier policy; do not use it to override a current routing decision.
 
-**Reference:** [R011](references.md#r011), [R015](references.md#r015).
+**Reference:** [R011](references.md#r011), [R015](references.md#r015), [R021](references.md#r021).
+
+## coordinator and child session
+
+**Meaning and status:** A coordinator is a lead session that, for the rest of a session, routes work to other sessions and subagents, checks their results and reports to the user, doing only small work itself. A child session is a separate session the coordinator starts and owns through its ledger; the user can open and steer it. Claude Code's agent teams call the equivalent lead "team lead", and Anthropic's research system describes a lead agent that coordinates subagents. The pack adopted "coordinator" for the standing role on 2026-12-16.
+
+**Use and distinctions:** "Lead" stays the general word for whoever delegates; "coordinator" means the standing role the `coordinator` skill opens on request. A child session is distinct from a subagent, whose result returns within the lead's turn, and from a teammate in an agent team, which talks to peers during execution.
+
+**Reference:** [R013](references.md#r013), [R022](references.md#r022).
 
 ## item and sample
 
 **Meaning and status:** In the analysis of eval results, an item is one case the eval scores (a prompt, question, or task instance) and a sample is one graded answer to that item; an item answered K times has K samples. Field usage differs: Miller's error-bars paper says question and resampled answers, Inspect calls an item a `Sample` and its repetitions `epochs`, and lm-evaluation-harness calls an item a document (`doc_id`) and its repetitions `repeats`. This pack's `evaluation-design` and `evaluation-audit` say case and repetition.
 
-**Use and distinctions:** `evaluation-analysis` says item and sample because the rows it reads are keyed by an item id and a sample index, and item-level scores are the unit of its standard errors. On first use, give the equivalent: "item (a case in evaluation-design)" and "sample (one repetition)". When citing Inspect, write "Inspect sample" for its item so the two senses do not collide. Case and repetition remain correct in the design and audit skills; both pairs name the same things.
+**Use and distinctions:** `evaluation-analysis` says item and sample because the rows it reads are keyed by an item id and a sample index, and item-level scores are the unit of its standard errors. On first use, give the equivalent: "item (a case in evaluation-design)" and "sample (one repetition)". When citing Inspect, write "Inspect sample" for its item so the two senses do not collide. Case and repetition remain correct in the design and audit skills; both pairs name the same things. `results-report` follows `evaluation-analysis` and says item and sample.
 
 **Reference:** [R018](references.md#r018), [R019](references.md#r019), [R020](references.md#r020).

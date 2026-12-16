@@ -1,11 +1,7 @@
 #!/usr/bin/env python3
 """Search and read Reddit posts and comment trees through the Arctic Shift archive.
 
-Reddit refuses most agent and script traffic: anonymous ``.json`` returns 403,
-old.reddit.com redirects to login, and the HTML is a JavaScript challenge.
-Arctic Shift (https://arctic-shift.photon-reddit.com) is a free archive run by
-one person that ingests posts and comments as they appear. This helper keeps
-requests sequential, small, and paced, as that service asks.
+Requests are sequential and paced. Coverage depends on the archived snapshot.
 
 Standard library only: skill helpers run with a bare ``python3`` and no install
 step, so API records stay as parsed JSON mappings rather than Pydantic models.
@@ -119,23 +115,44 @@ def call_api(path: str, params: dict[str, str | int]) -> Any:
     raise ArchiveError("archive query failed after retry", 3)
 
 
-def parse_post_id(target: str) -> str:
-    """Accept a reddit.com or redd.it URL, a ``t3_`` fullname, or a bare base-36 id."""
-    patterns: tuple[str, ...] = (r"/comments/([a-z0-9]+)", r"redd\.it/([a-z0-9]+)", r"^(?:t3_)?([a-z0-9]{4,10})$")
-    for pattern in patterns:
-        match: re.Match[str] | None = re.search(pattern, target.strip(), re.IGNORECASE)
-        if match:
-            return match.group(1).lower()
-    raise ArchiveError(f"cannot find a post id in {target!r}", 2)
+def parse_target(target: str) -> tuple[str, str | None]:
+    """Keep the reply ID on a permalink, even when the reply is outside the preview."""
+    value = target.strip()
+    bare = re.fullmatch(r"(?:t3_)?([a-z0-9]{4,10})", value, re.IGNORECASE)
+    if bare:
+        return bare[1].lower(), None
+    try:
+        url = urllib.parse.urlsplit(value if "://" in value else "https://" + value)
+    except ValueError as error:
+        raise ArchiveError("invalid Reddit URL", 2) from error
+    host = url.hostname or ""
+    if url.scheme not in {"http", "https"}:
+        raise ArchiveError("expected an HTTP or HTTPS URL", 2)
+    if host in {"redd.it", "www.redd.it"}:
+        pattern = r"/([a-z0-9]+)/?"
+    elif host == "reddit.com" or host.endswith(".reddit.com"):
+        pattern = r"/(?:r/[^/]+/)?comments/([a-z0-9]+)(?:/[^/]+(?:/([a-z0-9]+))?)?/?"
+    else:
+        raise ArchiveError("expected a reddit.com or redd.it URL", 2)
+    match = re.fullmatch(pattern, url.path, re.IGNORECASE)
+    if not match:
+        raise ArchiveError("use the full post or comment permalink", 2)
+    ids = urllib.parse.parse_qs(url.query, keep_blank_values=True).get("comment", [])
+    if len(match.groups()) == 2 and match[2]:
+        ids.append(match[2])
+    replies = {item.lower() for item in ids}
+    if len(replies) > 1 or any(not re.fullmatch("[a-z0-9]+", item) for item in replies):
+        raise ArchiveError("missing or conflicting comment IDs", 2)
+    return match[1].lower(), next(iter(replies), None)
 
 
-def _date(created_utc: float | int | None) -> str:
+def _date(created_utc: float | None) -> str:
     if created_utc is None:
         return "unknown-date"
     return datetime.fromtimestamp(float(created_utc), timezone.utc).strftime("%Y-%m-%d")
 
 
-def _fresh_note(created_utc: float | int | None) -> str:
+def _fresh_note(created_utc: float | None) -> str:
     if created_utc is None:
         return ""
     age: float = time.time() - float(created_utc)
@@ -255,13 +272,29 @@ def comment_url(post: Json, comment: Json) -> str:
 
 
 def command_thread(args: argparse.Namespace) -> int:
-    post_id: str = parse_post_id(args.target)
+    post_id, reply_id = parse_target(args.target)
     found: list[Json] = call_api("posts/ids", {"ids": post_id}) or []
-    if not found:
+    if not found or found[0].get("id") != post_id:
         raise ArchiveError(f"post {post_id} is not in the archive (deleted before capture, or a wrong id)", 2)
     post: Json = found[0]
     tree: list[Json] = call_api("comments/tree", {"link_id": post_id, "limit": args.max_comments}) or []
     ordered: list[tuple[int, Json]] = flatten_tree(tree)
+    if reply_id:
+        reply = next((row for _, row in ordered if row.get("id") == reply_id), None)
+        body = str((reply or {}).get("body") or "").strip()
+        if (
+            not reply
+            or reply.get("link_id", post_id) not in {post_id, f"t3_{post_id}"}
+            or body.lower() in {"", "[removed]", "[deleted]"}
+        ):
+            raise ArchiveError(
+                f"comment {reply_id} unavailable among {len(ordered)} archived comments "
+                f"on {post_id} ({post.get('num_comments', '?')} reported). Do not substitute the parent.",
+                2,
+            )
+        if not args.json:
+            print(f"Requested comment {_date(reply.get('created_utc'))}  {comment_url(post, reply)}")
+            print(_clip(body, args.width))
     if args.json:
         print(json.dumps({"post": post, "comments": tree}, ensure_ascii=False, indent=1))
         return 0
@@ -273,9 +306,11 @@ def command_thread(args: argparse.Namespace) -> int:
         f"# {post.get('title', '')}",
         "",
         f"- url: {post_url(post)}",
-        f"- author: u/{post.get('author', '?')}  date: {_date(post.get('created_utc'))}  "
-        f"score: {post.get('score', '?')}  comments reported: {post.get('num_comments', '?')}  "
-        f"comments archived: {len(ordered)}{_fresh_note(post.get('created_utc'))}",
+        (
+            f"- author: u/{post.get('author', '?')}  date: {_date(post.get('created_utc'))}  "
+            f"score: {post.get('score', '?')}  comments reported: {post.get('num_comments', '?')}  "
+            f"comments archived: {len(ordered)}{_fresh_note(post.get('created_utc'))}"
+        ),
         f"- link: {post.get('url', '')}" if not post.get("is_self", True) else "",
         "",
         str(post.get("selftext", "")).strip(),
@@ -315,12 +350,14 @@ def command_thread(args: argparse.Namespace) -> int:
         prefix: str = "    " * depth
         print(f"{prefix}[{index}] score {comment.get('score', '?')}  u/{comment.get('author', '?')}: "
               f"{_clip(str(comment.get('body', '')), args.width)}")
-    print(f"\nFull thread: {out_path}  (the [n] indices match; grep it rather than printing it all)")
+    print(f"\nArchived snapshot: {out_path}  (the [n] indices match; grep it rather than printing it all)")
     return 0
 
 
 def command_comments(args: argparse.Namespace) -> int:
-    link: str = parse_post_id(args.link) if args.link else ""
+    link, reply_id = parse_target(args.link) if args.link else ("", None)
+    if reply_id:
+        raise ArchiveError("use thread with the comment permalink to read that exact reply", 2)
     if not (args.sub or args.author or link):
         raise ArchiveError("comments needs --sub, --author, or --link with --body", 2)
     params: dict[str, str | int] = {
@@ -391,7 +428,7 @@ def build_parser() -> argparse.ArgumentParser:
     thread.add_argument("--replies", type=int, default=2, help="replies to preview under each")
     thread.add_argument("--body-width", type=int, default=1500, help="characters of the post body to preview")
     thread.add_argument("--max-comments", type=int, default=3000, help="comments to fetch before collapsing")
-    thread.add_argument("--out", help="directory for the full thread file (default: system temp/reddit-search)")
+    thread.add_argument("--out", help="directory for the archived snapshot (default: system temp/reddit-search)")
     thread.set_defaults(handler=command_thread)
 
     comments: argparse.ArgumentParser = commands.add_parser("comments", help="full-text search comments")

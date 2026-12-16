@@ -1,5 +1,44 @@
 # Package ownership and source migration
 
+## New coordinator skill on 2026-12-16
+
+[coordinator](../skills/additional/coordinator/) joins the additional set, bringing the catalog to 51 packages and the additional set to 39. It owns the standing role of a lead session that routes work to child sessions, keeps a session ledger, verifies results and archives finished sessions. [orchestrate-subagents](../skills/minimal/orchestrate-subagents/) keeps packets, the dispatch loop and result merging, and points a standing coordinator role to `coordinator` when installed. Install it by name with `--skill coordinator`.
+
+## Install sets and merged skills on 2026-12-12
+
+The [catalog](../README.md#skill-catalog) now has 50 packages. The recommended minimal set contains eight general skills and four AI skills. Choose either group or all 12 with the [install commands](../README.md#install). The other 38 skills remain available by name.
+
+### Package replacements
+
+| Previous package | Current owner | Scope |
+| --- | --- | --- |
+| `commit-and-push` | [draft-pr](../skills/additional/draft-pr/) | Stop after the requested Git or PR action |
+| `find-unknowns` | [interview](../skills/additional/interview/) | Check for blind spots without requiring a question round |
+| `lead-delegate` | [orchestrate-subagents](../skills/minimal/orchestrate-subagents/) | Delegate a whole task and assess the evidence returned |
+| `small-model-handoff` | [orchestrate-subagents](../skills/minimal/orchestrate-subagents/) | Hand off a bounded step with its constraints and acceptance criteria |
+| `english-prompt-review` | [copydesk](../skills/minimal/copydesk/) | Revise an English prompt and explain wording choices |
+| `model-routing` | [Host configuration](routing-skills.md) | Keep explicit choices and inherit unspecified settings |
+| `frontend-design` | Project conventions | Choose a design system or external skill for the project |
+| `pdf-page-count` | [Standalone script](../tools/count_pdf_pages.py) | Run `python3 tools/count_pdf_pages.py --help` from a checkout |
+
+### Source path changes
+
+- `read-agent-sessions` moved from `skills/additional/` to `skills/minimal/`. Read stored conversations only when requested.
+- 21 skills retained their names and moved from `skills/minimal/` to `skills/additional/`.
+  - `design-doc`, `draft-pr`
+  - `evaluation-analysis`, `evaluation-audit`, `evaluation-operations`
+  - `git-worktree-setup`, `idea-critique`, `insight-dashboard`, `install-skill-pack`, `interview`, `load-testing`
+  - `meeting-notes`, `praxis-direction`, `prompting-guide`, `review-panel`
+  - `skill-builder`, `terminology`, `work-plan`, `work-status`, `write-issue`, `write-notion`.
+
+### Existing installations
+
+1. List installed skills with `npx --yes skills@1.10.1 list --global`. Check the source and destination of each affected copy, especially if a different publisher offers the same name. Preserve local edits before replacing a copy.
+2. Run the selected [install command](../README.md#install). Use the same source and agents with `--skill` followed by the names of any optional skills you still need. Re-add moved skills to refresh their tracked paths.
+3. Verify the installed files and links as well as the recorded source. Update explicit invocations in project instructions. A smaller selection does not remove previous installations. Remove a retired copy only after confirming its source and the availability of any replacement you need.
+
+## Earlier migrations
+
 Since 2026-10-12 this repository is the single pack: Gigio Pack and Research Credo were imported, their skills merged here, and both repositories archived (see [the 2026-10-12 mapping](#merges-renames-and-new-skills-on-2026-10-12)). The sections below record earlier moves between the three repositories in date order, and their ownership statements describe the arrangement at that time.
 
 ## Incoming from Gigio Pack
@@ -175,3 +214,11 @@ A skill refresh updates instructions and bundled assets. To activate the Codex r
 | None | `lead-delegate` in minimal | A lead session keeps planning and judgment and hands whole tasks to child sessions that own them end to end: what each side holds, the brief, the one-time report with evidence lines, acceptance checks, and per-harness session mechanics for Claude Code and Codex. |
 
 `orchestrate-subagents` keeps the choice of unit, packets, the dispatch loop, and merging results inside one session. `model-routing` keeps model and effort policy; the role table in `lead-delegate` is a default that a routing policy or user instruction overrides. `codex-delegate` keeps the launch, watch, and recovery of a detached Codex run.
+
+## GPU rental on 2026-12-02
+
+| Former name or set | Current name or set | Change |
+| --- | --- | --- |
+| None | `gpu-rental` in additional | A ledger for rented GPUs, owned GPU hosts, and inference API spend: attribution of resources to their creator, spend to date and burn, start and stop records, cleanup proposals that wait for approval, checks before renting, placement on owned hosts, and Token Factory usage estimates |
+
+`spot-gpu-evaluation` keeps the operation of an evaluation on capacity the provider can reclaim, including holds and the restarter; `gpu-rental` links to it for stopping spot nodes and owns the account-level view across providers. Provider plugins keep their own operations, such as Runpod's cost audit and pod lifecycle. It sits in the additional set because it needs cloud accounts and a local profile, which an installer may lack.

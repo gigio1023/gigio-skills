@@ -172,7 +172,7 @@ def pair_dumbbell(rows: list[PairRow], key: DumbbellKey, aria_label: str, palett
 
 
 def embedded_svg(src: Path, aria_label: str) -> str:
-    """Inline an SVG drawn elsewhere, such as by technical-figure, with the note's accessible label."""
+    """Inline an SVG drawn elsewhere, such as by gigio-figures, with the note's accessible label."""
     text: str = src.read_text(encoding="utf-8")
     text = re.sub(r"<\?xml[^>]*\?>|<!DOCTYPE[^>]*>", "", text).strip()
     match: re.Match[str] | None = re.search(r"<svg\b[^>]*>", text)

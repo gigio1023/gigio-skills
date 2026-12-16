@@ -19,7 +19,11 @@ Pick the cheapest loop that drives the real failing path and checks the reported
 
 ## Replay agent and pipeline failures
 
-A rare failure in an agent or model pipeline often becomes deterministic once the stochastic step is fixed. Save the trajectory, tool results, and model responses from a failing run, then replay from the step before the failure with recorded responses in place of live model calls. If the failure persists under replay, the cause is in the surrounding code, such as parsing, state handling, truncation, retries, or tool wiring, and the replay is a fast loop for it. If the failure disappears under replay and depends on what the model sampled, the question has become a rate across samples, which needs a sampled comparison rather than a mechanism hunt.
+Replay the smallest permitted trace from before the observed failure, substituting recorded responses for live model calls. Keep the producer's original bytes distinct from the data after transport or transformation. A replay can preserve an upstream error as well as expose a downstream one.
+
+For a JSON failure, check whether the request required structured output, the response ended normally and the bytes satisfy the specified schema. A malformed response rejected as designed points upstream. A valid response rejected by the consumer points to parsing or contract mismatch. Substitute a known valid example and a deliberately invalid one while holding the surrounding state fixed. If only a postprocessed log exists, leave attribution open and name the missing observation.
+
+When replay changes the result, check omitted state, ordering and timing first. Estimate sample-dependent failure rates from comparable live trials only when authorized. A fixed replay cannot estimate prevalence.
 
 ## Improve the loop
 

@@ -1,6 +1,6 @@
 # Throwaway Prototypes
 
-A throwaway prototype is code written to answer one design question during exploration and then set aside. It is not a first version of the module. Build one when running something would settle the question faster than argument. When the question is how well a concept performs, it belongs to ml-experiment or evaluation-design instead: a prototype run on a handful of synthetic cases cannot carry a performance claim.
+A throwaway prototype answers one design question when running code would resolve it faster than argument. A few synthetic cases can show whether a transition is possible. A performance claim needs a representative comparison and uncertainty at the right unit.
 
 ## Before building
 
@@ -15,11 +15,10 @@ Useful questions are behavioral. Does a scoring rule order hard synthetic cases 
 - Keep state in memory unless persistence is the question; a scratch store then gets a name that says to delete it.
 - Make it run with one command, and show the full relevant state after each step so the user sees what changed.
 - Skip polish: no tests, abstractions, or error handling beyond what running it needs.
-- For a defensive module or an attack agent, exercise the design on synthetic cases in a local sandbox, and do not query real systems adversarially. When the question needs adversarial fixtures, load them from the project's access-controlled evidence storage instead of embedding them in the prototype source, and keep the record in methodology language.
 
 ## After
 
-Record the answer in the exploration record: the question, what was observed, and how it moves the concept's core bet or weakest assumption. Keep the prototype only as the source of that answer, in a throwaway location or branch when the project wants it kept. The decision moves forward through design-doc or an experiment; the real implementation is written against that decision, and the prototype code is not wired in.
+Report the question, the observed behavior and which assumption it changes. Keep the sketch in its scratch location if the project needs the evidence. Write the real implementation against the resulting decision and leave the sketch out of the system.
 
 ## Source
 

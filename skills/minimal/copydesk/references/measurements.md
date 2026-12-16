@@ -1,6 +1,6 @@
 # Measurements
 
-Use when a document presents data, equations, or comparison tables. Check the underlying evidence and calculations before optimizing the presentation. A restrained style can still make a false comparison appear credible.
+Use when a document presents data, equations, or comparison tables. When the document is itself a report of measured results, `results-report` settles its claims, their strength, and its charts first, and this reference then governs the presentation. Check the underlying evidence and calculations before optimizing the presentation. A restrained style can still make a false comparison appear credible.
 
 ## Specify the measured quantity
 

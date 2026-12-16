@@ -12,29 +12,26 @@ if [[ ! -f "$md_file" ]]; then
   exit 2
 fi
 
-awk '
-BEGIN {
-  in_block = 0
-  idx = 0
-}
-/^```mermaid[[:space:]]*$/ {
-  in_block = 1
-  idx++
-  block[idx] = ""
-  next
-}
-/^```[[:space:]]*$/ {
-  if (in_block == 1) {
-    in_block = 0
-  }
-  next
-}
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+tmp_dir="$(mktemp -d)"
+trap 'rm -rf "$tmp_dir"' EXIT
+awk -v dir="$tmp_dir" -f "$script_dir/mermaid_blocks.awk" < "$md_file" > "$tmp_dir/blocks"
+
+awk -v dir="$tmp_dir" '
 {
-  if (in_block == 1) {
-    block[idx] = block[idx] $0 "\n"
+  idx = $1
+  source[idx] = $2
+  file = dir "/" idx ".mmd"
+  while ((result = getline line < file) > 0) block[idx] = block[idx] line "\n"
+  close(file)
+  if (result < 0) {
+    print "MERMAID_DENSITY_FAIL line=" source[idx] " reason=read_error" > "/dev/stderr"
+    failed = 1
+    exit 1
   }
 }
 END {
+  if (failed) exit 1
   if (idx == 0) {
     print "MERMAID_DENSITY_OK blocks=0 note=no_mermaid_block"
     exit 0
@@ -139,7 +136,7 @@ END {
       has_warn = 1
     }
 
-    printf "MERMAID_DENSITY block=%d nodes=%d edges=%d long_labels=%d risk=%s edge_style=%s contrast_risk=%s\n", i, node_count, edge_count, long_label_count, risk, edge_style, contrast_risk
+    printf "MERMAID_DENSITY block=%d nodes=%d edges=%d long_labels=%d risk=%s edge_style=%s contrast_risk=%s line=%d\n", i, node_count, edge_count, long_label_count, risk, edge_style, contrast_risk, source[i]
   }
 
   if (has_warn == 1) {
@@ -148,4 +145,4 @@ END {
     printf "MERMAID_DENSITY_OK blocks=%d\n", idx
   }
 }
-' "$md_file"
+' "$tmp_dir/blocks"

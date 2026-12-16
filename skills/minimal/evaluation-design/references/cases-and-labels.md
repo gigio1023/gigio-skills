@@ -8,10 +8,10 @@ Name what one case represents (a task, conversation, episode, document, or reque
 
 For each behavior, include cases where it should occur and cases where it should not: refuse and comply, call the tool and leave it alone, escalate and resolve directly. In a safety eval, benign requests that resemble disallowed ones measure over-refusal, scored as their own outcome. Behavioral forms are options when they fit the task: a minimum capability test, invariance under a change that should not matter, or an expected direction of change under one that should (CheckList).
 
-## Verifiable success conditions
+## Success conditions after discovery
 
-- State the observable condition that makes a case pass, precisely enough that two careful experts would agree on a given output.
-- Ship at least one reference solution that passes the scorer. A case that every variant fails is more often broken than hard.
+- For a verifiable case, state the observable condition and test whether independent reviewers can apply it consistently.
+- For an objective check, supply a passing solution. For open-ended work, preserve several legitimate approaches and the reasons for a preference or an unresolved judgment.
 - Let difficulty come from the problem rather than obscure wording, and for agentic cases give what a user would plausibly report, not the investigation.
 - Keep ground truth out of reach of the system under test: not in the prompt, the few-shot examples, a readable file, or repository history.
 - Check whether cases about named entities can be answered from memory when the intent is to test retrieval or tool use, and record when answers that depend on live facts were last verified.
@@ -28,7 +28,7 @@ Review disagreement for a definition problem, missing context, or true ambiguity
 
 Set the split boundary by the unit of intended generalization: source, entity, conversation, task family, or time. Split before data-dependent augmentation, or keep source-group identity so descendants cannot cross the boundary. Check exact and near-duplicates across it, and review borderline matches rather than trusting one similarity threshold. Cases used to tune the system, its prompt, or a judge are no longer independent of that tuning, so report on cases that were not. Document actual access, since a name like test or gold does not show isolation.
 
-A corpus that also supplies training data keeps the training-side rules as well: no item that reaches an evaluation split is trained on, checked by exact and near-duplicate matching in both directions, and generated training items follow the same fix-the-generator rule as generated cases. ml-experiment's reference on training data construction and review holds those rules; partition the evaluation side first and record each item's assignment.
+A corpus that also supplies training data keeps the training-side rules as well: no item that reaches an evaluation split is trained on, checked by exact and near-duplicate matching in both directions, and generated training items follow the same fix-the-generator rule as generated cases. Partition the evaluation side first and record each item's assignment.
 
 ## Versions
 

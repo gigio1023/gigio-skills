@@ -63,7 +63,7 @@ Recovery requires `prompt.md`, `run.sh`, and provenance. It compares packet byte
 
 For workspace-write, `network=no` passes `sandbox_workspace_write.network_access=false`; `yes` passes `true`. For other sandboxes, `network=no` means no workspace-write network override. It is not a claim that danger-full-access has no network. MCP and built-in tools have separate configuration and authority boundaries.
 
-The launcher sets `model_reasoning_effort`, `service_tier`, and the applicable network setting. It accepts no arbitrary `-c` passthrough and no approval or sandbox bypass flag. Existing account, project, and managed policy can impose further restrictions. A rejection is evidence to diagnose, not permission to turn those restrictions off.
+The launcher sets the applicable network setting. It passes `-m`, `model_reasoning_effort`, or `service_tier` only for recorded overrides. A value of `@cli` in `result.txt` means that option was omitted. Never pass the marker as an argument. An explicit Fast request of `yes` maps to `priority` and `no` maps to `default`. It accepts no arbitrary `-c` passthrough and no approval or sandbox bypass flag. Existing account, project, and managed policy can impose further restrictions. A rejection is evidence to diagnose, not permission to turn those restrictions off.
 
 `--ignore-user-config yes` skips `$CODEX_HOME/config.toml`; authentication still uses `CODEX_HOME`. It does not imply a clean environment or removal of project instructions. `--skip-git-repo-check yes` permits an intended non-Git working directory. Neither option installs or logs in to anything.
 
@@ -113,7 +113,7 @@ The watcher ending means the host should inspect status; it is not task success.
 
 ## Resume and concurrency
 
-A resume uses a new packet, the exact source run, and a fresh path. The launcher inherits recorded sandbox, model, effort, Fast assertion, network, config, and Git-check settings unless explicitly overridden. Missing optional legacy assertions, including Fast, default to `no`; required sandbox, model, or effort metadata must be present or provided deliberately.
+A resume uses a new packet, the exact source run, and a fresh path. The launcher inherits recorded sandbox, model, effort, Fast assertion, network, config, and Git-check settings unless explicitly overridden. For a field marked `@cli`, a resume again omits that override. This preserves the request without guaranteeing identical runtime settings. If an older record lacks required routing metadata or contains conflicting Fast and tier values, supply the affected choice explicitly after checking the intended route. The launcher refuses to infer it. Legacy network, config, and Git-check flags still default to `no`.
 
 The source must have a usable typed thread event and either a terminal record or a recorded process group that is no longer present. A source with unknown liveness is rejected before creating a new run. The launcher checks that source attempt, not every historic resume. The host must inspect the latest known attempt and keep one active turn per thread. It must also retain the same authorized CLI account and session store; the script does not copy credentials or move a thread between accounts.
 

@@ -12,7 +12,7 @@ Standing preferences for documents, PR bodies, issues, and messages a colleague 
 
 ## Body
 
-- Shared working documents such as design docs, decision records, and question lists default to concise nested bullets for parallel facts and decisions; a cause, mechanism, or trade-off keeps the sentences it needs.
+- Shared working documents such as design docs, decision records, question lists, and shared Notion pages default to bullets at most two levels deep, tables, and figures. A cause, mechanism, or trade-off gets one or two sentences in the visible body; a longer explanation goes inside a toggle or a linked page.
 - Keep actors, actions, references, and conditions clear. Preserve natural causal and contrastive sentences; length alone is not a defect. Use consistent terms for the same concept while retaining distinctions between different concepts. Remove repeated framing and padding without dropping grammar or reasoning.
 
 ## Content
@@ -27,7 +27,9 @@ Standing preferences for documents, PR bodies, issues, and messages a colleague 
 - Section headings are specific, professional noun phrases that identify the subject and the section's role, as in a research paper. Do not use conversational or polite sentence endings, full-sentence claims, or reading instructions as headings. Keep necessary technical qualifiers and put explanation in the body. A title explicitly required by the user or a governing template takes precedence.
 - Keep table cells to a value, identifier, or short phrase, and size columns to their content where the medium allows. Put extended reasoning beside the table.
 - Keep established field terms in English, such as judge, harness, ablation, and residual stream. Do not carry over a coined local translation from an internal document when a standard term exists. Write ordinary verbs and nouns in natural Korean. The register is dry and direct. Remove ornamental first-person framing, bylines, courtesy closings, and self-appraisal; retain attribution or responsibility when it matters.
+- Name things the way a reader outside the work would find them: a model's full published name and variant, a version or implementation name instead of a PR or commit number, a described configuration instead of an experiment alias, and no term coined during the work. Leave out local paths and references to the drafting conversation.
 - Avoid middle dots and dashes as prose punctuation. Use periods, colons, or natural clause connections. Quotations, code, official names, and notation keep their original marks. Choose Korean commas by sentence structure rather than inserting them automatically after connective endings.
+- In Korean, drop rhetorical negate-then-reverse frames such as `~가 아니다. ~이다`, `A가 아니라 B`, or `A만으로는 ~하지 않는다. ~하려면`, and state the claim directly. Keep the negated clause only when the reader has reason to assume it.
 - Avoid parenthetical asides in prose, headings, and table cells. Split the sentence or use a short phrase instead. Code, identifiers, citations, official names, and notation keep their own parentheses.
 - Link an issue or pull request identifier wherever it appears, including headings and table cells, not only in a reference list.
 

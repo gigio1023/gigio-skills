@@ -27,7 +27,7 @@ Literal `\n` inside labels is **not** a portable line break. Render-verified beh
 
 Rules:
 
-- Always use `<br/>` for a forced line break. It works in every diagram type and on old renderer versions; `\n` silently degrades to visible `\n` text in half the contexts above, and VS Code preview and mermaid.live show it literally in more.
+- Prefer `<br/>` for a forced break and verify it on the destination. Literal escapes can appear as visible text.
 - For long flowchart labels prefer markdown strings (below): they auto-wrap and honor real newlines, so no break tags are needed at all.
 - Line breaks in sequence participant names require an alias: `participant A as Alice<br/>Smith`.
 
@@ -99,8 +99,8 @@ flowchart LR
   A --> B
 ```
 
-- Useful keys: `title`, `config.theme`, `config.look` (`classic` | `handDrawn` — render-verified camelCase; flowchart and state diagrams; `neo` from v11.14), `config.layout` (`dagre`, `elk`, `tidy-tree`; defaults below), `config.themeVariables`, `config.flowchart.curve`, top-level `config.htmlLabels` (`flowchart.htmlLabels` deprecated since v11.12.3). v12 ignores the `defaultRenderer` option of `flowchart`, `class`, and `state`; select the layout with `layout`.
-- **Defaults differ by major version.** v11 defaults to `theme: default`, `look: classic`, and the dagre layout, with ELK only where the host registers it. v12 (2026-09-10) bundles ELK and makes it the default layout for flowchart, state, class, ER, requirement, use case, and agentflow diagrams, and makes `theme: redux-color` with `look: neo` the default for flowchart, class, state, ER, requirement, sequence, use case, swimlane, Venn, and agentflow diagrams; other types stay on `default` and `classic`, and mindmap (cose-bilkent) and swimlane keep their own layouts in both majors. v12 also requires ES2024, Safari 17.4+, and Node 22.12+. To keep the v11 look on a v12 host, set all three in frontmatter: `layout: dagre`, `theme: default`, `look: classic`. An explicit `theme` also stops hosts from switching the theme with the viewer's light or dark mode (`color-and-style.md`).
+- Useful keys: `title`, `config.theme`, `config.look` (`classic` | `handDrawn` — render-verified camelCase; flowchart and state diagrams; `neo` from v11.14), `config.layout` (`dagre`, `elk`, `tidy-tree`; check the destination defaults), `config.themeVariables`, `config.flowchart.curve`, top-level `config.htmlLabels` (`flowchart.htmlLabels` deprecated since v11.12.3). v12 ignores the `defaultRenderer` option of `flowchart`, `class`, and `state`; select the layout with `layout`.
+- **Renderer defaults.** A renderer upgrade can change layout, shapes and colors even when source text stays the same. Compare the results at the target width and then, if needed, explicitly set supported layout, theme or look options.
 - `securityLevel`, `startOnLoad`, `maxTextSize` are host-controlled and not overridable from a diagram. `click`/`link` interactivity requires the host to run `securityLevel: loose` — treat links as best-effort decoration.
 - On v11, ELK ships as the separate `@mermaid-js/layout-elk` package, and v12's tiny build omits it; when `layout: elk` silently renders as dagre, the host has not registered it. Simplify structure instead of depending on the layout engine.
 

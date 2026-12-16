@@ -15,6 +15,10 @@ Read this with [correctness and verification](../correctness-and-verification.md
 
 ## Checks
 
+Use the project’s pinned commands first. For uv projects keep the lock intact with `uv run --locked`, including the configured dependency group. For an isolated tool outside project dependencies, `uvx` creates its own environment. Check version support for `uv check --script` before using it on a standalone script. Existing Poetry or other project commands retain precedence.
+
+For a ty project, confirm the version, interpreter and configuration used by CI. With ty in the locked default environment, try `uv run --locked ty --version`, `uv run --locked ty check path/to/module.py` and `uv run --locked ty explain rule <rule-code>` where supported. Include affected callers for interface changes. Editor setup is separate. When requested, compare the CLI and language server on the same file, rule code, environment and per-file settings.
+
 Discover commands from project instructions, CI, and `pyproject.toml`. In uv-managed projects, run them through `uv run` with the declared groups, for example `uv run --locked --group test pytest` or `uv run --locked --group lint ruff check .`; group setup is in [project environment](project-environment.md). Keep one configured formatter and the repository's selected type checker (mypy, pyright, or ty); do not migrate checkers or impose `--strict` as a side effect. Do not apply Ruff's unsafe fixes automatically. In a project whose tree is not already clean, run fixes and the formatter only on the files you edited; the procedure is in [project environment](project-environment.md#fix-and-format-only-what-you-edited).
 
 New and changed declarations carry explicit types, including locals and SDK objects, unless the touched module in a repository the user does not own consistently follows another convention; inferred-type acceptance by a checker does not meet this rule. The annotation rules are in [types and enums](types-and-enums.md).
