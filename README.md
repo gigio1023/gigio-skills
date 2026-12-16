@@ -155,7 +155,7 @@ For an in-place update of a tracked skill, use its name, for example `npx --yes 
 | [coordinator](skills/additional/coordinator/) | additional | Keep a lead session in a standing coordinator role that routes, verifies, and archives child sessions |
 | [codex-delegate](skills/additional/codex-delegate/) | additional | Delegate a whole task from a non-Codex host to Codex with durable launch, resume, and handoff |
 | [cursor-cli-delegation](skills/additional/cursor-cli-delegation/) | additional | Delegate planning, implementation, or review through Cursor CLI |
-| [zcode-cli](skills/additional/zcode-cli/) | additional | Locate ZCode, verify the model and permissions, and resume a session by ID |
+| [zcode-cli](skills/additional/zcode-cli/) | additional | Run and resume ZCode tasks with the user's permissions, check capacity and verify results |
 
 ### Other integrations
 

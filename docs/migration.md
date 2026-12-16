@@ -1,5 +1,9 @@
 # Package ownership and source migration
 
+## ZCode CLI on 2026-12-16
+
+The [ZCode CLI skill](../skills/additional/zcode-cli/) follows the host's model and effort settings. For users who have chosen full access, it passes `--mode yolo` unless the current request specifies another mode or restriction. If the launcher has no capacity, the skill returns a prompt for later use. After an interrupted task, it checks existing work and the saved session before resuming.
+
 ## New coordinator skill on 2026-12-16
 
 [coordinator](../skills/additional/coordinator/) joins the additional set, bringing the catalog to 51 packages and the additional set to 39. It owns the standing role of a lead session that routes work to child sessions, keeps a session ledger, verifies results and archives finished sessions. [orchestrate-subagents](../skills/minimal/orchestrate-subagents/) keeps packets, the dispatch loop and result merging, and points a standing coordinator role to `coordinator` when installed. Install it by name with `--skill coordinator`.
@@ -166,9 +170,9 @@ Claude Code lists skills within about 1% of the model's context window and Codex
 
 `copydesk` keeps general writing; `vuln-report` owns report structure, evidence, severity and range decisions, and disclosure for security findings. It sits in the additional set because the minimal-set test in `AGENTS.md` asks whether a kind of the maintainer's work recurs without an owner, and that has not been asserted for security reporting. Install it by name when needed.
 
-## Zcode CLI on 2026-10-14
+## ZCode CLI on 2026-10-14
 
-`zcode-cli` joins the additional install set. It owns official Zcode CLI discovery, authorized API-key setup, model and reasoning selection, task execution, and session continuation. API-key setup distinguishes Coding Plan from the standard API, includes a private provider profile, and checks the resolved session selection separately from a successful response. `read-agent-sessions` continues to own reading stored conversations for another agent. The package supports any model in the runtime catalog and defaults to GLM-5.3 at max effort when the user names no model. Publication does not install the skill or change Zcode authentication.
+`zcode-cli` joined the additional install set for CLI discovery, authorized API key setup, model selection, task execution and session continuation. The original release selected a fixed default model. `read-agent-sessions` retained responsibility for reading stored conversations from another agent.
 
 ## Spot GPU evaluation on 2026-10-19
 
