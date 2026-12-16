@@ -137,7 +137,7 @@ For an in-place update of a tracked skill, use its name, for example `npx --yes 
 
 | Skill | Install set | Purpose |
 | --- | --- | --- |
-| [write-notion](skills/additional/write-notion/) | additional | Write or revise Notion pages while preserving existing content |
+| [write-notion](skills/additional/write-notion/) | additional | Structure, write, or revise scannable Notion pages and verify the saved blocks |
 | [meeting-notes](skills/additional/meeting-notes/) | additional | Extract decisions and action items and prepare meeting notes for review |
 | [korean-gov-report](skills/additional/korean-gov-report/) | additional | Write a Korean government-style briefing report and build it as an A4 PDF |
 | [vuln-report](skills/additional/vuln-report/) | additional | Write and check vulnerability reports, advisories, and evidence packages for each disclosure venue |
