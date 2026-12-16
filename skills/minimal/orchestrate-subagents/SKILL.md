@@ -1,7 +1,7 @@
 ---
 name: orchestrate-subagents
 description: >
-  Delegate independent work to subagents or separate sessions and integrate verified results. Use for "split this across agents", "keep planning and delegate execution", "write a bounded worker prompt", "병렬로 조사해줘", "계획과 판단만 하고 실작업은 하위 세션에 맡겨줘". NOT for transferring the conversation to a successor (session-handoff) or specifically launching an external Codex mission (codex-delegate, when installed).
+  Delegate independent work to subagents or separate sessions and integrate verified results. Use for "split this across agents", "keep planning and delegate execution", "write a bounded worker prompt", "병렬로 조사해줘", "계획과 판단만 하고 실작업은 하위 세션에 맡겨줘". NOT for transferring the conversation to a successor (session-handoff), keeping a standing coordinator role for the whole session (coordinator, when installed) or specifically launching an external Codex mission (codex-delegate, when installed).
 ---
 
 # Orchestrate Subagents
@@ -30,7 +30,7 @@ Only when specifically requested, turn a settled step into a prompt for an execu
 
 ## Whole tasks in separate sessions
 
-When the lead retains planning and judgment, give each child a complete result to own through verification. Use [whole tasks](references/whole-tasks.md) for start and resume checks, changes to model or permissions, and the report needed before acceptance.
+When the lead retains planning and judgment, give each child a complete result to own through verification. Use [whole tasks](references/whole-tasks.md) for start and resume checks, changes to model or permissions, and the report needed before acceptance. When the user asks this session to stay a coordinator for the rest of the session, use `coordinator` when installed.
 
 ## Dispatch Loop
 

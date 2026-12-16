@@ -1,6 +1,6 @@
 # Repository Structure
 
-[The catalog](../README.md#skill-catalog) groups 50 packages by task. `skills/minimal/` contains eight general skills and four AI skills. Each group can be installed independently or together as the recommended default. `skills/additional/` contains 38 optional skills. The install set determines availability. Each skill's description and invocation settings determine when it runs.
+[The catalog](../README.md#skill-catalog) groups 51 packages by task. `skills/minimal/` contains eight general skills and four AI skills. Each group can be installed independently or together as the recommended default. `skills/additional/` contains 39 optional skills. The install set determines availability. Each skill's description and invocation settings determine when it runs.
 
 The Skills CLI tracks source paths. When a package changes directories, follow the [migration notes](migration.md) to refresh the tracked source. A change to a catalog heading alone does not move a package. The diagrams in `docs/figures/readme/` show an earlier layout.
 
