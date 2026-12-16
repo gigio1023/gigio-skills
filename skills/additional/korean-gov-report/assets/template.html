@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>회의실 예약 시스템의 중복 예약 원인과 개선 방향</title>
+<style>
+  /* Fonts: Hancom government fonts when installed, then free fonts, then each OS's built-in Korean fonts
+     (macOS: AppleMyungjo, Apple SD Gothic Neo; Windows: Batang, Malgun Gothic; Linux: Noto CJK, Nanum).
+     KoPub Batang files placed in fonts/ beside this file are used before the free system fonts. See references/fonts.md. */
+  @font-face { font-family: "KoPubBatangLocal"; src: url("fonts/KoPubBatang-Regular.ttf"); font-weight: 400; }
+  @font-face { font-family: "KoPubBatangLocal"; src: url("fonts/KoPubBatang-Bold.ttf"); font-weight: 700 900; }
+  @page { size: A4; margin: 15mm 18mm 16mm 18mm; }
+  :root {
+    --head: "HY헤드라인M", "HYHeadLine-Medium", "NanumSquare Neo", "NanumSquare", "Pretendard", "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", "NanumGothic", "Nanum Gothic", sans-serif;
+    --gothic: "HY견고딕", "한컴돋움", "함초롬돋움", "HCR Dotum", "Nanum Gothic", "NanumGothic", "Pretendard", "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --myeongjo: "휴먼명조", "함초롬바탕", "HCR Batang", "KoPubBatangLocal", "KoPubWorldBatang", "Noto Serif KR", "Noto Serif CJK KR", "Nanum Myeongjo", "NanumMyeongjo", "AppleMyungjo", "Batang", "바탕", "Malgun Gothic", serif;
+    --navy: #17365d;
+    --blue: #1f4e9c;
+    --sky: #dbe8f7;
+    --green: #ebf3df;
+    --gray: #d9d9d9;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--myeongjo);
+    font-size: 15pt;
+    line-height: 1.55;
+    color: #000;
+    word-break: keep-all;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  a { color: var(--blue); }
+  code { font-family: "Noto Sans Mono CJK KR", Menlo, Consolas, "DejaVu Sans Mono", monospace; font-size: 0.84em; }
+  b.u { font-weight: 800; text-decoration: underline; text-underline-offset: 2px; }
+
+  /* Date and author line */
+  .meta { text-align: right; font-family: var(--gothic); font-size: 11.5pt; margin-bottom: 2mm; }
+
+  /* Title box: double rule, sky fill */
+  .title {
+    border: 3.2px double var(--navy);
+    outline: 1px solid var(--navy);
+    outline-offset: 1.2mm;
+    background: linear-gradient(#f4f8fd, var(--sky));
+    text-align: center;
+    padding: 3mm 4mm 3.2mm;
+    margin: 2.5mm 1.2mm 6mm;
+  }
+  .title .pre { font-family: var(--gothic); font-size: 12.5pt; color: var(--blue); letter-spacing: 0.02em; }
+  .title h1 { margin: 0.5mm 0 0; font-family: var(--head); font-weight: 900; font-size: 22pt; letter-spacing: -0.03em; line-height: 1.3; }
+  .title h1.tight { font-size: 20pt; white-space: nowrap; letter-spacing: -0.3pt; }
+
+  /* Summary box */
+  .summary { border: 1.2px solid #6d8f45; background: var(--green); padding: 2.5mm 5mm 3mm; margin-bottom: 5mm; }
+  .summary .cap { text-align: center; font-family: var(--head); font-weight: 800; font-size: 14pt; color: #2f4f12; letter-spacing: 0.4em; margin-bottom: 1mm; }
+  .summary li { font-size: 14.5pt; }
+
+  /* Bullet hierarchy: □ point, ○ sub-point, - detail, ⇒ consequence, ※ note.
+     Sizes step down as in ministry reports: □ 15pt, ○ 14pt, - and ⇒ 13pt, ※ 12pt gothic. */
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { position: relative; }
+  .sq > li { padding-left: 7.5mm; margin-top: 1.6mm; break-inside: avoid; }
+  .sq > li::before { content: "□"; position: absolute; left: 0; }
+  .ci > li { padding-left: 10.5mm; margin-top: 0.4mm; font-size: 14pt; }
+  .ci > li::before { content: "○"; position: absolute; left: 3.8mm; }
+  .da > li { padding-left: 13.5mm; font-size: 13pt; }
+  .da > li::before { content: "-"; position: absolute; left: 9.3mm; }
+  .ar { padding-left: 13.5mm; font-size: 13pt; position: relative; }
+  .ar::before { content: "⇒"; position: absolute; left: 7.5mm; }
+  .note { padding-left: 13.5mm; font-family: var(--gothic); font-size: 12pt; position: relative; color: #111; }
+  .note::before { content: "※"; position: absolute; left: 8mm; }
+
+  /* Section heading: navy number box and rule */
+  h2 {
+    display: flex; align-items: stretch; gap: 2.5mm;
+    margin: 6mm 0 3mm;
+    font-family: var(--head); font-weight: 800; font-size: 17pt;
+    border-bottom: 2px solid var(--navy); padding-bottom: 0.8mm;
+    break-after: avoid;
+  }
+  h2 .no { background: var(--navy); color: #fff; min-width: 9mm; text-align: center; font-size: 15pt; line-height: 9mm; }
+  h2 .tx { line-height: 9mm; }
+
+  /* Grid table: gray header row, double rule above and below, open sides */
+  table.grid {
+    width: 100%; border-collapse: collapse;
+    border-top: 3px double #000; border-bottom: 3px double #000;
+    font-size: 12pt; line-height: 1.45;
+  }
+  table.grid th, table.grid td { border: 0.8px solid #444; padding: 1.6mm 2.4mm; vertical-align: middle; }
+  table.grid tr { break-inside: avoid; }
+  table.grid tr > :first-child { border-left: none; }
+  table.grid tr > :last-child { border-right: none; }
+  table.grid thead th { background: var(--gray); font-family: var(--gothic); font-weight: 700; text-align: center; font-size: 12pt; }
+  table.grid td.k { background: #f2f2f2; font-family: var(--gothic); font-weight: 700; text-align: center; width: 20%; font-size: 12pt; }
+  table.grid td.c { text-align: center; font-family: var(--gothic); font-size: 12pt; }
+  table.grid td.n { width: 6%; text-align: center; background: #f2f2f2; font-family: var(--gothic); }
+  table.grid tr.hl td { background: #eaf1fb; }
+  table.grid tr.hl td.k { background: #dbe7f7; color: var(--navy); }
+  .tcap { text-align: right; font-family: var(--gothic); font-size: 11pt; margin-bottom: 0.8mm; }
+  table.grid + .sq, .sq + .tcap, table.grid + .tcap, .keep + .sq, .sq + .keep, .note + .keep, .keep + .keep { margin-top: 3mm; }
+  .keep { break-inside: avoid; }
+  .pb { break-before: page; }
+  h2.pb { margin-top: 0; }
+
+  /* Figures: caption above, unit at the top right, source below. A diagram is a row of ruled boxes with a navy
+     header band; a chart is inline SVG in one hue with stepped shades. See references/figures.md. */
+  .fig { break-inside: avoid; margin: 3mm 0 2.5mm; }
+  .fig .fcap { text-align: center; font-family: var(--head); font-weight: 800; font-size: 13pt; margin-bottom: 1.4mm; }
+  .fig .unit { text-align: right; font-family: var(--gothic); font-size: 11pt; margin-bottom: 0.6mm; }
+  .fig .fsrc { font-family: var(--gothic); font-size: 11pt; margin-top: 1mm; }
+  .flow { display: flex; align-items: stretch; }
+  .flow .st { flex: 1; min-width: 0; border: 1.4px solid var(--navy); display: flex; flex-direction: column; background: #fff; }
+  .flow .st.w { flex: 1.5; }
+  .flow .st.hl { background: #eaf1fb; }
+  .flow .hd { background: var(--navy); color: #fff; font-family: var(--head); font-weight: 800; font-size: 12.5pt; letter-spacing: -0.02em; white-space: nowrap; text-align: center; padding: 1mm 1mm; }
+  .flow .bd { flex: 1; padding: 1.8mm 2.2mm 2.2mm; font-family: var(--gothic); font-size: 12pt; line-height: 1.45; }
+  .flow .bd.c { text-align: center; }
+  .flow .to { flex: 0 0 6.5mm; display: flex; align-items: center; justify-content: center; color: var(--navy); font-size: 15pt; }
+  .flow .to::before { content: "▶"; }
+  .flow .it { border: 0.9px solid #777; background: #f7f7f7; padding: 0.8mm 1.6mm; margin-top: 1mm; }
+  .flow .it:first-child { margin-top: 0; }
+  .flow .it b:first-child { color: var(--navy); }
+  .flow .tag { display: inline-block; border: 0.8px solid #777; background: #fff; padding: 0 1.4mm; margin: 0.4mm 0.5mm 0.4mm 0; }
+  .flow .tag.hl, .flow .it.hl { background: var(--navy); border-color: var(--navy); color: #fff; font-weight: 700; }
+  .flow .it.hl b:first-child { color: #fff; }
+  .fig .pt { font-weight: 700; text-decoration: underline; text-underline-offset: 1.5px; }
+  svg.chart { display: block; width: 100%; height: auto; font-family: var(--gothic); }
+  .chart text { font-size: 14px; fill: #000; }
+  .chart .ax, .chart .frame { stroke: #000; stroke-width: 1; fill: none; }
+  .chart .gl { stroke: #c4c4c4; stroke-width: 0.7; }
+  .chart .bar, .chart .s1 { fill: #7f99bf; }
+  .chart rect.bar, .chart rect.s1, .chart rect.s2, .chart rect.s3 { stroke: #1b2f4d; stroke-width: 0.8; }
+  .chart .s2 { fill: #c9d6e8; }
+  .chart .s3 { fill: #3d5f8f; }
+  .chart .hl { fill: var(--navy); }
+  .chart .ln { fill: none; stroke: var(--navy); stroke-width: 2.4; }
+  .chart .ln.s2 { stroke: #6f8bb3; stroke-dasharray: 6 3; }
+  .chart .dot { fill: #fff; stroke: var(--navy); stroke-width: 1.8; }
+  .chart .lg { fill: #fff; stroke: #000; stroke-width: 0.8; }
+  .chart .val { font-weight: 700; }
+  .chart .val.sm { font-size: 11.5px; }
+  .chart .grp { font-weight: 700; }
+
+  /* Boxed statement and decision list */
+  .defbox { border: 1.6px solid var(--navy); background: #f3f6fb; padding: 3mm 5mm; margin: 3mm 0 2mm; font-size: 15pt; line-height: 1.6; break-inside: avoid; }
+  .defbox .cap { font-family: var(--head); font-weight: 800; color: var(--navy); font-size: 13.5pt; margin-bottom: 1mm; }
+  .decide { border: 1.2px solid var(--navy); padding: 2mm 4mm 2.5mm; }
+  .decide ol { margin: 0; padding-left: 7mm; }
+  .decide li { margin-top: 1mm; break-inside: avoid; }
+  .decide .da > li { padding-left: 6mm; margin-top: 0; }
+  .decide .da > li::before { left: 1mm; }
+
+  /* Attachments */
+  .attach { margin-top: 7mm; }
+  .attach.pb { margin-top: 0; }
+  .attach-tag { display: inline-block; border: 1.4px solid #000; font-family: var(--head); font-weight: 800; font-size: 14pt; padding: 0.5mm 3.5mm; margin-bottom: 3mm; }
+  .attach h3 { text-align: center; font-family: var(--head); font-weight: 800; font-size: 17pt; margin: 0 0 2mm; }
+  .attach table.grid { font-size: 11pt; }
+  .attach table.grid td { font-family: var(--gothic); }
+  .attach table.grid td.k { width: 24%; text-align: left; background: #f7f7f7; font-size: 11pt; }
+  .attach code { font-size: 9.5pt; overflow-wrap: anywhere; }
+  .src { font-family: var(--gothic); font-size: 11pt; line-height: 1.5; }
+  .src li { padding-left: 7mm; margin-top: 0.6mm; overflow-wrap: anywhere; }
+  .src li::before { content: attr(data-n); position: absolute; left: 0; }
+
+  /* On screen (HTML file or Claude artifact) the report sits on a white A4-wide sheet; print ignores this block. */
+  @media screen {
+    html { background: #e8eaed; }
+    :root[data-theme=dark] { background: #1d1f23; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { background: #1d1f23; } }
+    body { max-width: 210mm; margin: 8mm auto; padding: 15mm 18mm 16mm; background: #fff; border-radius: 3px; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.18); }
+    .attach, .attach.pb { margin-top: 14mm; }
+    @media (max-width: 820px) {
+      body { margin: 0; padding: 6mm 4.5mm 10mm; border-radius: 0; box-shadow: none; }
+      .title h1.tight { white-space: normal; }
+      body { font-size: 13.5pt; }
+      table.grid, table.grid td.k, table.grid td.c, table.grid thead th { font-size: 10.5pt; }
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="meta">2026. 3. 2.(월)　시설운영팀</div>
+
+<div class="title">
+  <div class="pre">- 중복 예약의 원인, 개선 방안 비교, 결정 사항 -</div>
+  <h1>회의실 예약 시스템의 중복 예약 원인과 개선 방향</h1>
+</div>
+
+<div class="summary">
+  <div class="cap">&lt; 요 약 &gt;</div>
+  <ul class="sq">
+    <li>2월 중복 예약 41건 가운데 <b class="u">36건이 반복 예약의 일정 변경</b>에서 발생함</li>
+    <li>원인은 반복 예약을 고칠 때 시간 충돌 검사가 첫 회차에만 적용되는 것임
+      <div class="ar">단건 예약의 충돌 검사는 정상 동작함</div></li>
+    <li>저장 시점에 모든 회차를 검사하는 방안을 제안함. 적용 전까지 주 1회 중복 목록을 예약자에게 안내함</li>
+  </ul>
+</div>
+
+<h2><span class="no">Ⅰ</span><span class="tx">검토 배경</span></h2>
+<ul class="sq">
+  <li><b>(현황)</b> 2월 한 달 회의실 예약 3,120건 가운데 중복 예약이 41건 발생함</li>
+  <li><b>(영향)</b> 중복된 회의의 한쪽이 당일에 장소를 옮김
+    <ul class="da">
+      <li>외부 방문자가 있는 회의 5건 포함</li>
+      <li>대회의실 두 곳에 28건이 집중됨</li>
+    </ul></li>
+</ul>
+
+<h2><span class="no">Ⅱ</span><span class="tx">발생 원인</span></h2>
+<div class="keep"><div class="tcap">&lt; 예약 유형별 중복 발생. 색칠한 줄이 주된 원인 &gt;</div>
+<table class="grid">
+  <thead><tr><th>예약 유형</th><th>예약 건수</th><th>중복 건수</th><th>충돌 검사</th></tr></thead>
+  <tbody>
+    <tr><td class="k">단건 예약</td><td class="c">2,310</td><td class="c">2</td><td>저장 시점에 검사함</td></tr>
+    <tr><td class="k">반복 예약의 신규 등록</td><td class="c">640</td><td class="c">3</td><td>모든 회차를 검사함</td></tr>
+    <tr class="hl"><td class="k">반복 예약의 일정 변경</td><td class="c">170</td><td class="c">36</td><td>첫 회차만 검사함</td></tr>
+  </tbody>
+</table></div>
+<div class="note">2월 1일부터 28일까지의 예약 기록을 집계함. 단건 예약의 2건은 두 사용자가 같은 초에 저장한 경우임</div>
+<div class="fig">
+  <div class="fcap">&lt; 예약 유형별 중복 발생률. 진한 막대가 주된 원인 &gt;</div>
+  <div class="unit">(단위: %)</div>
+  <svg class="chart" viewBox="0 0 640 190" role="img" aria-label="예약 유형별 중복 발생률">
+    <text x="22.2" y="170.7" text-anchor="end">0</text>
+    <line class="gl" x1="28.2" y1="118.0" x2="638.0" y2="118.0"/>
+    <text x="22.2" y="122.7" text-anchor="end">10</text>
+    <line class="gl" x1="28.2" y1="70.0" x2="638.0" y2="70.0"/>
+    <text x="22.2" y="74.7" text-anchor="end">20</text>
+    <line class="gl" x1="28.2" y1="22.0" x2="638.0" y2="22.0"/>
+    <text x="22.2" y="26.7" text-anchor="end">30</text>
+    <text x="129.9" y="183.0" text-anchor="middle">단건 예약</text>
+    <text x="333.1" y="183.0" text-anchor="middle">반복 예약의 신규 등록</text>
+    <text x="536.4" y="183.0" text-anchor="middle">반복 예약의 일정 변경</text>
+    <rect class="bar" x="66.9" y="165.5" width="126.0" height="0.5"/>
+    <text class="val" x="129.9" y="161.5" text-anchor="middle">0.1</text>
+    <rect class="bar" x="270.1" y="163.6" width="126.0" height="2.4"/>
+    <text class="val" x="333.1" y="159.6" text-anchor="middle">0.5</text>
+    <rect class="bar hl" x="473.4" y="64.2" width="126.0" height="101.8"/>
+    <text class="val" x="536.4" y="60.2" text-anchor="middle">21.2</text>
+    <rect class="frame" x="28.2" y="22.0" width="609.8" height="144.0"/>
+  </svg>
+  <div class="fsrc">* 자료: 2월 예약 기록. 중복 건수를 예약 건수로 나눔</div>
+</div>
+<ul class="sq">
+  <li><b>(원인)</b> 일정 변경 화면이 바뀐 회차 전체를 한 번에 저장하고, 충돌 검사는 <b class="u">첫 회차의 시간만</b> 받음</li>
+  <li><b>(재현)</b> 매주 반복 예약의 시간을 1시간 늦추면 둘째 회차부터 기존 예약과 겹쳐도 저장됨</li>
+</ul>
+
+<div class="defbox">
+  <div class="cap">개선 목표</div>
+  저장되는 모든 회차가 같은 회의실의 기존 예약과 시간이 겹치지 않도록 저장 시점에 확인함
+</div>
+
+<h2><span class="no">Ⅲ</span><span class="tx">개선 방안</span></h2>
+<div class="keep"><div class="tcap">&lt; 방안 비교 &gt;</div>
+<table class="grid">
+  <thead><tr><th>방안</th><th>내용</th><th>기간</th><th>한계</th></tr></thead>
+  <tbody>
+    <tr class="hl"><td class="k">저장 시점 전체 검사</td><td>일정 변경을 저장할 때 모든 회차를 검사하고 겹치는 회차를 화면에 보임</td><td class="c">2주</td><td>회차가 많은 예약은 저장이 느려짐</td></tr>
+    <tr><td class="k">야간 일괄 점검</td><td>매일 밤 중복을 찾아 예약자에게 알림</td><td class="c">3일</td><td>중복이 하루 동안 남음</td></tr>
+  </tbody>
+</table></div>
+<div class="fig">
+  <div class="fcap">&lt; 적용 절차 &gt;</div>
+  <div class="flow">
+    <div class="st"><div class="hd">현행</div><div class="bd c">일정 변경 시<br>첫 회차만 검사</div></div>
+    <div class="to"></div>
+    <div class="st"><div class="hd">임시 운영</div><div class="bd c">야간 일괄 점검<br>주 1회 중복 안내</div></div>
+    <div class="to"></div>
+    <div class="st"><div class="hd">저장 시간 측정</div><div class="bd c">52회 초과 예약의<br>저장 시간 확인</div></div>
+    <div class="to"></div>
+    <div class="st hl"><div class="hd">개선</div><div class="bd c"><span class="pt">저장 시점에<br>모든 회차 검사</span></div></div>
+  </div>
+</div>
+<ul class="sq">
+  <li><b>(제안)</b> 저장 시점 전체 검사를 적용하고, 적용 전까지 야간 일괄 점검을 임시로 운영함</li>
+  <li><b>(조건)</b> 회차가 52회를 넘는 예약의 저장 시간은 적용 전에 측정함</li>
+</ul>
+
+<h2><span class="no">Ⅳ</span><span class="tx">결정이 필요한 사항</span></h2>
+<div class="decide">
+  <ol>
+    <li>이미 중복된 36건은 누가 조정할 것인가?
+      <ul class="da">
+        <li>먼저 예약한 쪽을 유지하고 나중 예약자에게 안내함</li>
+        <li>두 예약자가 직접 협의하게 함</li>
+      </ul></li>
+    <li>반복 예약의 최대 회차를 제한할 것인가?</li>
+  </ol>
+</div>
+
+<section class="attach pb">
+  <div class="attach-tag">붙임 1</div>
+  <h3>집계 기준과 출처</h3>
+  <table class="grid">
+    <thead><tr><th>항목</th><th>기준</th></tr></thead>
+    <tbody>
+      <tr><td class="k">중복 예약</td><td>같은 회의실에서 시작과 종료 시간이 1분 이상 겹치는 두 예약</td></tr>
+      <tr><td class="k">집계 기간</td><td>2026-02-01부터 2026-02-28까지</td></tr>
+    </tbody>
+  </table>
+  <ul class="src" style="margin-top:3mm">
+    <li data-n="1.">회의실 예약 시스템 운영 지침<br><a href="https://example.org/room-booking-guide">https://example.org/room-booking-guide</a></li>
+  </ul>
+</section>
+
+</body>
+</html>

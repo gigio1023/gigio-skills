@@ -27,8 +27,9 @@ Standing preferences for documents, PR bodies, issues, and messages a colleague 
 
 ## Body
 
-- Shared working documents such as design docs, decision records, and question lists default to concise nested bullets for parallel facts and decisions; a cause, mechanism, or trade-off keeps the sentences it needs.
+- Shared working documents such as design docs, decision records, question lists, and shared Notion pages default to bullets at most two levels deep, tables, and figures. A cause, mechanism, or trade-off gets one or two sentences in the visible body; a longer explanation goes inside a toggle or a linked page.
 - Keep actors, actions, references, and conditions clear. Preserve natural causal and contrastive sentences; length alone is not a defect. Use consistent terms for the same concept while retaining distinctions between different concepts. Remove repeated framing and padding without dropping grammar or reasoning.
+- State what holds. Delete a sentence that only negates when another sentence or the open-questions section already carries the fact; otherwise restate it with the value or the actor, such as `undecided`, `0 of 40`, or `only the grader reads the key`. Negation stays where it is the fact: the definition of a negative state, a measured absence, a prohibition, an unsupported scope, or the correction of a belief the reader holds.
 
 ## Content
 
@@ -44,6 +45,7 @@ Standing preferences for documents, PR bodies, issues, and messages a colleague 
 - Keep established field terms in English, such as judge, harness, ablation, and residual stream. Do not carry over a coined local translation from an internal document when a standard term exists. Write ordinary verbs and nouns in natural Korean. The register is dry and direct. Remove ornamental first-person framing, bylines, courtesy closings, and self-appraisal; retain attribution or responsibility when it matters.
 - Name things the way a reader outside the work would find them: a model's full published name and variant, a version or implementation name instead of a PR or commit number, a described configuration instead of an experiment alias, and no term coined during the work. Leave out local paths and references to the drafting conversation.
 - Avoid middle dots and dashes as prose punctuation. Use periods, colons, or natural clause connections. Quotations, code, official names, and notation keep their original marks. Choose Korean commas by sentence structure rather than inserting them automatically after connective endings.
+- In Korean, drop rhetorical negate-then-reverse frames such as `~가 아니다. ~이다`, `A가 아니라 B`, or `A만으로는 ~하지 않는다. ~하려면`, and state the claim directly. Keep the negated clause only when the reader has reason to assume it.
 - Avoid parenthetical asides in prose, headings, and table cells. Split the sentence or use a short phrase instead. Code, identifiers, citations, official names, and notation keep their own parentheses.
 - Link an issue or pull request identifier wherever it appears, including headings and table cells, not only in a reference list.
 
@@ -52,4 +54,5 @@ Standing preferences for documents, PR bodies, issues, and messages a colleague 
 - Resolve the reviewing team's language from the current request and repository context, such as the language of recent PRs and issues. Ask only when it remains unclear; English is the fallback.
 - A PR body says why and what. Keep validation logs and routine self-appraisal out of it. Retain meaningful conditions and uncertainty. A behavior change uses an as-is/to-be table against the real base branch; add a diagram only when requested. A required repository template takes precedence.
 - An issue names the outcome before the tasks and stays short. Use complete sentences for causes, conditions, and mechanisms.
+- A comment or reply on a PR, issue, or advisory is short and conversational, a few plain sentences like a short post. The formal register belongs to the body; a reply answers the question or adds the new fact and links the evidence.
 <!-- writing-profile:end -->

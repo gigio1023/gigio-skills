@@ -1,10 +1,11 @@
 # Notion Markdown Behavior
 
-The specification at `notion://docs/notion-flavored-markdown-spec`, read with `notion-fetch`, is authoritative and changes over time. This file records what the Notion MCP server did with this syntax when it was checked on 2026-11-20, including behavior the specification does not state. Tool namespaces differ by harness and parameters change, so confirm them against the live schema.
+The specification at `notion://docs/notion-flavored-markdown-spec`, read with `notion-fetch`, is authoritative and changes over time (last checked 2026-12-16). The server-rewrite table below records what the Notion MCP server did when write behavior was verified on 2026-11-20, including behavior the specification does not state. Tool namespaces differ by harness and parameters change, so confirm them against the live schema.
 
 ## Contents
 
 - [Block syntax](#block-syntax)
+- [Notion rendering and layout constraints](#notion-rendering-and-layout-constraints)
 - [How the server rewrites content](#how-the-server-rewrites-content)
 - [Upload a file](#upload-a-file)
 - [People](#people)
@@ -12,7 +13,7 @@ The specification at `notion://docs/notion-flavored-markdown-spec`, read with `n
 
 ## Block syntax
 
-Containers share one shape: the opening tag, the title, a blank line, then the children as plain Markdown, then the closing tag. This covers `<toggle>`, `<callout>`, `<column>` inside `<columns>`, `<tab>` inside `<tabs>`, and `<quote>` or `<li>` when they need children or attributes. Children are never tab-indented; a plain `## Heading` has no children, so content meant to collapse under a heading goes in `<toggle heading="h2">`. Write `<b>`, `<i>`, `<s>`, `<u>`, and `<span color="...">` for inline styling when Markdown cannot express it. Other HTML, such as `<div>`, `<details>`, `<sup>`, or `<mark>`, is stored as literal text or converted.
+Containers share one shape: the opening tag, the title (when the container takes one), a blank line, then the children as plain Markdown, then the closing tag, with no extra blank lines touching the opening or closing container tag. This covers `<toggle>`, `<callout>`, `<column>` inside `<columns>`, `<tab>` inside `<tabs>`, and `<quote>` or `<li>` when they need children or attributes. Children are never tab-indented; a plain `#` through `####` heading has no children, so content meant to collapse under a heading goes in `<toggle heading="h1|h2|h3|h4">` (keep page outlines at H3 or shallower for readability). Write `<b>`, `<i>`, `<s>`, `<u>`, and `<span color="...">` for inline styling when Markdown cannot express it. Other raw HTML, such as `<div>`, `<details>`, `<figure>`, `<small>`, `<sup>`, `<sub>`, or `<mark>`, is stored as literal text or converted. Fence code blocks that contain triple backticks with a longer outer fence (four or more backticks), and place multi-line or display equations between bare `$$` lines.
 
 A synthetic decision page that uses each block once:
 
@@ -71,7 +72,15 @@ Other blocks:
 - Columns: `<columns><column>...</column><column>...</column></columns>`; `ratio="50"` on a column is optional.
 - Tabs: `<tabs><tab>Title` then a blank line, the body, and `</tab></tabs>`.
 - Mentions: `<mention url="user://<user-id>"/>` for a person, `<mention url="https://www.notion.so/<page-id>"/>` for a page, and `<date start="2026-11-02" end="2026-11-13" />` for a date or range. An ordinary `[text](url)` link is for external URLs.
-- A plain table is a pipe table. A `<table>` element is for column widths or colors; its attributes default to false, so set `header-row="true"` when the first row is a header. Cells hold inline content only, with `<br />` for a line break.
+- A plain table is a pipe table. A `<table>` element is for column widths, `fit-page-width="true"`, or colors; its `header-row` and `header-column` attributes default to false, so set `header-row="true"` when the first row is a header. Cells hold inline content only, with `<br />` for a line break.
+- Preserve Notion-native markers verbatim during edits: `<synced-block>`, `<meeting-notes>`, `<link-preview>`, `<folder>` (cannot be created from Markdown), `<custom-block>`, `<page>`, and `<database>`.
+
+## Notion rendering and layout constraints
+
+- **Toggles:** Notion provides no expand-all action and no default-open toggle setting; every collapsed toggle requires a manual click. Reserve toggles for selective detail and never nest them.
+- **Table of contents:** Notion renders a floating right-side Table of Contents automatically whenever a page has two or more top-level headings, so skip adding a top `/table of contents` block on short pages. Indented headings and inline database titles do not appear in the Table of Contents.
+- **Columns:** Notion mobile does not display multi-column layouts side by side; right-hand columns stack beneath left-hand columns. Avoid columns for comparisons that require side-by-side scanning.
+- **Synced blocks:** Readers without permission on the original page cannot see synced-block content, and deleting an original synced block with more than 10 copies removes all copies irreversibly.
 
 ## How the server rewrites content
 

@@ -202,3 +202,13 @@
 ## R021: Install sets and host defaults, 2026-12-12
 
 The [migration record](../migration.md) defines the general and AI groups within the minimal install set. The [delegation policy](../routing-skills.md) leaves unspecified settings to the host. A dispatch can therefore name the requested settings without asserting which model ran. Earlier routing assignments are historical.
+
+<a id="r022"></a>
+## R022: Claude Code, "Orchestrate teams of Claude Code sessions", and the coordinator role, 2026-12-16
+
+- Anthropic; Claude Code documentation.
+- https://code.claude.com/docs/en/agent-teams
+- Checked 2026-12-16.
+- Supporting passage: one session acts as the "team lead, coordinating work, assigning tasks, and synthesizing results".
+- Used by: coordinator and child session. The maintainer chose "coordinator" for the standing role opened by the `coordinator` skill, keeping "lead" as the general word for whoever delegates.
+- Inspection status: page fetched and searched for the role name.

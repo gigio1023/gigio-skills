@@ -2,7 +2,7 @@
 
 [![skills.sh](https://skills.sh/b/gigio1023/gigio-skills)](https://skills.sh/gigio1023/gigio-skills)
 
-49 [Agent Skills](https://agentskills.io/) for software engineering, AI research, evaluation, and writing. Choose the skills that help with the decision at hand. Each package has its own `SKILL.md` and can load supporting material as needed.
+51 [Agent Skills](https://agentskills.io/) for software engineering, AI research, evaluation, and writing. Choose the skills that help with the decision at hand. Each package has its own `SKILL.md` and can load supporting material as needed.
 
 [Install sets](#install-sets) · [Install](#install) · [Where to start](#where-to-start) · [Skill catalog](#skill-catalog) · [Migration](docs/migration.md) · [Related repositories](#related-repositories) · [Development](#development)
 
@@ -11,7 +11,7 @@
 | Install set | Skills | Scope |
 | --- | ---: | --- |
 | [Minimal](skills/minimal/) | 12 | Eight general skills and four for AI engineering and research |
-| [Additional](skills/additional/) | 37 | Optional methods, publishing workflows, and integrations |
+| [Additional](skills/additional/) | 39 | Optional methods, publishing workflows, and integrations |
 
 The recommended default is the minimal set. Either group within it also works independently. Installation makes a skill available. Its description, invocation settings, and the request determine when it runs.
 
@@ -137,8 +137,9 @@ For an in-place update of a tracked skill, use its name, for example `npx --yes 
 
 | Skill | Install set | Purpose |
 | --- | --- | --- |
-| [write-notion](skills/additional/write-notion/) | additional | Write or revise Notion pages while preserving existing content |
+| [write-notion](skills/additional/write-notion/) | additional | Structure, write, or revise scannable Notion pages and verify the saved blocks |
 | [meeting-notes](skills/additional/meeting-notes/) | additional | Extract decisions and action items and prepare meeting notes for review |
+| [korean-gov-report](skills/additional/korean-gov-report/) | additional | Write a Korean government-style briefing report and build it as an A4 PDF |
 | [vuln-report](skills/additional/vuln-report/) | additional | Write and check vulnerability reports, advisories, and evidence packages for each disclosure venue |
 | [release-notes](skills/additional/release-notes/) | additional | Explain changes between versions and reconcile counts for release notes |
 | [insight-dashboard](skills/additional/insight-dashboard/) | additional | Define dashboard metrics, denominators, comparisons, and filters |
@@ -151,6 +152,7 @@ For an in-place update of a tracked skill, use its name, for example `npx --yes 
 | [prompting-guide](skills/additional/prompting-guide/) | additional | Adapt prompts and skill instructions to the target model and task |
 | [skill-builder](skills/additional/skill-builder/) | additional | Turn real workflows into skills, including ones that work across Claude Code and Codex |
 | [install-skill-pack](skills/additional/install-skill-pack/) | additional | Review and install selected skills and compare actual packages for each agent |
+| [coordinator](skills/additional/coordinator/) | additional | Keep a lead session in a standing coordinator role that routes, verifies, and archives child sessions |
 | [codex-delegate](skills/additional/codex-delegate/) | additional | Delegate a whole task from a non-Codex host to Codex with durable launch, resume, and handoff |
 | [cursor-cli-delegation](skills/additional/cursor-cli-delegation/) | additional | Delegate planning, implementation, or review through Cursor CLI |
 | [zcode-cli](skills/additional/zcode-cli/) | additional | Run and resume ZCode tasks with the user's permissions, check capacity and verify results |
@@ -188,7 +190,7 @@ Inspect a checkout without creating a tracked install:
 npx --yes skills@1.10.1 add . --list
 ```
 
-Before publishing, check that each `SKILL.md` name matches its folder, every referenced path exists, the catalog points to the right skill, and the listing finds 49 unique names.
+Before publishing, check that each `SKILL.md` name matches its folder, every referenced path exists, the catalog points to the right skill, and the listing finds 51 unique names.
 
 | Topic | Document |
 | --- | --- |

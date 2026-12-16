@@ -1,12 +1,16 @@
 # Package ownership and source migration
 
-## ZCode CLI on 2026-12-14
+## ZCode CLI on 2026-12-16
 
 The [ZCode CLI skill](../skills/additional/zcode-cli/) follows the host's model and effort settings. For users who have chosen full access, it passes `--mode yolo` unless the current request specifies another mode or restriction. If the launcher has no capacity, the skill returns a prompt for later use. After an interrupted task, it checks existing work and the saved session before resuming.
 
+## New coordinator skill on 2026-12-16
+
+[coordinator](../skills/additional/coordinator/) joins the additional set, bringing the catalog to 51 packages and the additional set to 39. It owns the standing role of a lead session that routes work to child sessions, keeps a session ledger, verifies results and archives finished sessions. [orchestrate-subagents](../skills/minimal/orchestrate-subagents/) keeps packets, the dispatch loop and result merging, and points a standing coordinator role to `coordinator` when installed. Install it by name with `--skill coordinator`.
+
 ## Install sets and merged skills on 2026-12-12
 
-The [catalog](../README.md#skill-catalog) now has 49 packages. The recommended minimal set contains eight general skills and four AI skills. Choose either group or all 12 with the [install commands](../README.md#install). The other 37 skills remain available by name.
+The [catalog](../README.md#skill-catalog) now has 50 packages. The recommended minimal set contains eight general skills and four AI skills. Choose either group or all 12 with the [install commands](../README.md#install). The other 38 skills remain available by name.
 
 ### Package replacements
 

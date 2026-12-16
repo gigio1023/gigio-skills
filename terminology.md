@@ -20,6 +20,7 @@ Use the English names and contextual meanings recorded here in the pack's skills
 | tier | A difficulty class in a routing policy. The host sets any such policy. Keep model class and service tier distinct. | [R010](docs/terminology/references.md#r010), [R011](docs/terminology/references.md#r011), [R021](docs/terminology/references.md#r021) |
 | install set | A package directory. `minimal` contains the general and AI groups. `additional` contains optional skills. Invocation depends on each skill's description and settings. | [R016](docs/terminology/references.md#r016), [R021](docs/terminology/references.md#r021) |
 | role | Codex's noun for a named subagent configuration: the `[agents.<name>]` table and the role files under `agents/`. Use it in Codex-specific text. | [R004](docs/terminology/references.md#r004) |
+| coordinator, child session | A lead session in a standing role that routes work to separate child sessions and subagents and checks their results. A child session is a separate session the user can open and steer; a subagent returns within the lead's turn. | [R013](docs/terminology/references.md#r013), [R022](docs/terminology/references.md#r022) |
 | item, sample | In eval result analysis, an item is one scored case and a sample is one graded answer to it. Inspect calls the item a `Sample` and repetitions epochs; this pack's design and audit skills say case and repetition. | [R018](docs/terminology/references.md#r018), [R019](docs/terminology/references.md#r019), [R020](docs/terminology/references.md#r020) |
 
 ## Index
