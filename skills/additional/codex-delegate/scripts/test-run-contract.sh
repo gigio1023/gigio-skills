@@ -79,10 +79,13 @@ launch_run() {
   local routing_reason=${12:-default}
   local sandbox=${13:-read-only}
   local network_access=${14:-no}
+  local cyber_access_program=${15:-}
   local route_args=()
   [ -z "$model" ] || route_args+=(--model "$model")
   [ -z "$effort" ] || route_args+=(--effort "$effort")
   [ -z "$fast_requested" ] || route_args+=(--fast-requested "$fast_requested")
+  [ -z "$cyber_access_program" ] ||
+    route_args+=(--cyber-access-program "$cyber_access_program")
   local packet="$run.packet.md"
   local manifest="$run.manifest"
 
@@ -114,6 +117,7 @@ output=
 model=omitted
 effort=omitted
 service_tier=omitted
+cyber_access_program=omitted
 network_access=inherited
 ignore_user_config=no
 skip_git_repo_check=no
@@ -134,6 +138,10 @@ while [ "$#" -gt 0 ]; do
         service_tier=*) service_tier=${2#*=} ;;
         sandbox_workspace_write.network_access=*) network_access=${2#*=} ;;
       esac
+      shift 2
+      ;;
+    --cyber-access-program)
+      cyber_access_program=$2
       shift 2
       ;;
     -C|--cd|--sandbox)
@@ -163,6 +171,7 @@ printf 'model=%s effort=%s tier=%s ignore_user_config=%s skip_git_repo_check=%s\
   "$model" "$effort" "$service_tier" "$ignore_user_config" \
   "$skip_git_repo_check" >&2
 printf 'network_access=%s\n' "$network_access" >&2
+printf 'cyber_access_program=%s\n' "$cyber_access_program" >&2
 prompt=$(cat)
 mode=${prompt%%$'\n'*}
 printf '%s\n' '{"type":"thread.started","thread_id":"mock-thread"}'
@@ -216,7 +225,8 @@ grep -q '^thread=mock-thread$' "$RUN_ONE.manifest" || fail "launch manifest has 
 grep -q '^provenance=' "$RUN_ONE.manifest" || fail "launch manifest has no provenance"
 grep -q 'payload-token' "$RUN_ONE.manifest" && fail "launch manifest leaked prompt content"
 grep -q '^exit=0 handoff=ready ' "$RUN_ONE/result.txt" || fail "ready marker missing"
-grep -q 'model=@cli effort=@cli fast_requested=@cli tier=@cli network=no ignore_user_config=no skip_git_repo_check=no' "$RUN_ONE/result.txt" || fail "default provenance drifted"
+grep -q 'model=@cli effort=@cli fast_requested=@cli tier=@cli cyber_access_program=@cli network=no ignore_user_config=no skip_git_repo_check=no' "$RUN_ONE/result.txt" || fail "default provenance drifted"
+grep -q '^cyber_access_program=omitted$' "$RUN_ONE/stderr.log" || fail "omitted Cyber access program reached codex"
 EXPECTED_PACKET_SHA=$(openssl dgst -sha256 -r "$RUN_ONE/prompt.md" | awk '{print $1}')
 grep -q "host_route=launcher-subagent host_model=fixture-host routing_reason=default packet_sha256=$EXPECTED_PACKET_SHA" "$RUN_ONE/result.txt" || fail "host provenance or packet hash drifted"
 grep -q '^model=omitted effort=omitted tier=omitted ignore_user_config=no skip_git_repo_check=no$' "$RUN_ONE/stderr.log" || fail "unspecified settings overrode CLI defaults"
@@ -471,6 +481,79 @@ PATH="$BASE_PATH" /bin/bash "$LAUNCHER" --workspace "$WORKSPACE_ONE" \
 wait_for_terminal "$OPTION_RESUME"
 grep -q ' resumed_from=--version model=' "$OPTION_RESUME/result.txt" || fail "source basename was interpreted as a runtime option"
 grep -q '^model=omitted effort=omitted tier=omitted ' "$OPTION_RESUME/stderr.log" || fail "resume overrode CLI defaults"
+grep -q '^cyber_access_program=omitted$' "$OPTION_RESUME/stderr.log" || fail "resume added a Cyber access program"
 pass "resume basename remains data when it begins with an option prefix"
+
+# A Cyber access program is a per-turn request: explicit values are recorded,
+# passed through, and replayed on resume like the other route fields.
+CYBER_RUN="$TEST_ROOT/cyber-run"
+launch_run "$WORKSPACE_ONE" "$CYBER_RUN" SUCCESS "$BASE_PATH" \
+  "" "" "" no no launcher-subagent fixture-host user-explicit read-only no \
+  fixture_program
+wait_for_terminal "$CYBER_RUN"
+grep -q 'tier=@cli cyber_access_program=fixture_program network=no' "$CYBER_RUN/result.txt" || fail "Cyber access program provenance drifted"
+grep -q '^cyber_access_program=fixture_program$' "$CYBER_RUN/stderr.log" || fail "Cyber access program did not reach codex"
+grep -q '^model=omitted effort=omitted tier=omitted ' "$CYBER_RUN/stderr.log" || fail "Cyber access program changed other route defaults"
+grep -Fq 'cyber_access_program=fixture_program' "$CYBER_RUN.manifest" || fail "launch manifest lost the Cyber access program"
+pass "explicit Cyber access program is recorded and reaches the delegated process"
+
+CYBER_REPLAY="$TEST_ROOT/cyber-replay"
+PATH="$BASE_PATH" /bin/bash "$LAUNCHER" --workspace "$WORKSPACE_ONE" \
+  --packet "$PACKET_TWELVE" --resume-from "$CYBER_RUN" --run-dir "$CYBER_REPLAY" \
+  --host-route direct-main --host-model unavailable \
+  --routing-reason resume-inherited > "$CYBER_REPLAY.manifest"
+wait_for_terminal "$CYBER_REPLAY"
+grep -q 'cyber_access_program=fixture_program network=no' "$CYBER_REPLAY/result.txt" || fail "resume did not replay the Cyber access program"
+grep -q '^cyber_access_program=fixture_program$' "$CYBER_REPLAY/stderr.log" || fail "resumed turn did not request the Cyber access program"
+CYBER_OVERRIDE="$TEST_ROOT/cyber-override"
+PATH="$BASE_PATH" /bin/bash "$LAUNCHER" --workspace "$WORKSPACE_ONE" \
+  --packet "$PACKET_TWELVE" --resume-from "$CYBER_RUN" --run-dir "$CYBER_OVERRIDE" \
+  --cyber-access-program other_program --host-route direct-main \
+  --host-model unavailable --routing-reason user-explicit > "$CYBER_OVERRIDE.manifest"
+wait_for_terminal "$CYBER_OVERRIDE"
+grep -q 'cyber_access_program=other_program network=no' "$CYBER_OVERRIDE/result.txt" || fail "resume override was not recorded"
+grep -q '^cyber_access_program=other_program$' "$CYBER_OVERRIDE/stderr.log" || fail "resume override did not reach codex"
+pass "resume replays an explicit Cyber access program unless overridden"
+
+# Records written before the field existed could not request a program.
+LEGACY_SOURCE="$TEST_ROOT/legacy-cyber-source"
+mkdir "$LEGACY_SOURCE"
+cp "$RUN_TEN/events.jsonl" "$LEGACY_SOURCE/events.jsonl"
+sed 's/ cyber_access_program=[^ ]*//' "$RUN_TEN/result.txt" > "$LEGACY_SOURCE/result.txt"
+grep -q 'cyber_access_program=' "$LEGACY_SOURCE/result.txt" && fail "legacy fixture still has the field"
+LEGACY_RESUME="$TEST_ROOT/legacy-cyber-resume"
+PATH="$BASE_PATH" /bin/bash "$LAUNCHER" --workspace "$WORKSPACE_ONE" \
+  --packet "$PACKET_TWELVE" --resume-from "$LEGACY_SOURCE" --run-dir "$LEGACY_RESUME" \
+  --host-route direct-main --host-model unavailable \
+  --routing-reason resume-inherited > "$LEGACY_RESUME.manifest"
+wait_for_terminal "$LEGACY_RESUME"
+grep -q 'tier=priority cyber_access_program=@cli network=no' "$LEGACY_RESUME/result.txt" || fail "legacy source did not resume with the program omitted"
+grep -q '^cyber_access_program=omitted$' "$LEGACY_RESUME/stderr.log" || fail "legacy resume requested a Cyber access program"
+DUPLICATE_SOURCE="$TEST_ROOT/duplicate-cyber-source"
+mkdir "$DUPLICATE_SOURCE"
+cp "$CYBER_RUN/events.jsonl" "$DUPLICATE_SOURCE/events.jsonl"
+sed '1s/ network=/ cyber_access_program=other_program network=/' "$CYBER_RUN/result.txt" > "$DUPLICATE_SOURCE/result.txt"
+if PATH="$BASE_PATH" /bin/bash "$LAUNCHER" --workspace "$WORKSPACE_ONE" \
+  --packet "$PACKET_TWELVE" --resume-from "$DUPLICATE_SOURCE" \
+  --run-dir "$TEST_ROOT/duplicate-cyber-resume" --host-route direct-main \
+  --host-model unavailable --routing-reason resume-inherited \
+  > "$TEST_ROOT/duplicate-cyber.stdout" 2> "$TEST_ROOT/duplicate-cyber.stderr"; then
+  fail "conflicting Cyber access program provenance was replayed"
+fi
+[ ! -e "$TEST_ROOT/duplicate-cyber-resume" ] || fail "conflicting provenance created a run"
+grep -q -- 'supply --cyber-access-program' "$TEST_ROOT/duplicate-cyber.stderr" || fail "conflicting provenance did not explain the failure"
+pass "legacy sources resume with the program omitted and conflicting records are refused"
+
+for bad in 'two words' '@cli' ''; do
+  if PATH="$BASE_PATH" /bin/bash "$LAUNCHER" --workspace "$WORKSPACE_ONE" \
+    --sandbox read-only --packet "$PACKET_ELEVEN" --run-dir "$TEST_ROOT/bad-cyber-run" \
+    --cyber-access-program "$bad" --host-route direct-main --host-model unavailable \
+    --routing-reason default > "$TEST_ROOT/bad-cyber.stdout" 2> "$TEST_ROOT/bad-cyber.stderr"; then
+    fail "invalid Cyber access program was accepted: $bad"
+  fi
+  [ ! -e "$TEST_ROOT/bad-cyber-run" ] || fail "invalid Cyber access program created a run: $bad"
+  grep -q 'cyber-access-program must be a nonempty metadata token' "$TEST_ROOT/bad-cyber.stderr" || fail "invalid Cyber access program did not explain the failure: $bad"
+done
+pass "invalid Cyber access program values fail before run creation"
 
 printf 'PASS: %d contract scenarios\n' "$PASS"

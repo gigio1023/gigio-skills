@@ -25,8 +25,9 @@ Ask for a final response with the result, deliverable paths, material decisions,
 
 - On a new run, pass only the choices the user or their routing policy specifies. Omit `--model`, `--effort`, and `--fast-requested` independently so Codex can resolve any unspecified settings. A model or effort override can also affect the other setting under Codex policy.
 - Use `--fast-requested yes` for priority or `--fast-requested no` for default service only when requested. Omitting the flag leaves the service tier to Codex.
+- For security work the provider may filter, `--cyber-access-program PROGRAM` requests a Cyber access program for the turn. Pass only a program the account holds and the selected model lists; details are in [run recipes](references/run-recipes.md#cyber-access-program). A filter refusal is a setup limit to report, not a reason to reword the packet to get past it.
 - The launcher records requests. `@cli` means it omitted the corresponding override. Verify the effective session settings separately when they matter. If a required value cannot be confirmed, report that limit.
-- On resume, explicit source settings are replayed and omitted settings stay omitted unless overridden. Codex may resolve omitted values differently. Record changes in `--routing-reason`.
+- On resume, explicit source settings, including the Cyber access program, are replayed and omitted settings stay omitted unless overridden. Codex may resolve omitted values differently. Record changes in `--routing-reason`.
 - Descendants share the mission's scope, data boundary, and resource limits. The delegate integrates their evidence and settles active children before reporting.
 
 ## Runtime
