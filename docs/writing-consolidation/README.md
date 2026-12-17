@@ -1,6 +1,6 @@
 # 글쓰기 스킬 통합 기록
 
-현행 copydesk 유지 기준은 [maintenance.md](maintenance.md)에서 시작한다. 나머지 파일은 2026년 9월 통합 당시의 기록이며 현행 skill을 덮어쓰지 않는다.
+현행 clear-writing 유지 기준은 [maintenance.md](maintenance.md)에서 시작한다. 나머지 파일은 2026년 9월 통합 당시의 기록이며 현행 skill을 덮어쓰지 않는다.
 
 | 파일 | 내용 |
 |---|---|
@@ -13,4 +13,4 @@
 | [trial-2026-09-23/](trial-2026-09-23/README.md) | 옛 스킬과 새 스킬 전후 시험 |
 | [harness/](harness/README.md) | 선택적 행동 비교 방법과 첫 회차 결과 |
 
-두 인벤토리가 가리키는 `skills/productivity/technical-report-writing/`은 은퇴한 경로이고, 지금은 `skills/minimal/copydesk/`다.
+두 인벤토리가 가리키는 `skills/productivity/technical-report-writing/`은 은퇴한 경로이고, 지금은 `skills/minimal/clear-writing/`다.

@@ -7,7 +7,7 @@ description: >
   on request, such as "정부 보고서 양식으로 써줘",
   "개조식 보고서 PDF로 만들어줘", "공문서 스타일로 정리해줘", "write this up as a Korean
   government-style report". NOT for interpreting measurements (results-report), prose
-  editing alone (copydesk) or a Notion page (write-notion).
+  editing alone (clear-writing) or a Notion page (write-notion).
 ---
 
 # Korean Government-Style Report

@@ -1,18 +1,18 @@
 # Writing sources
 
-These are maintenance pointers for the pack authors, not runtime references: `copydesk` does not load this file, and it serves only when the skill's techniques are revised. The skill links CC BY-NC-ND sources rather than republishing them, and it keeps every source claim attributed. Teaching examples' invented names and numbers, whether in the skill or in a source such as the SRE example postmortem, are never copied into real documents.
+These are maintenance pointers for the pack authors, not runtime references: `clear-writing` does not load this file, and it serves only when the skill's techniques are revised. The skill links CC BY-NC-ND sources rather than republishing them, and it keeps every source claim attributed. Teaching examples' invented names and numbers, whether in the skill or in a source such as the SRE example postmortem, are never copied into real documents.
 
 ## English clarity integration
 
-Copydesk's [English clarity](../skills/minimal/copydesk/references/english-clarity.md) adapts selected principles from Dustin Yuchen Teng's [asd-ste100-skill](https://github.com/danyuchn/asd-ste100-skill), inspected as version 0.4.0 on 2026-10-06. The package retains the [MIT notice](../skills/minimal/copydesk/LICENSE.asd-ste100). The useful principles are explicit actors and references, consistent terminology, clear instruction conditions, and preservation of modality and technical meaning.
+The [English clarity](../skills/minimal/clear-writing/references/english-clarity.md) adapts selected principles from Dustin Yuchen Teng's [asd-ste100-skill](https://github.com/danyuchn/asd-ste100-skill), inspected as version 0.4.0 on 2026-10-06. The package retains the [MIT notice](../skills/minimal/clear-writing/LICENSE.asd-ste100). The useful principles are explicit actors and references, consistent terminology, clear instruction conditions, and preservation of modality and technical meaning.
 
-This is an attributed synthesis. It does not import the third-party checker, automatic strict mode, hard sentence limits, or ASD's dictionary. Similar verbs can denote distinct actions, and an adjective can be part of a domain term. Copydesk therefore keeps schema validation, signature verification, receipt confirmation, and robust regression distinct. The external skill remains independent and is not modified by this integration. Official ASD compliance is outside the package's claim; a task requiring it needs the authorized standard and dictionary.
+This is an attributed synthesis. It does not import the third-party checker, automatic strict mode, hard sentence limits, or ASD's dictionary. Similar verbs can denote distinct actions, and an adjective can be part of a domain term. `clear-writing` therefore keeps schema validation, signature verification, receipt confirmation, and robust regression distinct. The external skill remains independent and is not modified by this integration. Official ASD compliance is outside the package's claim; a task requiring it needs the authorized standard and dictionary.
 
-The earlier percentage-of-STE policy is retired. Korean follows natural Korean grammar, and English clarity work preserves useful clauses, tense, and uncertainty. The ordinary path starts with reader purpose, semantic fidelity, and [synthetic examples](../skills/minimal/copydesk/references/synthetic-examples.md). Pattern evidence is a targeted diagnostic aid rather than a routine reading requirement.
+The earlier percentage-of-STE policy is retired. Korean follows natural Korean grammar, and English clarity work preserves useful clauses, tense, and uncertainty. The ordinary path starts with reader purpose, semantic fidelity, and [synthetic examples](../skills/minimal/clear-writing/references/synthetic-examples.md). Pattern evidence is a targeted diagnostic aid rather than a routine reading requirement.
 
 ## Anti-slop survey
 
-The [November 2026 anti-slop survey](anti-slop-survey/README.md) records the public skills, linters, tells lists, triage policies, and papers read for copydesk's structure checker and one-home rule, with pinned revisions, licenses, and a checker evaluation on real documents.
+The [November 2026 anti-slop survey](anti-slop-survey/README.md) records the public skills, linters, tells lists, triage policies, and papers read for clear-writing's structure checker and one-home rule, with pinned revisions, licenses, and a checker evaluation on real documents.
 
 ## Close readings
 
@@ -138,7 +138,7 @@ The block rules in `write-notion` were checked against these sources on 2026-11-
 
 ## Example library
 
-Use this library to find a public work close to the current reader task. The entries identify a passage and an original adaptation, not a prescribed template. Choose the relevant example, read its passage, and apply the technique to the actual project evidence. The skill's [synthetic examples](../skills/minimal/copydesk/references/synthetic-examples.md) hold finished synthetic rewrites; the [close readings](#close-readings) above hold the original technical foundations.
+Use this library to find a public work close to the current reader task. The entries identify a passage and an original adaptation, not a prescribed template. Choose the relevant example, read its passage, and apply the technique to the actual project evidence. The skill's [synthetic examples](../skills/minimal/clear-writing/references/synthetic-examples.md) hold finished synthetic rewrites; the [close readings](#close-readings) above hold the original technical foundations.
 
 These are text and information-structure reading pointers. Inspect the actual figure or control before treating its visual meaning or behavior as evidence. Historical proposals, archived editions, and demos remain historical sources; current implementation claims require current documentation. Operational data-view examples are maintained in `insight-dashboard`.
 

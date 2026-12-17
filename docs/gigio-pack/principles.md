@@ -38,7 +38,7 @@ Within a discovery pass, adapt or combine short techniques when the result can c
 
 Gigio owns project context and continuity. agent-skills owns harness, Git, coding, writing, and production methods. research-credo owns research methods and operations. Compose available specialists without copying their instructions or assuming every companion is installed.
 
-A project's adopted names, local names, and wording decisions remain project records maintained and applied by the terminology pair; claim strength and sentence style are document craft. copydesk owns document craft, its explicit editorial defaults, and internal sharing (recipients, source access, the sharing pass, delivery); share-internal-doc was retired into it on 2026-09-24.
+A project's adopted names, local names, and wording decisions remain project records maintained and applied by the terminology pair; claim strength and sentence style are document craft. clear-writing owns document craft, its explicit editorial defaults, and internal sharing (recipients, source access, the sharing pass, delivery); share-internal-doc was retired into it on 2026-09-24.
 
 ## Maintain the rules
 

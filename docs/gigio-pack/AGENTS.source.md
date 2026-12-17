@@ -12,7 +12,7 @@ Maintain the project-context and adaptive-work skills described in README.md. Cu
 - Preserve original records, unrelated changes, and private design material. docs/design/ is private historical input, not publication content.
 - This repository has no terminology index. Use curate-terminology only when a change introduces, disputes, or bans a term; do not create a glossary for maintenance work with no such term.
 - Update README, affected references, instructions, and current rule documentation together when responsibilities change.
-- Document craft, explicit editorial defaults, and internal sharing (recipients, source access, sharing pass, delivery) belong to copydesk in agent-skills; the pack's share-internal-doc was retired into it on 2026-09-24.
+- Document craft, explicit editorial defaults, and internal sharing (recipients, source access, sharing pass, delivery) belong to clear-writing in agent-skills; the pack's share-internal-doc was retired into it on 2026-09-24.
 - No runtime framework, daemon, mandatory project database, or model-evaluation scaffolding in skill payloads.
 
 ## Work and authority

@@ -8,7 +8,7 @@ If the computed number shows the trap does not apply, write nothing about it.
 
 ## Rules
 
-- State whether a figure is a ratio of sums or a mean of per-item ratios; they differ whenever item sizes differ. [`copydesk` measurements, `insight-dashboard`]
+- State whether a figure is a ratio of sums or a mean of per-item ratios; they differ whenever item sizes differ. [`clear-writing` measurements, `insight-dashboard`]
 - Cost per success includes the cost of failed attempts and is undefined at zero successes. [10x-bench-kit]
 - When budgets differ, compare at equal spend. A sentence comparing two systems names the spend on both sides. [Kapoor et al.]
 - A run stopped by a cost cap is censored on the cost axis; its cost is a lower bound, and its score is the score at that spend.

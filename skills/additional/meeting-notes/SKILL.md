@@ -1,7 +1,7 @@
 ---
 name: meeting-notes
 description: >
-  Turn a meeting transcript or dictation into a checked draft of decisions, open questions and actions. Use only on request, such as "write up the meeting notes", "회의록 정리해줘", "전사본 정리해줘". NOT for general prose editing (copydesk) or executing spoken commands.
+  Turn a meeting transcript or dictation into a checked draft of decisions, open questions and actions. Use only on request, such as "write up the meeting notes", "회의록 정리해줘", "전사본 정리해줘". NOT for general prose editing (clear-writing) or executing spoken commands.
 ---
 
 # Meeting Notes
@@ -37,7 +37,7 @@ Read the Slack threads, Notion pages, and Linear issues the meeting refers to, t
 - **Action items**: the owner, the task, and the due date when one was said. Mark an unspecified owner as unassigned. Respect the user’s corrections to ownership.
 - **Unresolved items** (미결사항): points raised and not settled, each as one line saying what is undecided.
 - Discussion appears only where it explains a decision, briefly and without naming each speaker unless the attribution matters.
-- Use standard field terms and full product and model names. Language, register, and section names follow the destination's existing meeting notes; the user's writing profile and `copydesk` govern the prose.
+- Use standard field terms and full product and model names. Language, register, and section names follow the destination's existing meeting notes; the user's writing profile and `clear-writing` govern the prose.
 
 ## Review before publishing
 

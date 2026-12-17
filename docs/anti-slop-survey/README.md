@@ -22,7 +22,7 @@ AI-assisted vulnerability reports that pass every lexical check can still read a
 | Skill | Change | Finding |
 | --- | --- | --- |
 | copydesk | `scripts/check_structure.py`: repeated quantities, restated sentences, scope notes, vague pointers; several files read as one form | Structure separates the target failure |
-| copydesk | One home per result in multi-section documents; scope notes once beside the claim; before-and-after scope-note comparison ([authoring and revision](../../skills/minimal/copydesk/references/authoring-and-revision.md#remove-conversation-residue)) | Same; overcorrection risk |
+| copydesk | One home per result in multi-section documents; scope notes once beside the claim; before-and-after scope-note comparison ([authoring and revision](../../skills/minimal/clear-writing/references/authoring-and-revision.md#remove-conversation-residue)) | Same; overcorrection risk |
 | copydesk | Model verdicts and slop-removal prompts named as unreliable in the AI-slop section | Shaib et al.; Oh et al. |
 | copydesk | Comment or reply form; writing-profile line on comment register, synced to the repository instruction template | Follow-up register |
 | copydesk | `scripts/check_slop.py` lists Korean sentences that end in a negation and negate-then-affirm frames; the Korean guide and the writing profile gain a deletion test for negative sentences (added 2026-11-26) | Owner preference; Zamaraeva et al.; Strunk's positive-form rule |

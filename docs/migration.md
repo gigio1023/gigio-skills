@@ -1,5 +1,11 @@
 # Package ownership and source migration
 
+## Writer renamed to clear-writing on 2026-12-17
+
+The general writer `copydesk` is now [clear-writing](../skills/minimal/clear-writing/). The old name described an editing desk; the package now first decides what kind of document the reader needs and what its first screen answers, then edits sentences. The source path moved from `skills/minimal/copydesk/` to `skills/minimal/clear-writing/`, and the scripts, the writing profile, and the license notices moved with it. Other skills, the README catalog, and the instruction templates now name `clear-writing`; records of earlier decisions keep the name in use at the time.
+
+The Skills CLI tracks the old name and path, so `skills update` does not follow the rename. During a separately requested refresh, install `clear-writing` by name, verify it in each harness, change the Claude Code import to `@~/.agents/skills/clear-writing/references/writing-profile.md`, refresh the Codex copy with `python3 ~/.agents/skills/clear-writing/scripts/sync_profile.py ~/.codex/AGENTS.md`, and only then remove `copydesk`.
+
 ## ZCode CLI on 2026-12-16
 
 The [ZCode CLI skill](../skills/additional/zcode-cli/) follows the host's model and effort settings. For users who have chosen full access, it passes `--mode yolo` unless the current request specifies another mode or restriction. If the launcher has no capacity, the skill returns a prompt for later use. After an interrupted task, it checks existing work and the saved session before resuming.
@@ -20,7 +26,7 @@ The [catalog](../README.md#skill-catalog) now has 50 packages. The recommended m
 | `find-unknowns` | [interview](../skills/additional/interview/) | Check for blind spots without requiring a question round |
 | `lead-delegate` | [orchestrate-subagents](../skills/minimal/orchestrate-subagents/) | Delegate a whole task and assess the evidence returned |
 | `small-model-handoff` | [orchestrate-subagents](../skills/minimal/orchestrate-subagents/) | Hand off a bounded step with its constraints and acceptance criteria |
-| `english-prompt-review` | [copydesk](../skills/minimal/copydesk/) | Revise an English prompt and explain wording choices |
+| `english-prompt-review` | [clear-writing](../skills/minimal/clear-writing/) | Revise an English prompt and explain wording choices |
 | `model-routing` | [Host configuration](routing-skills.md) | Keep explicit choices and inherit unspecified settings |
 | `frontend-design` | Project conventions | Choose a design system or external skill for the project |
 | `pdf-page-count` | [Standalone script](../tools/count_pdf_pages.py) | Run `python3 tools/count_pdf_pages.py --help` from a checkout |
@@ -108,7 +114,7 @@ GPT work defaulted to Astra. GPT-6.1 Sol was reserved for fixed mechanical colle
 
 Changing these files does not change an active session. During an explicitly requested installation, reconcile previously copied role files with the selected role set, preserve unrelated custom definitions, and verify the actual model and effort at dispatch. A legacy role that remains installed can still pin an old model. Existing delegated runs retain their recorded model and lifecycle evidence when resumed; choose a new mission when a different lead model is needed.
 
-Copydesk incorporates useful STE-inspired English clarity principles. The external `asd-ste100` skill is neither modified nor required. Update the installed copydesk package before refreshing any user-scope writing-profile copy with `sync_profile.py`. The source profile and repository instruction template change together; publication alone does not replace the live user files.
+`clear-writing` incorporates useful STE-inspired English clarity principles. The external `asd-ste100` skill is neither modified nor required. Update the installed clear-writing package before refreshing any user-scope writing-profile copy with `sync_profile.py`. The source profile and repository instruction template change together; publication alone does not replace the live user files.
 
 ## Publication and installation
 
@@ -116,7 +122,7 @@ Merge the Research Credo destination first, then this change, then the Gigio sou
 
 Publishing PRs does not install them. During a separately requested refresh, use `install-skill-pack` to select the available destination revision, add the moved names, and verify tracked repository/path metadata and the intended harness destinations. A same-name installed directory alone does not prove migration; old source metadata cannot follow a moved path automatically. Preserve customizations, avoid duplicate names, and never uninstall first or hand-edit installer locks.
 
-The writer is `copydesk`, renamed from `technical-report-writing` on 2026-09-24 (reinstall under the new name and remove the old package); `share-internal-doc` was merged into it on 2026-09-24 as `references/sharing-and-delivery.md` and retired from Gigio Pack. `slop-aware-writing` and `korean-clarity` are merged into the writer; their repository was archived on 2026-09-24 and remains the MIT license source. See [writing composition](writing-skills.md).
+The writer is `clear-writing`, renamed from `copydesk` on 2026-12-17; `copydesk` was renamed from `technical-report-writing` on 2026-09-24 (reinstall under the new name and remove the old package); `share-internal-doc` was merged into it on 2026-09-24 as `references/sharing-and-delivery.md` and retired from Gigio Pack. `slop-aware-writing` and `korean-clarity` are merged into the writer; their repository was archived on 2026-09-24 and remains the MIT license source. See [writing composition](writing-skills.md).
 
 ## Install sets on 2026-10-12
 
@@ -168,7 +174,7 @@ Claude Code lists skills within about 1% of the model's context window and Codex
 | --- | --- | --- |
 | None | `vuln-report` in additional | Vulnerability reports, advisories, and their evidence packages, with rules sourced from a survey of published reports, maintainer policies, and record formats |
 
-`copydesk` keeps general writing; `vuln-report` owns report structure, evidence, severity and range decisions, and disclosure for security findings. It sits in the additional set because the minimal-set test in `AGENTS.md` asks whether a kind of the maintainer's work recurs without an owner, and that has not been asserted for security reporting. Install it by name when needed.
+`clear-writing` keeps general writing; `vuln-report` owns report structure, evidence, severity and range decisions, and disclosure for security findings. It sits in the additional set because the minimal-set test in `AGENTS.md` asks whether a kind of the maintainer's work recurs without an owner, and that has not been asserted for security reporting. Install it by name when needed.
 
 ## ZCode CLI on 2026-10-14
 
@@ -201,7 +207,7 @@ A skill refresh updates instructions and bundled assets. To activate the Codex r
 | --- | --- | --- |
 | None | `release-notes` in additional | Team release notes for a new version of a taxonomy, standard, dataset, API, library, or product: a version diff whose data file is the only source of the note's numbers, as-is and to-be comparisons with restrained charts, and PDF, HTML, and GitHub release Markdown rendered from one source with number and design checks |
 
-`copydesk` keeps general documents, the writing profile, and its production routes; the new skill owns the release-note form, the version diff, and the checks that tie every printed number to the data file. `draft-pr` and `write-notion` keep publication. It sits in the additional set because it renders through Playwright's Chromium or WeasyPrint, a tool the installer may lack. Install it by name when needed.
+`clear-writing` keeps general documents, the writing profile, and its production routes; the new skill owns the release-note form, the version diff, and the checks that tie every printed number to the data file. `draft-pr` and `write-notion` keep publication. It sits in the additional set because it renders through Playwright's Chromium or WeasyPrint, a tool the installer may lack. Install it by name when needed.
 
 ## Evaluation analysis on 2026-11-04
 

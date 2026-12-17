@@ -1,7 +1,7 @@
 ---
 name: write-notion
 description: >
-  Create, restructure or edit a Notion page as a scannable team or reference document and verify the saved blocks. Use only on request, such as "write the design doc in Notion", "clean up this Notion page", "Notion에 정리해줘", "노션 문서 써줘", "노션 표 고쳐줘" or "노션 페이지 다듬어줘". NOT for prose editing alone (copydesk), turning a transcript into meeting notes (meeting-notes), design decisions outside Notion (design-doc), interpreting measurements (results-report) or tracker tickets (write-issue).
+  Create, restructure or edit a Notion page as a scannable team or reference document and verify the saved blocks. Use only on request, such as "write the design doc in Notion", "clean up this Notion page", "Notion에 정리해줘", "노션 문서 써줘", "노션 표 고쳐줘" or "노션 페이지 다듬어줘". NOT for prose editing alone (clear-writing), turning a transcript into meeting notes (meeting-notes), design decisions outside Notion (design-doc), interpreting measurements (results-report) or tracker tickets (write-issue).
 ---
 
 # Write Notion
@@ -50,7 +50,7 @@ Before writing Notion markup in a session, read `notion://docs/notion-flavored-m
 
 ## What to cut before publishing
 
-Use `copydesk` (when installed) for sentence-level clarity, natural target-language prose, and audience redaction rather than duplicating prose rules here. Run one dedicated cut pass over a local draft before converting to Notion markup:
+Use `clear-writing` (when installed) for the document's reader and purpose, information order, sentence-level clarity, natural target-language prose, and audience redaction rather than duplicating those rules here; this skill keeps the Notion first-screen layout, block choices, and saved-page verification. Run one dedicated cut pass over a local draft before converting to Notion markup:
 
 - **Replace non-standard terms and truncated names.** Use established field terms and full published names for models, products, and benchmarks across titles, headings, prose, tables, and chart labels; remove coined translations and arbitrary abbreviations. *Without this, readers cannot map the page to standard tools, models, or other team records.*
 - **Strip session residue.** Remove local file paths, unlinked repository paths, PR or commit numbers in body text or chart labels, internal experiment aliases (`c1`, `run-b`), and references like "as discussed above"; replace them with openable links, uploaded files, or descriptive names. *Without this, readers outside the drafting session cannot open cited files or decode what rows and chart bars represent.*
