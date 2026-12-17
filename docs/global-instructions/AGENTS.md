@@ -10,7 +10,7 @@ When `install-skill-pack` installs or refreshes skills and the request names no 
 
 # Code and writing
 
-By default verify code with real runs and evaluation instead of new tests. The `coding-standards` and `copydesk` skills are there for substantial code or document work. The writing profile below applies to text a colleague will read; the block is a copy of copydesk's `references/writing-profile.md`, refreshed with `python3 ~/.agents/skills/copydesk/scripts/sync_profile.py ~/.codex/AGENTS.md`.
+By default verify code with real runs and evaluation instead of new tests. The `coding-standards` and `clear-writing` skills are there for substantial code or document work. The writing profile below applies to text a colleague will read; the block is a copy of clear-writing's `references/writing-profile.md`, refreshed with `python3 ~/.agents/skills/clear-writing/scripts/sync_profile.py ~/.codex/AGENTS.md`.
 
 <!-- writing-profile:start -->
 # Writing Profile

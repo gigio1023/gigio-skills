@@ -20,6 +20,6 @@ The reader, not the medium, sets the depth. When the owner reads the report to s
 - Section names fit the content, such as "Latency against the 2 s target"; the list above fixes order, not headings.
 - Test names, p-values, and alternative estimates go to the methods section, where a reader who wants them finds them.
 - Parenthetical statistics inside sentences, such as "(3 runs, 400 requests each)", move to the evidence line or the table.
-- The report's language, register, and punctuation follow the writer's profile and `copydesk`.
+- The report's language, register, and punctuation follow the writer's profile and `clear-writing`.
 
 See [sources](../sources.md).

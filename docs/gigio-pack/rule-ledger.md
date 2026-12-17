@@ -18,7 +18,7 @@ Current rules below supersede conflicting rows in the [historical ledger](rule-l
 | Partition shared writes before parallel work | execution | Concurrency correctness; does not require planning every future stage |
 | Delegation: an explicit user choice governs; otherwise the lead decides and dispatches ready independent work once direction is settled | execution and review, with orchestrate-subagents (agent-skills) | Lead-initiated delegation is expected rather than exceptional; questions that change the work are settled before dispatch; delegation adds no authority |
 | Independent review when useful | review | Separate self-inspection from independent evidence; no false independence claim |
-| Recipient suitability and authorized delivery | copydesk (agent-skills), `references/sharing-and-delivery.md`; formerly share-internal-doc | Keep private records separate and verify usable source destinations and the actual shared copy |
+| Recipient suitability and authorized delivery | clear-writing (agent-skills), `references/sharing-and-delivery.md`; formerly share-internal-doc | Keep private records separate and verify usable source destinations and the actual shared copy |
 | Contested names settled from project, paper, and competitor usage; recorded names applied | curate-terminology, use-terminology | A glossary row only for competing names, local meanings, or user decisions; every-task use comes from the project instruction snippet |
 | Distinct repository ownership | all | Tool methods live in agent-skills; research methods in research-credo |
 

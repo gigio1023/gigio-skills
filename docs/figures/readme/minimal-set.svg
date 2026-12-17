@@ -31,8 +31,8 @@
 <g data-id="write-issue"><rect class="box blue" x="315.2" y="436.0" width="116.4" height="28"/><text class="t mono" x="373.4" y="450.0" text-anchor="middle" dominant-baseline="central">write-issue</text></g>
 <path class="guide" d="M24 476.0H696"/>
 <g data-id="cat-3"><text class="t" x="24" y="502.0" dominant-baseline="central">Writing and language</text><text class="t2" x="24" y="522.0" dominant-baseline="central">2 skills</text></g>
-<g data-id="copydesk"><rect class="box blue" x="216.0" y="488.0" width="91.2" height="28"/><text class="t mono" x="261.6" y="502.0" text-anchor="middle" dominant-baseline="central">copydesk</text></g>
-<g data-id="write-notion"><rect class="box blue" x="315.2" y="488.0" width="124.8" height="28"/><text class="t mono" x="377.6" y="502.0" text-anchor="middle" dominant-baseline="central">write-notion</text></g>
+<g data-id="clear-writing"><rect class="box blue" x="216.0" y="488.0" width="133.2" height="28"/><text class="t mono" x="282.6" y="502.0" text-anchor="middle" dominant-baseline="central">clear-writing</text></g>
+<g data-id="write-notion"><rect class="box blue" x="357.2" y="488.0" width="124.8" height="28"/><text class="t mono" x="419.6" y="502.0" text-anchor="middle" dominant-baseline="central">write-notion</text></g>
 <path class="guide" d="M24 540.0H696"/>
 <g data-id="cat-4"><text class="t" x="24" y="566.0" dominant-baseline="central">Design and visualization</text><text class="t2" x="24" y="586.0" dominant-baseline="central">2 skills</text></g>
 <g data-id="frontend-design"><rect class="box blue" x="216.0" y="552.0" width="150.0" height="28"/><text class="t mono" x="291.0" y="566.0" text-anchor="middle" dominant-baseline="central">frontend-design</text></g>

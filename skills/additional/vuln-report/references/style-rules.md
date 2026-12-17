@@ -1,6 +1,6 @@
 # Style Rules
 
-A report is read by someone deciding, under time pressure, whether to believe it. Sentence style matters because it changes how fast the reader finds the facts and whether they trust the rest. These rules apply to the report and to replies during triage; `copydesk`, when installed, supplies general sentence craft.
+A report is read by someone deciding, under time pressure, whether to believe it. Sentence style matters because it changes how fast the reader finds the facts and whether they trust the rest. These rules apply to the report and to replies during triage; `clear-writing`, when installed, supplies general sentence craft.
 
 ## Contents
 

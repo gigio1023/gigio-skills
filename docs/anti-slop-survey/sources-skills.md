@@ -4,7 +4,7 @@ Read on 2026-11-25 at the pinned revisions below. Files were fetched as text; no
 
 ## Sources copydesk already adopted
 
-Copydesk adapted these on 2026-11-04 ([authoring and revision, Sources](../../skills/minimal/copydesk/references/authoring-and-revision.md#sources)). All have moved since.
+Copydesk adapted these on 2026-11-04 ([authoring and revision, Sources](../../skills/minimal/clear-writing/references/authoring-and-revision.md#sources)). All have moved since.
 
 | Source | Adopted | Head on 2026-11-25 | Structural change since adoption |
 | --- | --- | --- | --- |

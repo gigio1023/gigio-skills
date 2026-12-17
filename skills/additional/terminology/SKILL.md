@@ -1,7 +1,7 @@
 ---
 name: terminology
 description: >
-  Resolve conflicting names or curate a project's glossary for "which term should we adopt", "update the glossary", "용어 충돌 정리해줘" or "표준 명칭을 정해줘", NOT for routine lookup, copydesk editing or literature-research.
+  Resolve conflicting names or curate a project's glossary for "which term should we adopt", "update the glossary", "용어 충돌 정리해줘" or "표준 명칭을 정해줘", NOT for routine lookup, clear-writing editing or literature-research.
 ---
 
 # Terminology

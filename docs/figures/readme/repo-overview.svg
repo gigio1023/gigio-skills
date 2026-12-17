@@ -17,7 +17,7 @@
 <text class="ta" x="468" y="184" text-anchor="middle">--agent, --global</text>
 <path class="guide" d="M24 344H696"/>
 <text class="tp" x="24" y="382">(b)</text>
-<g data-id="pkg"><rect class="container" x="56" y="364" width="648" height="124"/><text class="t mono" x="72" y="388">skills/minimal/copydesk/</text><text class="t2" x="688" y="388" text-anchor="end">one skill = one folder</text></g>
+<g data-id="pkg"><rect class="container" x="56" y="364" width="648" height="124"/><text class="t mono" x="72" y="388">skills/minimal/clear-writing/</text><text class="t2" x="688" y="388" text-anchor="end">one skill = one folder</text></g>
 <g data-id="pkg-skill-md"><rect class="box focus" x="72" y="412" width="160" height="56"/><text class="t mono" x="88" y="430.5" dominant-baseline="central">SKILL.md</text><text class="t2" x="88" y="449.5" dominant-baseline="central">when to run, how</text></g>
 <g data-id="pkg-references"><rect class="box" x="248" y="412" width="160" height="56"/><text class="t mono" x="264" y="430.5" dominant-baseline="central">references/</text><text class="t2" x="264" y="449.5" dominant-baseline="central">read per decision</text></g>
 <g data-id="pkg-scripts"><rect class="box" x="424" y="412" width="120" height="56"/><text class="t mono" x="440" y="430.5" dominant-baseline="central">scripts/</text><text class="t2" x="440" y="449.5" dominant-baseline="central">bundled tools</text></g>

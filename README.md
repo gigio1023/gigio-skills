@@ -26,7 +26,7 @@ npx --yes skills@1.10.1 add 'gigio1023/gigio-skills#main' \
   --agent claude-code codex cursor --global --yes \
   --skill coding-standards bug-diagnosis orchestrate-subagents \
     internal-source-research read-agent-sessions session-handoff \
-    copydesk results-report
+    clear-writing results-report
 ```
 
 ### AI skills only (4)
@@ -44,7 +44,7 @@ npx --yes skills@1.10.1 add 'gigio1023/gigio-skills#main' \
   --agent claude-code codex cursor --global --yes \
   --skill coding-standards bug-diagnosis orchestrate-subagents \
     internal-source-research read-agent-sessions session-handoff \
-    copydesk results-report \
+    clear-writing results-report \
     design-exploration literature-research evaluation-design ml-experiment
 ```
 
@@ -60,7 +60,7 @@ npx --yes skills@1.10.1 add 'gigio1023/gigio-skills#main' \
 npx --yes skills@1.10.1 list --global
 ```
 
-For an in-place update of a tracked skill, use its name, for example `npx --yes skills@1.10.1 update copydesk --global`. Use `add` to select a new skill or refresh a changed source path.
+For an in-place update of a tracked skill, use its name, for example `npx --yes skills@1.10.1 update clear-writing --global`. Use `add` to select a new skill or refresh a changed source path.
 
 ## Where to start
 
@@ -80,7 +80,7 @@ For an in-place update of a tracked skill, use its name, for example `npx --yes 
 | [internal-source-research](skills/minimal/internal-source-research/) | minimal | Trace a claim through the original records, attachments, and linked sources |
 | [read-agent-sessions](skills/minimal/read-agent-sessions/) | minimal | Recover a prior decision or its evidence from stored conversations on request |
 | [session-handoff](skills/minimal/session-handoff/) | minimal | Give a successor the current state, open questions, and next actions |
-| [copydesk](skills/minimal/copydesk/) | minimal | Write or revise reader-facing text in Korean or English and explain English prompt edits |
+| [clear-writing](skills/minimal/clear-writing/) | minimal | Plan a document's first screen and information order for its reader, write or revise sentences in Korean or English, and explain English prompt edits |
 | [results-report](skills/minimal/results-report/) | minimal | Explain measured differences, denominators, uncertainty, and limits on the claims |
 
 ### AI engineering and research
@@ -203,4 +203,4 @@ Before publishing, check that each `SKILL.md` name matches its folder, every ref
 
 ## License
 
-MIT, see [LICENSE](LICENSE). Files with their own license notice, such as those in `skills/minimal/copydesk/`, keep its terms, and ideas adapted from other projects are credited in each skill's source notes. Prompt clauses quoted from Anthropic's documentation in `skills/additional/prompting-guide/references/fable/` are marked and linked there; they remain Anthropic's and are not covered by this license.
+MIT, see [LICENSE](LICENSE). Files with their own license notice, such as those in `skills/minimal/clear-writing/`, keep its terms, and ideas adapted from other projects are credited in each skill's source notes. Prompt clauses quoted from Anthropic's documentation in `skills/additional/prompting-guide/references/fable/` are marked and linked there; they remain Anthropic's and are not covered by this license.

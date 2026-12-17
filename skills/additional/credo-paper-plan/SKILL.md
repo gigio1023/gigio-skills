@@ -1,6 +1,6 @@
 ---
 name: credo-paper-plan
-description: "Plan or critique a paper's argument, map claims to evidence, storyboard figures or plan replies to peer reviews. Use for 'plan the paper', 'respond to reviewers', '논문 구성 잡아줘' or '심사평 답변 준비해줘'. NOT for choosing a research direction (credo-taste), line editing (copydesk) or submission checks (credo-release)."
+description: "Plan or critique a paper's argument, map claims to evidence, storyboard figures or plan replies to peer reviews. Use for 'plan the paper', 'respond to reviewers', '논문 구성 잡아줘' or '심사평 답변 준비해줘'. NOT for choosing a research direction (credo-taste), line editing (clear-writing) or submission checks (credo-release)."
 ---
 
 # Paper Plan
@@ -35,4 +35,4 @@ For a pre-submission critique, get the strongest rejection argument from a reade
 
 For reviews of a submitted paper, read [peer-review response](references/peer-review-response.md) and plan the response from it. The author decides whether to revise, resubmit or stop. Do not start another direction review automatically.
 
-Return the useful outline, storyboard, or critique. Stop at planning when that is the request. If the user also asks for drafting, continue within that authorization, using `copydesk` when available for production; the skill's ownership of planning does not reserve all prose for the human. Submission checks belong to `credo-release`.
+Return the useful outline, storyboard, or critique. Stop at planning when that is the request. If the user also asks for drafting, continue within that authorization, using `clear-writing` when available for production; the skill's ownership of planning does not reserve all prose for the human. Submission checks belong to `credo-release`.
