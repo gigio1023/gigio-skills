@@ -13,6 +13,8 @@ Options:
   --model MODEL              omit on a new thread to let Codex choose
   --effort EFFORT            omit on a new thread to let Codex choose
   --fast-requested yes|no    omit on a new thread to let Codex choose
+  --cyber-access-program PROGRAM
+                              omit on a new thread to let Codex choose
   --network-access yes|no    new-thread default: no; yes requires workspace-write
   --ignore-user-config yes|no
                               new-thread default: no
@@ -48,6 +50,7 @@ validate_token() {
 
 # Read route fields only after the process ID. The workspace can contain
 # spaces and strings like "model=example". Never infer missing settings.
+# Exit 1 means ambiguous or unreadable, exit 2 means the field is absent.
 route_value() {
   case "$ORIGINAL_PROVENANCE" in
     *' pgid='*) ;;
@@ -62,6 +65,7 @@ route_value() {
         }
     }
     END {
+      if (seen == 0) exit 2
       if (seen != 1 || value == "") exit 1
       print value
     }'
@@ -102,6 +106,8 @@ EFFORT=
 EFFORT_SET=no
 FAST_REQUESTED=
 FAST_REQUESTED_SET=no
+CYBER_ACCESS_PROGRAM=
+CYBER_ACCESS_PROGRAM_SET=no
 NETWORK_ACCESS=
 NETWORK_ACCESS_SET=no
 IGNORE_USER_CONFIG=
@@ -119,7 +125,7 @@ RECOVER_MANIFEST=no
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
-    --workspace|--sandbox|--packet|--model|--effort|--fast-requested|--network-access|--ignore-user-config|--skip-git-repo-check|--host-route|--host-model|--routing-reason|--resume-from|--run-dir)
+    --workspace|--sandbox|--packet|--model|--effort|--fast-requested|--cyber-access-program|--network-access|--ignore-user-config|--skip-git-repo-check|--host-route|--host-model|--routing-reason|--resume-from|--run-dir)
       [ "$#" -ge 2 ] || fail "$1 requires a value"
       case "$1" in
         --workspace) WORKSPACE=$2 ;;
@@ -128,6 +134,7 @@ while [ "$#" -gt 0 ]; do
         --model) MODEL=$2; MODEL_SET=yes ;;
         --effort) EFFORT=$2; EFFORT_SET=yes ;;
         --fast-requested) FAST_REQUESTED=$2; FAST_REQUESTED_SET=yes ;;
+        --cyber-access-program) CYBER_ACCESS_PROGRAM=$2; CYBER_ACCESS_PROGRAM_SET=yes ;;
         --network-access) NETWORK_ACCESS=$2; NETWORK_ACCESS_SET=yes ;;
         --ignore-user-config) IGNORE_USER_CONFIG=$2; IGNORE_USER_CONFIG_SET=yes ;;
         --skip-git-repo-check) SKIP_GIT_REPO_CHECK=$2; SKIP_GIT_REPO_CHECK_SET=yes ;;
@@ -249,6 +256,16 @@ if [ -n "$RESUME_FROM" ]; then
       *) fail "inconsistent Fast and tier provenance; supply --fast-requested" ;;
     esac
   fi
+  if [ "$CYBER_ACCESS_PROGRAM_SET" = no ]; then
+    # Records from before this field could not request a program, so absence
+    # means the flag was omitted. A duplicated or empty field is refused.
+    CYBER_ACCESS_PROGRAM=$(route_value cyber_access_program)
+    case $? in
+      0) ;;
+      2) CYBER_ACCESS_PROGRAM=@cli ;;
+      *) fail "ambiguous Cyber access program provenance; supply --cyber-access-program" ;;
+    esac
+  fi
   if [ "$NETWORK_ACCESS_SET" = no ]; then
     NETWORK_ACCESS=$(printf '%s\n' "$ORIGINAL_PROVENANCE" |
       sed -n 's/.* network=\([^ ]*\).*/\1/p')
@@ -274,6 +291,7 @@ else
   [ "$MODEL_SET" = yes ] || MODEL=@cli
   [ "$EFFORT_SET" = yes ] || EFFORT=@cli
   [ "$FAST_REQUESTED_SET" = yes ] || FAST_REQUESTED=@cli
+  [ "$CYBER_ACCESS_PROGRAM_SET" = yes ] || CYBER_ACCESS_PROGRAM=@cli
   [ "$NETWORK_ACCESS_SET" = yes ] || NETWORK_ACCESS=no
   [ "$IGNORE_USER_CONFIG_SET" = yes ] || IGNORE_USER_CONFIG=no
   [ "$SKIP_GIT_REPO_CHECK_SET" = yes ] || SKIP_GIT_REPO_CHECK=no
@@ -286,6 +304,10 @@ if [ "$MODEL_SET" = yes ] || [ "$MODEL" != @cli ]; then
 fi
 if [ "$EFFORT_SET" = yes ] || [ "$EFFORT" != @cli ]; then
   validate_token effort "$EFFORT"
+fi
+# Codex validates the program name against the account and model at launch.
+if [ "$CYBER_ACCESS_PROGRAM_SET" = yes ] || [ "$CYBER_ACCESS_PROGRAM" != @cli ]; then
+  validate_token cyber-access-program "$CYBER_ACCESS_PROGRAM"
 fi
 validate_token host-model "$HOST_MODEL"
 validate_token routing-reason "$ROUTING_REASON"
@@ -342,7 +364,8 @@ PACKET_SHA256=$(packet_sha256 "$RUN/prompt.md") ||
 # Persist only fixed launch parameters, never the inherited credential environment.
 {
   printf '#!/bin/bash\numask 077\n'
-  for key in DIR SANDBOX MODEL EFFORT FAST_REQUESTED SERVICE_TIER NETWORK_ACCESS RUN \
+  for key in DIR SANDBOX MODEL EFFORT FAST_REQUESTED SERVICE_TIER \
+    CYBER_ACCESS_PROGRAM NETWORK_ACCESS RUN \
     IGNORE_USER_CONFIG SKIP_GIT_REPO_CHECK RESUME_THREAD RESUMED_FROM \
     HOST_ROUTE HOST_MODEL ROUTING_REASON PACKET_SHA256; do
     printf '%s=%q\n' "$key" "${!key}"
@@ -355,16 +378,16 @@ if ! (set -o noclobber; : > "$RUN/result.txt") 2>/dev/null; then
   exit 64
 fi
 if [ -n "$RESUME_THREAD" ]; then
-  printf 'sandbox=%s workspace=%s started=%s pgid=%s thread=%s resumed_from=%s model=%s effort=%s fast_requested=%s tier=%s network=%s ignore_user_config=%s skip_git_repo_check=%s host_route=%s host_model=%s routing_reason=%s packet_sha256=%s\n' \
+  printf 'sandbox=%s workspace=%s started=%s pgid=%s thread=%s resumed_from=%s model=%s effort=%s fast_requested=%s tier=%s cyber_access_program=%s network=%s ignore_user_config=%s skip_git_repo_check=%s host_route=%s host_model=%s routing_reason=%s packet_sha256=%s\n' \
     "$SANDBOX" "$DIR" "$(date -u +%FT%TZ)" "$$" "$RESUME_THREAD" \
     "$RESUMED_FROM" "$MODEL" "$EFFORT" "$FAST_REQUESTED" "$SERVICE_TIER" \
-    "$NETWORK_ACCESS" "$IGNORE_USER_CONFIG" "$SKIP_GIT_REPO_CHECK" \
+    "$CYBER_ACCESS_PROGRAM" "$NETWORK_ACCESS" "$IGNORE_USER_CONFIG" "$SKIP_GIT_REPO_CHECK" \
     "$HOST_ROUTE" "$HOST_MODEL" "$ROUTING_REASON" "$PACKET_SHA256" \
     > "$RUN/result.txt"
 else
-  printf 'sandbox=%s workspace=%s started=%s pgid=%s model=%s effort=%s fast_requested=%s tier=%s network=%s ignore_user_config=%s skip_git_repo_check=%s host_route=%s host_model=%s routing_reason=%s packet_sha256=%s\n' \
+  printf 'sandbox=%s workspace=%s started=%s pgid=%s model=%s effort=%s fast_requested=%s tier=%s cyber_access_program=%s network=%s ignore_user_config=%s skip_git_repo_check=%s host_route=%s host_model=%s routing_reason=%s packet_sha256=%s\n' \
     "$SANDBOX" "$DIR" "$(date -u +%FT%TZ)" "$$" "$MODEL" "$EFFORT" \
-    "$FAST_REQUESTED" "$SERVICE_TIER" "$NETWORK_ACCESS" \
+    "$FAST_REQUESTED" "$SERVICE_TIER" "$CYBER_ACCESS_PROGRAM" "$NETWORK_ACCESS" \
     "$IGNORE_USER_CONFIG" "$SKIP_GIT_REPO_CHECK" "$HOST_ROUTE" \
     "$HOST_MODEL" "$ROUTING_REASON" "$PACKET_SHA256" > "$RUN/result.txt"
 fi
@@ -377,6 +400,8 @@ fi
 [ "$MODEL" = @cli ] || CODEX_ARGS+=(-m "$MODEL")
 [ "$EFFORT" = @cli ] || CODEX_ARGS+=(-c "model_reasoning_effort=$EFFORT")
 [ "$SERVICE_TIER" = @cli ] || CODEX_ARGS+=(-c "service_tier=$SERVICE_TIER")
+[ "$CYBER_ACCESS_PROGRAM" = @cli ] ||
+  CODEX_ARGS+=(--cyber-access-program "$CYBER_ACCESS_PROGRAM")
 if [ "$SANDBOX" = workspace-write ]; then
   if [ "$NETWORK_ACCESS" = yes ]; then
     CODEX_ARGS+=(-c sandbox_workspace_write.network_access=true)
