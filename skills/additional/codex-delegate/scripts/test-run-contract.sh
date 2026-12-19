@@ -81,6 +81,7 @@ launch_run() {
   local network_access=${14:-no}
   local cyber_access_program=${15:-}
   local route_args=()
+  [ "$sandbox" = omit ] || route_args+=(--sandbox "$sandbox")
   [ -z "$model" ] || route_args+=(--model "$model")
   [ -z "$effort" ] || route_args+=(--effort "$effort")
   [ -z "$fast_requested" ] || route_args+=(--fast-requested "$fast_requested")
@@ -95,7 +96,7 @@ launch_run() {
     cd "$TEST_ROOT" || exit 1
     PATH=$launch_path
     export PATH
-    /bin/bash "$LAUNCHER" --workspace "$workspace" --sandbox "$sandbox" \
+    /bin/bash "$LAUNCHER" --workspace "$workspace" \
       --packet "$packet" --run-dir "$run" ${route_args[@]+"${route_args[@]}"} \
       --network-access "$network_access" \
       --ignore-user-config "$ignore_user_config" \
@@ -119,6 +120,7 @@ effort=omitted
 service_tier=omitted
 cyber_access_program=omitted
 network_access=inherited
+sandbox=omitted
 ignore_user_config=no
 skip_git_repo_check=no
 printf 'call\n' >> "$CODEX_CALL_LOG"
@@ -144,7 +146,11 @@ while [ "$#" -gt 0 ]; do
       cyber_access_program=$2
       shift 2
       ;;
-    -C|--cd|--sandbox)
+    -s|--sandbox)
+      sandbox=$2
+      shift 2
+      ;;
+    -C|--cd)
       shift 2
       ;;
     --json|exec)
@@ -171,6 +177,7 @@ printf 'model=%s effort=%s tier=%s ignore_user_config=%s skip_git_repo_check=%s\
   "$model" "$effort" "$service_tier" "$ignore_user_config" \
   "$skip_git_repo_check" >&2
 printf 'network_access=%s\n' "$network_access" >&2
+printf 'codex_sandbox=%s\n' "$sandbox" >&2
 printf 'cyber_access_program=%s\n' "$cyber_access_program" >&2
 prompt=$(cat)
 mode=${prompt%%$'\n'*}
@@ -397,6 +404,18 @@ launch_run "$WORKSPACE_ONE" "$RUN_FIFTEEN" SUCCESS "$BASE_PATH" \
 wait_for_terminal "$RUN_FIFTEEN"
 grep -q 'host_route=direct-main host_model=unavailable routing_reason=manifest-delivery-failure' "$RUN_FIFTEEN/result.txt" || fail "direct fallback route was not recorded"
 pass "direct fallback through an absent preselected path records its route"
+
+RUN_FULL_ACCESS="$TEST_ROOT/runs/full-access-default"
+launch_run "$WORKSPACE_ONE" "$RUN_FULL_ACCESS" SUCCESS "$BASE_PATH" \
+  "" "" "" no no direct-main unavailable default omit no
+wait_for_terminal "$RUN_FULL_ACCESS"
+grep -q '^sandbox=danger-full-access ' "$RUN_FULL_ACCESS/result.txt" ||
+  fail "omitted sandbox did not record danger-full-access"
+grep -qx 'codex_sandbox=danger-full-access' "$RUN_FULL_ACCESS/stderr.log" ||
+  fail "omitted sandbox did not pass danger-full-access to Codex"
+grep -qx 'network_access=inherited' "$RUN_FULL_ACCESS/stderr.log" ||
+  fail "full access run passed a workspace-write network override"
+pass "a new thread without --sandbox runs with danger-full-access"
 
 PACKET_SIXTEEN="$TEST_ROOT/no-run-dir.packet.md"
 printf 'SUCCESS\n' > "$PACKET_SIXTEEN"

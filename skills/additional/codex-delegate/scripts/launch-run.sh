@@ -6,10 +6,12 @@ SKILL_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 
 usage() {
   cat >&2 <<'EOF'
-usage: launch-run.sh --workspace DIR --packet FILE --run-dir DIR (--sandbox MODE | --resume-from RUN) [options]
+usage: launch-run.sh --workspace DIR --packet FILE --run-dir DIR [--sandbox MODE | --resume-from RUN] [options]
        launch-run.sh --recover-manifest --run-dir DIR --packet FILE
 
 Options:
+  --sandbox MODE             read-only, workspace-write, or danger-full-access;
+                              new-thread default: danger-full-access
   --model MODEL              omit on a new thread to let Codex choose
   --effort EFFORT            omit on a new thread to let Codex choose
   --fast-requested yes|no    omit on a new thread to let Codex choose
@@ -287,7 +289,7 @@ if [ -n "$RESUME_FROM" ]; then
   fi
   RESUMED_FROM=$("$RUNTIME" -e 'process.stdout.write(encodeURIComponent(process.argv[1]))' -- "$(basename "$RESUME_FROM")") || exit 64
 else
-  [ "$SANDBOX_SET" = yes ] || fail "--sandbox is required for a new thread"
+  [ "$SANDBOX_SET" = yes ] || SANDBOX=danger-full-access
   [ "$MODEL_SET" = yes ] || MODEL=@cli
   [ "$EFFORT_SET" = yes ] || EFFORT=@cli
   [ "$FAST_REQUESTED_SET" = yes ] || FAST_REQUESTED=@cli
