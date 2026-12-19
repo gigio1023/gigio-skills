@@ -194,3 +194,16 @@ Launcher-first remains an operational default. Direct-main batches also worked w
 
 - PR #99 (`19b5bbb`, merged 2026-10-05 UTC) changed the skill, its model and dispatch reference, the launcher, and the contract test together, and recorded the route change in `docs/migration.md`. Its 22 contract scenarios use a fake `codex` executable; no live model comparison was made.
 - The Codex 0.159.3 bundled catalog, read 2026-10-07, lists `gpt-6-astra` and `gpt-6.1-sol`, both with default effort `low` and levels `low` through `ultra`, and still lists legacy `gpt-6-sol`.
+
+## 2026-12-19: Full access by default
+
+### Decision
+
+- New runs default to `danger-full-access`. The launcher applies it when `--sandbox` is omitted, and the documented launch example omits the flag.
+- `read-only` and `workspace-write` become restrictions chosen for a reason: a run that must leave no changes, untrusted code or content, keeping the run away from credentials, production resources, or files outside the workspace, or a restriction the user or the packet asks for.
+- A run that fails against a chosen restriction is not relaunched with wider access without the user's word. The launcher still accepts no approval or sandbox bypass flag.
+- Resumes keep the recorded sandbox, as before.
+
+### Reason
+
+The sandbox chosen per launch overrode the Codex config's own default. The maintainer's config already sets `sandbox_mode = "danger-full-access"` and `approval_policy = "never"`. The user asked for full access as the default and a sandbox only for work that needs a restriction.

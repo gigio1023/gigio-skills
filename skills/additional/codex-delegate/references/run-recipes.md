@@ -56,10 +56,11 @@ Recovery requires `prompt.md`, `run.sh`, and provenance. It compares packet byte
 
 | Mission effect | Launch setting |
 | --- | --- |
-| Investigation without workspace changes | `--sandbox read-only` |
-| Local edits or generated deliverables | `--sandbox workspace-write` |
-| Shell network required for authorized work | `--network-access yes` with workspace-write |
-| Machine-wide access explicitly granted | `--sandbox danger-full-access` |
+| Default for new runs | `--sandbox danger-full-access` or no `--sandbox` |
+| Must leave no changes | `--sandbox read-only` |
+| Untrusted code or content, or kept away from credentials, production, and files outside the workspace | `--sandbox workspace-write` |
+| Restricted run that needs the shell network | `--network-access yes` with workspace-write |
+| Restriction asked by the user or the packet | the requested sandbox |
 
 For workspace-write, `network=no` passes `sandbox_workspace_write.network_access=false`; `yes` passes `true`. For other sandboxes, `network=no` means no workspace-write network override. It is not a claim that danger-full-access has no network. MCP and built-in tools have separate configuration and authority boundaries.
 

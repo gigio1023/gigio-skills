@@ -36,7 +36,13 @@ Check `codex --version`, `codex exec --help`, and `codex login status` when read
 
 ## Launch
 
-Use `read-only` for investigation and `workspace-write` for edits. `danger-full-access` needs an explicit user grant. Declare shell network access separately; sandbox settings do not grant authority for MCP or other external tools.
+New runs default to `danger-full-access`, so Codex can read and write outside the workspace and use the shell network. Choose a restricted sandbox only when the task calls for one:
+
+- `read-only` when the run must leave no changes, such as reviewing or auditing code the user does not want touched.
+- `workspace-write` when the run handles untrusted code or content, such as a third-party repository, a downloaded pull request, or inputs that may carry prompt injection, or when it must stay away from credentials, production resources, or files outside the workspace. Add `--network-access yes` only when the work needs the shell network.
+- Any restriction the user or the packet asks for.
+
+The sandbox limits shell commands only. The packet still bounds what Codex may do, and no sandbox mode grants authority for MCP or other external tools.
 
 `SKILL_DIR` is this skill's directory, `DIR` the existing workspace Codex works in, `PACKET` the packet file, and `HOST_MODEL` the exact host model ID or `unavailable`.
 
@@ -47,18 +53,16 @@ RUN="$RUN_PARENT/$(date -u +%Y%m%dT%H%M%SZ)-$(openssl rand -hex 4)"
 
 bash "$SKILL_DIR/scripts/launch-run.sh" \
   --workspace "$DIR" \
-  --sandbox workspace-write \
   --packet "$PACKET" \
   --run-dir "$RUN" \
-  --network-access no \
   --host-route direct-main \
   --host-model "$HOST_MODEL" \
   --routing-reason default
 ```
 
-The script copies the packet, starts a separate process session, writes private run files, and prints a six-field manifest. `thread=pending` means the first thread event has not arrived yet; it is not a failed launch. For workspace-write it sets shell network explicitly, so `no` cannot inherit an older permissive setting.
+Omitting `--sandbox` launches with `danger-full-access`; add `--sandbox workspace-write` or `--sandbox read-only` for a restricted run. The script copies the packet, starts a separate process session, writes private run files, and prints a six-field manifest. `thread=pending` means the first thread event has not arrived yet; it is not a failed launch. For workspace-write it sets shell network explicitly, so `no` cannot inherit an older permissive setting.
 
-`--skip-git-repo-check yes` allows an intended non-Git workspace. `--ignore-user-config yes` skips the user's Codex config file but keeps CLI authentication and project instructions. Never use approval or sandbox bypass flags to recover a failed launch. Keep concurrent writers in separate workspaces or worktrees. File contracts, local Git exclusion, and the watcher loop are in [run recipes](references/run-recipes.md).
+`--skip-git-repo-check yes` allows an intended non-Git workspace. `--ignore-user-config yes` skips the user's Codex config file but keeps CLI authentication and project instructions. Never use approval or sandbox bypass flags to recover a failed launch, and keep a restriction chosen for the task when a run fails against it; widening it needs the user's word. Keep concurrent writers in separate workspaces or worktrees. File contracts, local Git exclusion, and the watcher loop are in [run recipes](references/run-recipes.md).
 
 ## Observe and verify
 
