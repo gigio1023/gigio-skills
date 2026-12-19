@@ -1,14 +1,14 @@
 ---
 name: results-report
 description: >
-  Write or review a report from measured model or agent evaluations, load tests or cost data, including GPU and replica estimates. Use for "analyze these results", "size this workload", "결과 보고서 써줘", "GPU 몇 장 필요한지 정리해줘" or "용량 산정해줘". NOT for running a load test (load-testing), a release decision (evaluation-audit) or prose-only edits (copydesk).
+  Write or review a report from measured model or agent evaluations, load tests or cost data, including GPU and replica estimates. Use for "analyze these results", "size this workload", "결과 보고서 써줘", "GPU 몇 장 필요한지 정리해줘" or "용량 산정해줘". NOT for running a load test (load-testing), a release decision (evaluation-audit) or prose-only edits (clear-writing).
 ---
 
 # Results Report
 
 Turn measured results into a report whose every claim, number, and chart is one the data supports at the strength stated. The skill covers the step between computed numbers and prose for any measurement: eval scores, model comparisons, latency and throughput under load, capacity and sizing figures such as how many GPUs or replicas a load needs, cost, and judge agreement. It decides what each claim rests on, which traps the data has, which method and chart carry each claim, and how the report is ordered and checked. It gives no launch or hold verdict.
 
-Other skills are optional. When available, use `evaluation-analysis` for paired or clustered intervals, `load-testing` for running tests, `evaluation-audit` for a separate verdict, `copydesk` for prose, and `gigio-figures` for rendering. Otherwise use the methods here and state what the data cannot establish. A review request returns findings instead of a rewrite. A short chat answer that reports results uses the frame, the traps, and the claim words, and skips the report structure. The medium follows the request.
+Other skills are optional. When available, use `evaluation-analysis` for paired or clustered intervals, `load-testing` for running tests, `evaluation-audit` for a separate verdict, `clear-writing` for prose, and `gigio-figures` for rendering. Otherwise use the methods here and state what the data cannot establish. A review request returns findings instead of a rewrite. A short chat answer that reports results uses the frame, the traps, and the claim words, and skips the report structure. The medium follows the request.
 
 ## Working notes come before prose
 

@@ -2,11 +2,11 @@
 
 Read when reviewing the prose of a drafted note. A release note is usually written at the end of a long session, full of labels the session coined and phrasing compressed to save words. A 2026 study measured that kind of compression in model text, and the prompts below turn its measured features, plus reader complaints about model-written prose, into questions a reviewer can answer about one draft.
 
-These are review prompts, not limits. The features are over-represented in model text, not wrong in themselves, so a reviewer judges each hit by whether it costs this reader. Sentence length and noun runs are clues to inspect, consistent with `copydesk`, which sets no hard caps.
+These are review prompts, not limits. The features are over-represented in model text, not wrong in themselves, so a reviewer judges each hit by whether it costs this reader. Sentence length and noun runs are clues to inspect, consistent with `clear-writing`, which sets no hard caps.
 
 ## Running the review
 
-Give a fresh-context reviewer the rendered note text or `note.json`, the reader description, and the prompts below. A reviewer who did not take part in the session sees the coined labels that the writer no longer notices. The reviewer also returns a list of every concept label in the note, prose and figure labels alike, each with its source: the artifact's glossary or termbase, a field name, a decision document, or the field's standard term. A label without a source is a finding. The reviewer returns findings with the sentence and a proposed rewrite; the writer checks each against the data file and the sources before applying it, because a rewrite can change a claim. For sentence-level rules beyond these prompts, apply `copydesk` when installed, and its Korean writing reference for Korean notes.
+Give a fresh-context reviewer the rendered note text or `note.json`, the reader description, and the prompts below. A reviewer who did not take part in the session sees the coined labels that the writer no longer notices. The reviewer also returns a list of every concept label in the note, prose and figure labels alike, each with its source: the artifact's glossary or termbase, a field name, a decision document, or the field's standard term. A label without a source is a finding. The reviewer returns findings with the sentence and a proposed rewrite; the writer checks each against the data file and the sources before applying it, because a rewrite can change a claim. For sentence-level rules beyond these prompts, apply `clear-writing` when installed, and its Korean writing reference for Korean notes.
 
 ## Word budget
 
@@ -30,7 +30,7 @@ The opening and the actions are bullets, and page one holds the overview figure 
 
 ## Korean notes
 
-The study measured English only. Korean shows the same habits in different forms, so apply the prompts this way and let copydesk's Korean writing reference govern the sentence rules.
+The study measured English only. Korean shows the same habits in different forms, so apply the prompts this way and let clear-writing's Korean writing reference govern the sentence rules.
 
 | Prompt | Korean form to look for |
 | --- | --- |

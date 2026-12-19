@@ -1,6 +1,6 @@
 # Rendering
 
-Read when preparing a machine to render, when a render fails, or when delivering the HTML or Markdown output. One HTML file with inline CSS and inline SVG is both the HTML deliverable and the source the PDF is printed from; the Markdown body is rendered from the same `note.json` and `diff.json`. `copydesk` recommends Typst for an unconstrained print-first report; this skill prints HTML instead because one source must also yield the HTML deliverable, and Typst's HTML export is experimental.
+Read when preparing a machine to render, when a render fails, or when delivering the HTML or Markdown output. One HTML file with inline CSS and inline SVG is both the HTML deliverable and the source the PDF is printed from; the Markdown body is rendered from the same `note.json` and `diff.json`. `clear-writing` recommends Typst for an unconstrained print-first report; this skill prints HTML instead because one source must also yield the HTML deliverable, and Typst's HTML export is experimental.
 
 ## Prerequisites
 
