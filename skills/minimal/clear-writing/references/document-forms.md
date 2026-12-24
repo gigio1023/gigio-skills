@@ -116,7 +116,7 @@ Keep details, asides and deliberate repetition that advance the account or carry
 
 ## Long-form prose (essays, guides and deep reports)
 
-Long-form writing succeeds on sustained line of inquiry and prose momentum rather than compression into bullet points.
+Long-form writing succeeds on sustained line of inquiry and prose momentum rather than compression into bullet points. For the full Diátaxis four-quadrant split gate, Gibson `관형절 중첩` unpacking, Hayakawa abstraction ladder, Williams topic strings, multi-paragraph Korean/English before→after worked studies, and the six-point long-form cold-reader rubric, read [long-form craft](long-form-craft.md).
 
 - **Evolving through-line.** Give the piece one driving question or tension that develops from section to section. Each section resolves one sub-question in a way that creates the need for the next; if adjacent sections can be shuffled freely without breaking reasoning, you have a topic inventory, not an argument.
 - **Concrete before abstract (ladder of abstraction).** Anchor each abstract mechanism, principle or failure mode in a concrete example, trace, code excerpt or measured case before generalizing. Never stack three abstract paragraphs without an observable referent.
