@@ -2,7 +2,7 @@
 
 ## Pack layout and authoring
 
-- The default install set, `skills/minimal/`, has eight general skills and four AI skills. Keep both groups independently installable. The 37 optional packages live in `skills/additional/`. The README lists all 49 skills and the three install commands for the general group, the AI group, and the full minimal set.
+- The default install set, `skills/minimal/`, has eight general skills and four AI skills. Keep both groups independently installable. The 40 optional packages live in `skills/additional/`. The README lists all 52 skills and the three install commands for the general group, the AI group, and the full minimal set.
 - An install set decides availability only. Each skill's description and invocation settings decide when it runs. Reserve "tier" for routing difficulty.
 - A minimal skill works without any additional or external skill. It may point to one with "when installed", but it does not require it.
 - A package belongs in the minimal set when its absence would leave a recurring kind of the maintainer's work without an owner, an ordinary work request selects it rather than its name, and it needs no tool, account, or harness the installer may lack. By-name skills, harness-specific delegation, and personal tools stay additional. The minimal set is the maintainer's default; another installer chooses sets and skills by their own work.

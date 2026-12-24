@@ -1,5 +1,9 @@
 # Package ownership and source migration
 
+## New account move skill on 2026-12-24
+
+[move-claude-sessions-to-another-account](../skills/additional/move-claude-sessions-to-another-account/) joins the additional set, bringing the catalog to 52 packages and the additional set to 40. It moves running Claude Code sessions on a Linux host to another signed-in account and resumes them. [session-handoff](../skills/minimal/session-handoff/) still owns a written handoff about one task, and [read-agent-sessions](../skills/minimal/read-agent-sessions/) still owns finding an earlier conversation. Install it by name with `--skill move-claude-sessions-to-another-account`.
+
 ## Writer renamed to clear-writing on 2026-12-17
 
 The general writer `copydesk` is now [clear-writing](../skills/minimal/clear-writing/). The old name described an editing desk; the package now first decides what kind of document the reader needs and what its first screen answers, then edits sentences. The source path moved from `skills/minimal/copydesk/` to `skills/minimal/clear-writing/`, and the scripts, the writing profile, and the license notices moved with it. Other skills, the README catalog, and the instruction templates now name `clear-writing`; records of earlier decisions keep the name in use at the time.
