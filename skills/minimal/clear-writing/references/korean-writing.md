@@ -6,7 +6,7 @@ Use this guide for Korean prose and clarity edits. The same principles apply to 
 
 - [Sentence role](#sentence-role), [clarity](#clarity) and [synthetic examples](#synthetic-examples)
 - [Section headings](#section-headings) and [English terms](#english-terms-in-korean-prose)
-- [Negation and the deletion test](#negation-and-the-deletion-test), [optional checks](#optional-pattern-checks) and [punctuation](#punctuation)
+- [Negation and the deletion test](#negation-and-the-deletion-test), [optional checks](#optional-pattern-checks), [punctuation](#punctuation) and [requests to peers](#requests-to-peers)
 
 ## Sentence role
 
@@ -22,7 +22,8 @@ Find the smallest passage the reader cannot reconstruct. Identify who acts and w
 - **Complete statements.** Give independent claims in explanatory prose a predicate and a sentence ending. Fragments can work in headings, labels, table cells, parallel lists, annotations, summaries and deliberate stylistic passages. Explain causes, conditions and mechanisms in sentences even in a closing note on an issue.
 - **Particles and endings.** Restore grammatical roles, tense, permission, possibility, politeness and links between clauses. Avoid padding with auxiliary verbs and adverbs.
 - **Noun sequences.** Use particles or clauses when a string of nouns obscures who acts or which words modify each other. Keep established compounds and technical noun phrases.
-- **Word choice.** Prefer familiar, exact words to unusual metaphors, obscure vocabulary or decorative borrowings. Sino-Korean origin alone gives a word no extra precision. Preserve established metaphors and the writer’s deliberate imagery.
+- **Word choice.** Use the word the field uses, even when a more familiar one exists. Elsewhere prefer plain words to unusual metaphors or decorative borrowings. Sino-Korean origin alone gives a word no extra precision. Preserve established metaphors and the writer’s deliberate imagery.
+- **Translationese checks.** Replace literal English structures that make Korean stiff: repeated third-person pronouns (`그/그녀/그것/그들` repeated in one paragraph; drop or repeat the exact noun), long left-branching modifier chains of three or more clauses before a noun (split into two sentences or post-pose), double particles (`~에서의`, `~으로의`, `~에의`, `~으로부터의`; recast as a clause), literal `가지다` (`중요성을 가지다` → `중요하다`, `영향력을 가지고 있다` → `영향력이 크다`) and double passives (`~되어지다`, `~보여지다` → active or single passive). Keep calibrated hedging (`~할 수 있다`, `~로 보인다`) whenever the evidence does not warrant certainty.
 - **Continuity.** Keep the same subject in view through a technical paragraph. Connect new terms to it with verbs. Preserve causal and contrastive expressions that convey a real relationship.
 - **Register.** Keep the document consistent and retain an existing polite register. Consistent `-다` endings are also natural.
 
@@ -72,9 +73,11 @@ Make vague headings such as `관련 내용` and `알아둘 사항` specific. Add
 
 ## English terms in Korean prose
 
-Use established English terms in fields such as computer science, security, machine learning and AI research. Examples include endpoint, runtime, judge and ablation. When helpful, add a Korean explanation in a clause or sentence at first use. Keep the term consistent thereafter. Append a lookup alias such as an internal ID in apposition or after a colon. Retain original product, API and protocol names unless an equally precise Korean form exists.
+Use established English terms in fields such as computer science, security, machine learning and AI research. Examples include endpoint, runtime, judge and ablation. When helpful, add a Korean explanation in a clause or sentence at first use. Keep the term consistent thereafter. Append a lookup alias such as an internal ID in apposition or after a colon. Retain original product, API and protocol names.
 
-Use natural Korean for ordinary verbs and nouns. “acknowledge한다” becomes “확인 응답을 보낸다” and “enqueue가 끝났다” becomes “queue에 들어갔다”. Apply the convention without announcing it. Check the technical meaning before simplifying. `robust regression` names a method. Keep it intact and follow documented project terminology.
+Do not swap an English product name, field term, schema field, column head or unit of work for a Korean paraphrase. Query, source, cell, run and framework stay in English even where an everyday Korean word looks close. Drafters asked to write for newcomers often turn `Codex` into `코딩 도우미 AI 도구` or `cold reader` into `차가운 독자`, forcing readers to guess whether two names mean two things. Keep the original name and explain its role once in apposition or a short clause, such as `Codex로 요청 초안을 썼다`. Before finishing, restore every standard term that a Korean description replaced, and fix the source notes so later drafts do not copy it.
+
+Use natural Korean for verbs and everyday nouns. A noun that names a data field, metric, unit or step is a field term. “acknowledge한다” becomes “확인 응답을 보낸다” and “enqueue가 끝났다” becomes “queue에 들어갔다”. Apply the convention without announcing it. Check the technical meaning before simplifying. `robust regression` names a method. Keep it intact and follow documented project terminology.
 
 ## Negation and the deletion test
 
@@ -84,7 +87,7 @@ Try removing whole sentences that end in “정하지 않았다”, “쓰지 �
 
 | Original | Possible revision | Evidence needed |
 | --- | --- | --- |
-| 응시자는 답안지를 보지 못한다 | 답안지는 채점기만 읽는다 | The grader is the sole reader. Excluding candidates alone cannot establish this. |
+| 응시자는 답안지를 보지 못한다 | 답안지는 grader만 읽는다 | The grader is the sole reader. Excluding candidates alone cannot establish this. |
 | 찾지 못했다 | 40편 중 0편 | The search covered 40 items and found no matches. |
 | 정하지 않았다 | 미정 | The decision is still open. |
 
@@ -108,3 +111,7 @@ Follow the [writing profile](writing-profile.md). Use commas where they clarify 
 ## Related examples
 
 See [correction cases](correction-cases.md) for recurring editorial decisions and [exemplar passages](exemplar-passages.md) for public Korean technical writing.
+
+## Requests to peers
+
+Colleagues are peers, so avoid phrasing open decisions as commands (`정해 달라`, `동의해 달라`, `합의를 요청한다`). Name the open item and state your proposal plainly (`아직 정해지지 않은 것`, `같이 정하면 좋을 것`, `~안을 제안한다`), or in short messages invite a reply directly (`~어떨까요?`, `의견 주시면 좋겠습니다`). Put the reason before the request, because a bare request line reads as an accusation. One softener is enough.

@@ -16,8 +16,8 @@ When colleagues or the user have edited the shared copy, retrieve that version b
 | Distribution | Links allowed | Pass depth |
 | --- | --- | --- |
 | Author only | Anything, including local paths | Credential hygiene |
-| Team | Links the team opens with normal access; internal key and system names stay | Passages about named colleagues, claims stated beyond the record |
-| Whole company (Notion, all-hands) | Company-wide links only; no author-machine path | Everything below |
+| Team (channel, team page) | Links the team opens with normal access; customer, product, model and system names stay real | Passages about named colleagues, claims stated beyond the record |
+| Whole company (all-hands) | Company-wide links only; no author-machine path; customer, product and model names stay real | Everything below |
 | Outside the company | Public sources or material explicitly cleared for these recipients | Confirm disclosure scope for private material |
 
 ## Sharing pass
@@ -52,7 +52,7 @@ Return findings to their original source so the document is not the judge ("지�
 ### Depersonalize
 
 - Second-person address and "about my role" framing ("<이름>님께 제안된", "<이름>님의 역할은") become role language: "검토 담당자", "운영 담당 엔지니어".
-- Wall-clock timestamps that reveal when the author worked become relative gaps; a sentence naming the specific small models used becomes a role description. Generalize; do not leave a hole.
+- Wall-clock timestamps that reveal when the author worked become relative gaps.
 - Session narration ("복구했다", "헤드리스", "폴백", "빌드 스크립트") moves to a methods appendix in the reader's language, or goes.
 - Statements that assume the conversation ("이번 주", "오늘 푸시", "1차 리포트 대비") become statements verifiable inside the document. [Conversation residue](authoring-and-revision.md#remove-conversation-residue) names the home for rejected options, change narration, reassurance, and internal plan identifiers.
 - Keep removed confidential coordinates in their authorized source. Create or send a separate handoff only when requested; redaction itself does not authorize contacting a security owner.

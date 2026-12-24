@@ -21,9 +21,9 @@ In this synthetic example, the team exported each of the same 20 order files onc
 
 ### Evaluation results
 
-> Median export time fell from 8 seconds to 5 seconds in a test using the same 20 order files once per method. Production performance remains unmeasured.
+> Median export time fell from 8 seconds to 5 seconds in a test using the same 20 order files once per method. The test did not isolate why, and production performance remains unmeasured.
 
-- Put the two comparable values together. Follow with the conditions, any evidence explaining the difference and the limits of the comparison.
+- Put the two comparable values together with what explains the difference, or say that the cause is unknown. Follow with the conditions and the limits of the comparison.
 - One comparison supplies neither an estimate of run-to-run variability nor a cause. See [measurements](measurements.md) and [technical reports](#technical-report-or-experiment-report).
 
 ### Meeting minutes
@@ -73,7 +73,7 @@ In this synthetic example, the team exported each of the same 20 order files onc
 
 > We’ll use the new export method in the test environment only. We’ll check the error counts by Friday and decide on production use at the next review.
 
-- Lead with what changes for the recipient or what you need from them. Skip familiar background and formal section headings. An announcement may need no response.
+- Shape it by what it does. A share is one line of context and the link. A review invitation adds thanks and an open door, such as “Comments from anyone are welcome, and I’m happy to walk through it together.” A favor puts the reason before the ask. A decision request states the question, your proposal and what happens by default. Numbers and methods stay behind the link unless one number is the news.
 - In a [reply](#comment-or-reply-in-a-thread), answer the question first and link the evidence where it matters. Permission to draft a message does not authorize sending it.
 
 ## Other forms and detailed guidance
@@ -82,8 +82,9 @@ A design proposal presents options and evidence for a choice. A decision record 
 
 - [Guide or explanation for a new reader](#guide-or-explanation-for-a-new-reader)
 - [Decision memo or proposal](#decision-memo-or-proposal)
-- [Post, essay, or personal account](#post-essay-or-personal-account)
+- [Post, essay, or personal account](#post-essay-or-personal-account) and [long-form prose](#long-form-prose-essays-guides-and-deep-reports)
 - [Technical report or experiment report](#technical-report-or-experiment-report)
+- [Interim research report or review request](#interim-research-report-or-review-request)
 - [Design proposal, RFC, or enhancement proposal](#design-proposal-rfc-or-enhancement-proposal)
 - [Delivery brief](#delivery-brief)
 - [Architecture or mechanism explanation](#architecture-or-mechanism-explanation)
@@ -113,15 +114,35 @@ Use the requested voice and the author’s perspective. A scene, question, examp
 
 Keep details, asides and deliberate repetition that advance the account or carry the writer’s voice. Cut generic claims of importance and closing advice the piece never earned. Separate personal experience or opinion from established facts. Attribute quotations. Preserve the narrator’s actual experience and degree of certainty.
 
+## Long-form prose (essays, guides and deep reports)
+
+Long-form writing succeeds on sustained line of inquiry and prose momentum rather than compression into bullet points.
+
+- **Evolving through-line.** Give the piece one driving question or tension that develops from section to section. Each section resolves one sub-question in a way that creates the need for the next; if adjacent sections can be shuffled freely without breaking reasoning, you have a topic inventory, not an argument.
+- **Concrete before abstract (ladder of abstraction).** Anchor each abstract mechanism, principle or failure mode in a concrete example, trace, code excerpt or measured case before generalizing. Never stack three abstract paragraphs without an observable referent.
+- **Connected prose over bullet soup.** Develop reasoning, trade-offs and narrative in continuous paragraphs. Use bullets or tables inside long-form strictly for parallel enumerations or multi-attribute lookups, never as a shortcut for connecting ideas.
+- **Paragraph progression and topic strings.** Keep one controlling idea per paragraph. Open each paragraph from the established context of the last (given-new) so transitions grow out of logic ("That assumption fails when...") instead of meta-signposting ("Now let us look at...") or mechanical section-end recaps.
+- **Cadence and earned ending.** Vary sentence length and clause rhythm naturally—pairing a crisp claim with a fuller causal or contrastive sentence—to avoid uniform AI monotony. Stop when the final point lands; cut formulaic "in summary / looking ahead" closings.
+
 ## Technical report or experiment report
 
-Open with the question and the strongest supported result, including a negative result or unresolved comparison. Explain what was tested, what happened, why the observation matters and what it changes.
+Open with the question, the strongest supported result and what produced it, including a negative result or unresolved comparison. Explain what was tested, what happened, why the observation matters and what it changes.
 
 Connect the hypothesis or engineering question to the intervention, conditions, observed result and warranted interpretation. Include workload, baseline, version, trial unit and exclusions where they change the reading. Separate a proposed explanation from the observation. An ablation estimates a component’s contribution under the tested conditions.
 
 Explain where the workload represents actual use and where it falls short. A synthetic microbenchmark can isolate a mechanism. An end-to-end claim needs evidence about the full path. Include contrary results and side costs that a single aggregate might hide. Preserve enough method detail for an audit or rerun and link full configurations and raw results when sharing is authorized.
 
 End with the engineering implication or the next test that can distinguish competing explanations. If a recommendation is requested, give it and identify the observation that would reverse it. [MapReduce](https://research.google/pubs/mapreduce-simplified-data-processing-on-large-clusters/) separates programming model, implementation, configuration and experiments. [Circuit Tracing](https://transformer-circuits.pub/2025/attribution-graphs/methods.html) separates the proxy model, validation and method-specific failures.
+
+## Interim research report or review request
+
+Colleagues read an interim update to judge whether the direction still holds and what needs their input. Open with a standalone summary: what was tried and how it was built, the problem it exposed and the change it suggests. Say how far a pilot of this size can support a claim.
+
+- **Body.** Give one section per claim, with the evidence that carries it. Present decision-changing experiments as a causal chain: the question, what changed in data or conditions, the result and the design consequence. Name the base setup once and describe each variant by what changed from it. Collapse secondary runs into one compact table with run counts that accounts for every system tested and says why any is left out. Give unexpected or contrary results clear space alongside expected ones.
+- **Status.** Separate what the team agreed, what the author chose provisionally to keep moving and what is proposed. Rank provisional choices by consequence and give the reason and evidence for each.
+- **Limits.** State beside each headline number whether it supports decisions or is only a development check; place broader limits once in a dedicated limits list.
+- **Open items.** Settle what the author can settle and report it as the current choice. For the few items only the group can decide, give the situation, your default and what would change it, worded as something to settle together. Leave what to review to the reviewer.
+- **Appendix.** Keep full model and configuration tables, cost breakdowns, definitions and per-run scores here so readers never need the appendix to follow the main argument.
 
 ## Design proposal, RFC, or enhancement proposal
 
@@ -193,4 +214,6 @@ A colleague reading a pull request, issue, advisory or review thread already has
 
 Link the commit, run or file that supports the answer. If new evidence needs more than a few sentences, put the explanation in the document or an authorized attachment and point to it in the reply.
 
-Wikipedia’s editor guide to [AI use in comments](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_use_in_comments) describes a customer-service tone in revision 1387778157. Watch for letter-style greetings and sign-offs, assurances of good faith, “happy to” offers, requests for feedback and long replies split into titled sections.
+For a new post in a team channel, inspect its last 20 messages and match how members actually post: title shape, heading style, bullet grammar and length. Put one finding in each bullet, leave numbers, methods, caveats and file inventories to the attachment unless a number is the news, and ask only what the channel must decide. For a genre outside the team, such as an academic email or a review in an unfamiliar project, first read that community's published etiquette and three to five real examples. Before sending, compare the draft beside two recent channel posts and rewrite if its structure or length stands out.
+
+Wikipedia’s editor guide to [AI use in comments](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_use_in_comments) describes a customer-service tone in revision 1387778157. In a thread, watch for letter-style greetings and sign-offs, assurances of good faith, “happy to” offers, requests for feedback and long replies split into titled sections. An email, first contact or review invitation keeps the greeting and thanks its genre expects.

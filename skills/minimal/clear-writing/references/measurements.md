@@ -8,7 +8,7 @@ Identify the unit of observation, such as a request, user, run, machine, task or
 
 Define nonstandard metric boundaries. Does latency start before queueing? Does it include retries? Is throughput completed work or attempted work? Does a success rate include timeouts? Is cost per attempt, per successful task, or per token? Do not let familiar metric names hide different calculations.
 
-Compute arithmetic with code or a spreadsheet. Show numerator and denominator when a rate would otherwise be ambiguous. Keep absolute differences, relative changes, ratios, and percentage-point changes distinct. Do not average subgroup percentages with incompatible denominators or silently pool dependent trials. Display precision supported by the measurement rather than every decimal available from a tool.
+Compute arithmetic with code or a spreadsheet. Show numerator and denominator when a rate would otherwise be ambiguous. Keep absolute differences, relative changes, ratios, and percentage-point changes distinct. Do not average subgroup percentages with incompatible denominators or silently pool dependent trials. Keep one unit and one population per axis or panel: placing counts from different denominators (such as 80 of 300 runs beside 24 of 150 runs and 15 tickets) on one axis invites an invalid comparison; separate them into panels or express rates over a stated common base with the denominator in each label. Display precision supported by the measurement rather than every decimal available from a tool.
 
 ## Preserve uncertainty and the comparison
 

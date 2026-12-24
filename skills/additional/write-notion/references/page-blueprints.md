@@ -54,7 +54,7 @@ When `literature-research` or `internal-source-research` is installed, synthesiz
 When `design-doc` is installed, let it own the architectural decisions, interfaces, and verification contracts; use this blueprint for Notion structure.
 
 - **Placement:** Row in the team's design or docs database with Status (`Proposed`, `Accepted`, `Superseded`), Owner, and Area properties.
-- **First screen:** One `<callout>` naming the problem, chosen approach, current status, and time or scope constraint (appetite), followed immediately by a clean system-context or data-flow diagram.
+- **First screen:** One `<callout>` naming the problem, chosen approach, current status, and time or scope constraint (appetite), followed immediately by one figure of a recorded run, or of one record before and after.
 - **Visible sections:**
   - `## Goals and non-goals` (short parallel bullets; non-goals state plausible features explicitly excluded, not negated truisms like "should not crash").
   - `## Proposed design` (short bullets per component plus brief 1–2 sentence causal notes on key invariants and failure handling; link to live code or specs instead of pasting full schemas or long code listings).
@@ -78,10 +78,10 @@ When `work-status` is installed, verify live status against the goal there first
 
 ## 5. Evaluation results
 
-When `results-report` is installed, let it own denominators, traps, intervals, and claim strength words; when `gigio-figures` is installed, let it own chart styling.
+When `results-report` is installed, let it own denominators, traps, intervals, and claim strength words; when `gigio-figures` is installed, let it own encoding, drawing, and figure checks.
 
 - **Placement:** Row in the team's evaluation or docs database with Subject, Dataset or Benchmark, and Date properties.
-- **First screen:** One `<callout>` stating the verdict, the decision condition it depends on, and the claim strength (such as "observed in one run" or "held across 3 runs"), followed by the headline comparison chart (conclusion sentence above, one-line caption with `n` below) and a compact headline score table.
+- **First screen:** One `<callout>` stating the verdict, what produced it, the condition it depends on, and the claim strength (such as "observed in one run" or "held across 3 runs"), followed by the headline comparison chart and two lines on how the test was built: the data, the base setup, and what changed.
 - **Visible sections:**
   - `## Key takeaways` (3–5 concise bullets explaining what moved, why, and any caveat that changes interpretation folded directly into the claim line).
   - `## Comparison table` (full published model or configuration names in column 1—never internal aliases or truncated sizes—with comparable metrics side by side and explicit units).
