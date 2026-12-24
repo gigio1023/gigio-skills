@@ -23,6 +23,18 @@ Reader intent sets block density, not a single universal prose-or-bullet rule.
 | Long explanations | Cut or link to the full source; keep only decision-relevant points | Allowed inside 1-level toggles below each summary bullet |
 | Secondary evidence | 1-level toggles or links beside the claim; no standalone Evidence/Limitations dump | 1-level toggles for worked examples, proofs, or source excerpts |
 
+### Compact review and decision header (shared pages)
+
+For shared design docs, progress updates, comparative analyses, and evaluation readouts, put a crisp one-line header above the opening `<callout>` in **plain stakeholder words** (use maturity `30/60/90` and `Type 1/Type 2` reversibility to decide the framing, but write plain language rather than leaking opaque labels):
+
+`**Review:** Sign-off requested (<owner> · <deadline>) · **Rollback:** Reversible via feature flag (auto-off on <guardrail>) · **Default:** <what happens if no objection>`
+
+On shared team pages:
+- Keep the opening `<callout>` to 2–4 crisp lines (never a single 200-character sentence), naming the decision, causal mechanism, headline delta, and any decision-changing gap or discrepancy upfront.
+- Avoid `- **Label:**` bold openers on every bullet, bold parenthetical taxonomy tags like `(**측정됨**)`, and code backticks around plain numbers or counts (`3건`, `$4.80`). Reserve bold for at most one decisive phrase or metric per section.
+- When comparing 2–3 systems across 4+ metrics, put **metrics as rows** (`<= 5` columns) so Notion's reading column stays clean without horizontal squeezing.
+- State exact seeds, commit hashes, and filenames once inside a collapsed `<toggle>` rather than repeating them across three sections.
+
 ## 1. Meeting notes
 
 When `meeting-notes` is installed, run transcript repair, sensitive-content filtering, and draft approval there first, then publish with this Notion layout.

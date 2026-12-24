@@ -85,7 +85,7 @@ Read [self-check](references/report/self-check.md) and confirm, from the notes a
 - every strength word matches its evidence, a single run carries "observed in one run" or "measured once", and every caveat carries its number and applies to this data;
 - every interval, test, bound, or fit left in the report is used by a decision sentence;
 - derived numbers are marked as derived wherever they appear, including tiles and chart points;
-- for a visual artifact, inspect the render for legible labels, clipped tables, visible thresholds and complete captions. When `gigio-figures` drew it, confirm that `audit_figure.py deliver` passes for every record, static or interactive, and that no `claim_read` is stronger than its claim. State when rendering or inspection was unavailable;
+- for a visual artifact, inspect the render for legible labels, clipped tables, visible thresholds and complete captions. When `gigio-figures` drew it, run `python3 scripts/check_report_figures.py report.md out/*.figure.json` (and `audit_figure.py deliver`) so cross-figure colors, single-run claim words, and `claim_read` all agree. State when rendering or inspection was unavailable;
 - the first screen states the cause or says it is unknown, and contains no test name, p-value, bracketed interval, or trap table.
 
 ## Synthetic examples
