@@ -1,4 +1,4 @@
-"""Dependency-free color math: WCAG contrast, OKLCH, and Machado (2009) CVD simulation."""
+"""Dependency-free color math: WCAG 2.1 contrast, APCA Lc perceptual contrast, OKLCH, and Machado (2009) CVD simulation."""
 
 from __future__ import annotations
 
@@ -35,6 +35,17 @@ CVD: dict[str, tuple[tuple[float, float, float], ...]] = {
 }
 
 
+def _srgb_channels(color: str) -> tuple[float, float, float]:
+    hex_str = color.lstrip("#")
+    if len(hex_str) != 6:
+        raise ValueError(f"expected 6-digit hex color, got {color!r}")
+    return (
+        int(hex_str[0:2], 16) / 255.0,
+        int(hex_str[2:4], 16) / 255.0,
+        int(hex_str[4:6], 16) / 255.0,
+    )
+
+
 def _mul(
     matrix: tuple[tuple[float, float, float], ...],
     vec: tuple[float, float, float],
@@ -47,10 +58,7 @@ def _mul(
 
 def linear(color: str) -> tuple[float, float, float]:
     """Convert a 6-digit hex sRGB color string into linear-light RGB channels in [0, 1]."""
-    hex_str = color.lstrip("#")
-    if len(hex_str) != 6:
-        raise ValueError(f"expected 6-digit hex color, got {color!r}")
-    parts = tuple(int(hex_str[i : i + 2], 16) / 255.0 for i in (0, 2, 4))
+    parts = _srgb_channels(color)
     conv = tuple(
         c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in parts
     )
@@ -79,6 +87,30 @@ def contrast(a: str, b: str = "#FFFFFF") -> float:
     ya = sum(w * c for w, c in zip(weights, linear(a)))
     yb = sum(w * c for w, c in zip(weights, linear(b)))
     return (max(ya, yb) + 0.05) / (min(ya, yb) + 0.05)
+
+
+def apca_contrast(text_hex: str, bg_hex: str = "#FFFFFF") -> float:
+    """Compute signed APCA-W3 (0.0.98G-4g) perceptual lightness contrast Lc in [-108, +106].
+
+    Positive Lc = dark text on light background; negative Lc = light text on dark background.
+    Body/label text targets |Lc| >= 60 (minimum >= 45 for large display / non-body labels).
+    """
+    tr, tg, tb = _srgb_channels(text_hex)
+    br, bg, bb = _srgb_channels(bg_hex)
+    yt = 0.2126729 * (tr ** 2.4) + 0.7151522 * (tg ** 2.4) + 0.0721750 * (tb ** 2.4)
+    yb = 0.2126729 * (br ** 2.4) + 0.7151522 * (bg ** 2.4) + 0.0721750 * (bb ** 2.4)
+    # Soft black clamp for near-zero luminance.
+    if yt < 0.022:
+        yt += (0.022 - yt) ** 1.414
+    if yb < 0.022:
+        yb += (0.022 - yb) ** 1.414
+    if abs(yb - yt) < 0.0005:
+        return 0.0
+    if yb > yt:
+        sapc = ((yb ** 0.56) - (yt ** 0.57)) * 1.14
+        return 0.0 if sapc < 0.1 else (sapc - 0.027) * 100.0
+    sapc = ((yb ** 0.65) - (yt ** 0.62)) * 1.14
+    return 0.0 if sapc > -0.1 else (sapc + 0.027) * 100.0
 
 
 def distance(a: str, b: str, vision: str | None = None) -> float:

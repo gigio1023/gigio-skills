@@ -14,7 +14,13 @@ Use these idioms as starting points when comparing three encodings for a finding
 | Step line of best so far | What is best at each price? | one system | log cost against score (frontier) | uncertainty |
 | Small scenes | What happened, in the record's words? | one recorded event | sequence order | duration |
 | Heatmap with white gutters | Where do two factors interact? | one cell | row by column | `n` unless printed |
+| Baseline + delta stacked bar | How much did the intervention add? | baseline + incremental segment | length from zero (`viz_theme.delta_bars`) | per-item variance |
+| Quantile dotplot | How likely is a threshold breach? | one dot = `1/k` probability mass | stacked horizontal bins (`viz_theme.quantile_dotplot`) | exact tail extremes |
 | Sorted thin bars | What is each level? | one system | length from zero | spread between runs |
+
+## Runnable golden starters
+
+Five tested bespoke starters live in [starters.py](../scripts/starters.py) (`segmented_strip`, `unit_field`, `grouped_repeat_matrix` in dark mode, `lane_timeline`, and a two-panel `paper_grid` combining `delta_bars` and `quantile_dotplot` with vector PDF export). Run `python3 scripts/starters.py out_dir` to inspect working code and zero-error `.figure.json` records before adapting a form to real data.
 
 ## Writing `figure-choices.md`
 
@@ -24,3 +30,4 @@ When comparing three candidate encodings for a finding, render all three from re
 - **Candidates (3):** mark meaning, axis/position meaning, and what each version hides.
 - **Choice:** which candidate won and why the other two were dropped.
 - **Reuse rule:** once one figure settles a question type in a document, reuse that encoding across sibling figures of the same type rather than re-running the comparison sheet.
+- **Glyph & run-order integrity:** never reuse the exact same geometric glyph (such as identical squares) for two different denominators across panels of one figure; in repeat matrices and waffle rows, preserve chronological run order (`R1, R2, R3`) instead of sorting rows descending.

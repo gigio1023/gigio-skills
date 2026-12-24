@@ -34,7 +34,7 @@ from audit_figure import (
     is_chromatic,
     validate_record_semantics,
 )
-from colormath import contrast, oklch
+from colormath import apca_contrast, contrast, oklch
 
 CHECK_SCRIPT = r"""
 <script>
@@ -102,6 +102,7 @@ CHECK_SCRIPT = r"""
         fills: [],
         pattern_count: 0,
         mark_count: 0,
+        non_tabular_numeric: 0,
         record: null
       };
 
@@ -213,6 +214,20 @@ CHECK_SCRIPT = r"""
         }
       }
       out.fills = [...fillMap.entries()].map(([hex, area]) => ({hex, area}));
+
+      // 5. Tabular-nums check on numeric table/metric cells.
+      const numRe = /^[+\-\u2212]?[$€£₩]?\d[\d,.]*(%|ms|s|x|×|pp|pt|px|KB|MB|GB|k|M)?$/;
+      for (const cell of document.querySelectorAll('td, [data-numeric], .num, .metric-val')) {
+        if (!isVisible(cell) || cell.closest('svg')) continue;
+        const txt = (cell.innerText || '').trim();
+        if (!txt || !numRe.test(txt)) continue;
+        const st = getComputedStyle(cell);
+        const fvn = (st.fontVariantNumeric || '').toLowerCase();
+        const ffs = (st.fontFeatureSettings || '').toLowerCase();
+        const fam = (st.fontFamily || '').toLowerCase();
+        const hasTnum = fvn.includes('tabular-nums') || ffs.includes('tnum') || /(mono|menlo|consolas|courier|jetbrains)/.test(fam);
+        if (!hasTnum) out.non_tabular_numeric += 1;
+      }
       document.body.setAttribute('data-figure-check', JSON.stringify(out));
     }, 60);
   });
@@ -376,9 +391,14 @@ def evaluate_dom_report(
         fg, bg = str(t.get("fg") or "#000000"), str(t.get("bg") or "#FFFFFF")
         if len(fg.lstrip("#")) == 6 and len(bg.lstrip("#")) == 6:
             ratio = contrast(fg, bg)
+            lc = abs(apca_contrast(fg, bg))
             min_r = 3.0 if (size >= 24.0 or (size >= 18.7 and t.get("bold"))) else 4.5
             if ratio < min_r - 0.05:
-                findings.append(_finding("error", where, f"low text contrast {ratio:.2f}:1 (< {min_r}:1): {s[:40]!r}", "low_contrast"))
+                findings.append(_finding("error", where, f"low text contrast {ratio:.2f}:1 (< {min_r}:1, APCA |Lc|={lc:.0f}): {s[:40]!r}", "low_contrast"))
+            elif lc < 30.0:
+                findings.append(_finding("error", where, f"low APCA contrast |Lc|={lc:.0f} (< 30): {s[:40]!r}", "low_apca_contrast"))
+            elif lc < 45.0 and size < 20.0:
+                findings.append(_finding("note", where, f"borderline APCA contrast |Lc|={lc:.0f} (< 45): {s[:40]!r}", "low_apca_contrast"))
 
     for i in range(len(svg_texts)):
         for j in range(i + 1, len(svg_texts)):
@@ -418,6 +438,16 @@ def evaluate_dom_report(
                 high_chroma_area += area
     if high_chroma_area / max(canvas_area, 1.0) >= 0.02:
         findings.append(_finding("note", where, "high-chroma fill (OKLCH C > 0.17) covers >= 2% of canvas", "high_chroma"))
+
+    if int(report.get("non_tabular_numeric") or 0) >= 3:
+        findings.append(
+            _finding(
+                "note",
+                where,
+                f"{int(report['non_tabular_numeric'])} numeric table/metric cells lack tabular-nums (or monospace)",
+                "missing_tabular_nums",
+            )
+        )
 
     if record is not None:
         findings.extend(

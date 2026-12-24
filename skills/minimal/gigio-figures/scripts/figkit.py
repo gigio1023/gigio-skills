@@ -206,12 +206,27 @@ def record_script(record: dict[str, Any]) -> str:
     return f'<script type="application/json" id="figure-record">{json.dumps(record, ensure_ascii=False)}</script>'
 
 
+def entity_color(name: str, part: str = "mark", mode: str = "editorial") -> str:
+    """Resolve an entity hue (blue/green/plum) for light or dark polarity."""
+    ent = ENTITY[name]
+    if mode_tokens(mode).get("polarity") == "dark":
+        return str(ent.get(f"dark_{part}") or ent.get("dark_mark") or ent["mark"])
+    return str(ent.get(part) or ent["mark"])
+
+
+def accent_color(part: str = "mark", mode: str = "editorial") -> str:
+    """Resolve the focal terracotta accent for light or dark polarity."""
+    if mode_tokens(mode).get("polarity") == "dark":
+        return str(ACCENT.get(f"dark_{part}") or ACCENT.get("dark_mark") or ACCENT["mark"])
+    return str(ACCENT.get(part) or ACCENT["mark"])
+
+
 def page(body_html: str, *, mode: str = "editorial", record: dict[str, Any] | None = None) -> str:
     bg = mode_tokens(mode)["canvas"]
     rec = record_script(record) if record is not None else ""
     return (
         f'<!doctype html><html><head><meta charset="utf-8"><style>html,body{{margin:0;background:{bg}}}'
-        f"svg{{display:block}}</style></head><body>{body_html}{rec}</body></html>"
+        f"svg{{display:block}}.tnum{{font-variant-numeric:tabular-nums}}</style></head><body>{body_html}{rec}</body></html>"
     )
 
 

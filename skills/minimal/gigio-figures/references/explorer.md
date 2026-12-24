@@ -31,3 +31,4 @@ When no production run exists yet, never fall back to abstract prose cards. Show
 - Design for **390 px phone width** first: no horizontal page scroll, tap targets readable (`>= 13 px` floor), and detail panes stacking cleanly below the map or timeline.
 - Where the host medium (such as Notion or PDF) cannot run HTML, embed one clear still frame rendered via `render.py` with a link to the interactive artifact.
 - Check every state with `render.py index.html --width 390 --state '#trace'` (and `#time`, `#layers`): zero console errors and zero horizontal overflow.
+- Start from the working phone-first template at [explorer-starter.html](../assets/explorer-starter.html), which implements all three views (`#trace`, `#time`, `#layers`), `Prev`/`Next` controls, step scrubber (`#step-N`), `tabular-nums` metric tables, and an embedded `<script id="figure-record">` ready for `render.py`.

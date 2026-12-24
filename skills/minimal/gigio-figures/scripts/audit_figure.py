@@ -22,7 +22,7 @@ from itertools import combinations
 from pathlib import Path
 from typing import Any
 
-from colormath import contrast, oklch
+from colormath import apca_contrast, contrast, oklch
 
 ROOT: Path = Path(__file__).resolve().parents[1]
 TOKENS: dict[str, Any] = json.loads(
@@ -394,10 +394,19 @@ def live(
                 except Exception:
                     pass
         for line in ax.lines:
-            if line.get_visible():
+            if not line.get_visible():
+                continue
+            ls = str(line.get_linestyle() or "")
+            if ls not in ("None", "none", "", " "):
                 lc = to_hex_visible(line.get_color())
                 if lc and lc != canvas_hex and is_chromatic(lc):
                     chromatic_marks.add(lc)
+            marker = str(line.get_marker() or "")
+            if marker not in ("None", "none", "", " "):
+                for raw_mc in (line.get_markerfacecolor(), line.get_markeredgecolor()):
+                    mc = to_hex_visible(raw_mc)
+                    if mc and mc != canvas_hex and is_chromatic(mc):
+                        chromatic_marks.add(mc)
         for col in ax.collections:
             if not col.get_visible():
                 continue
@@ -483,11 +492,24 @@ def live(
                 bg = min(enclosing, key=lambda item: item[0])[1] or canvas_hex
             ratio = contrast(tc, bg)
             min_ratio = 3.0 if (displayed_px >= 24.0 or (displayed_px >= 18.7 and is_bold)) else 4.5
+            lc = abs(apca_contrast(tc, bg))
             if ratio < min_ratio - 0.05:
                 add(
                     "error",
-                    f"low text contrast {ratio:.2f}:1 (< {min_ratio}:1) for {text_str!r} ({tc} on {bg})",
+                    f"low text contrast {ratio:.2f}:1 (< {min_ratio}:1, APCA |Lc|={lc:.0f}) for {text_str!r} ({tc} on {bg})",
                     "low_contrast",
+                )
+            elif lc < 30.0:
+                add(
+                    "error",
+                    f"low APCA perceptual contrast |Lc|={lc:.0f} (< 30) for {text_str!r} ({tc} on {bg})",
+                    "low_apca_contrast",
+                )
+            elif lc < 45.0 and displayed_px < 20.0:
+                add(
+                    "note",
+                    f"borderline APCA contrast |Lc|={lc:.0f} (< 45 for body/label text) for {text_str!r} ({tc} on {bg})",
+                    "low_apca_contrast",
                 )
 
     for (a, _, _, poly_a, _, _), (b, _, _, poly_b, _, _) in combinations(boxes, 2):

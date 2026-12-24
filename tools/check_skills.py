@@ -38,7 +38,7 @@ REACHABILITY_SKILLS: tuple[str, ...] = (
 )
 
 LEAK_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
-    ("internal channel", re.compile(r"#biz-[a-z0-9-]+", re.IGNORECASE)),
+    ("internal channel", re.compile(r"(?:^|\s)#(?:internal|private|confidential)-[a-z0-9-]+", re.IGNORECASE)),
     ("experiment arm alias", re.compile(r"\bArm\s*\d+\+?\b")),
     ("Korean option alias", re.compile(r"\([A-Z1-9]안\)")),
     ("macOS personal home path", re.compile(r"/Users/(?!<|alice|bob|user|example|your)[a-z0-9._-]+/", re.IGNORECASE)),

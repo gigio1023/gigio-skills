@@ -53,10 +53,22 @@ def _px_to_pt(px: float, scale: float = 1.0) -> float:
     return px * (72.0 / 96.0) * scale
 
 
-def _resolve_color_spec(spec: str, part: str = "mark") -> str:
+def _resolve_color_spec(
+    spec: str,
+    part: str = "mark",
+    mode_cfg: dict[str, Any] | None = None,
+) -> str:
+    cfg = mode_cfg or _STATE["mode_cfg"]
+    is_dark = cfg.get("polarity") == "dark"
+    dark_key = f"dark_{part}"
     if spec in ENTITY:
-        return str(ENTITY[spec].get(part) or ENTITY[spec]["mark"])
+        ent = ENTITY[spec]
+        if is_dark:
+            return str(ent.get(dark_key) or ent.get("dark_mark") or ent["mark"])
+        return str(ent.get(part) or ent["mark"])
     if spec == "accent":
+        if is_dark:
+            return str(ACCENT.get(dark_key) or ACCENT.get("dark_mark") or ACCENT["mark"])
         return str(ACCENT.get(part) or ACCENT["mark"])
     if spec in STATUS:
         return str(STATUS[spec])
@@ -84,6 +96,11 @@ def use(
             raise RuntimeError(
                 "no installed font covers Hangul; install Pretendard or Noto Sans CJK KR"
             )
+    if not hangul:
+        # Prefer fonts covering Unicode minus (U+2212) first for Latin-only figures.
+        minus_ok = [n for n in stack if _covers(n, "\u2212")]
+        minus_missing = [n for n in stack if n not in minus_ok]
+        stack = minus_ok + minus_missing
     if not stack:
         stack = ["DejaVu Serif" if font_kind == "serif" else "DejaVu Sans"]
 
@@ -129,7 +146,7 @@ def use(
         width_cfg=w,
         colors=resolved_colors,
         canvas=bg,
-        accent=ACCENT["mark"],
+        accent=_resolve_color_spec("accent", "mark", m),
     )
     return {"mode": m, "width": w}
 
@@ -465,12 +482,121 @@ def line_series(
     ax.set_ylabel(ylabel)
 
 
+def paper_grid(
+    nrows: int,
+    ncols: int,
+    height_px: float = 360,
+    panel_labels: bool = True,
+    **kw: Any,
+) -> tuple[Figure, list[Axes]]:
+    """Create a multi-panel paper figure with bold uppercase panel labels (A, B, C, ...)."""
+    opts = {"squeeze": False} | kw
+    fig, grid = figure(height_px=height_px, nrows=nrows, ncols=ncols, **opts)
+    axes: list[Axes] = list(grid.flat)
+    m = _STATE["mode_cfg"]
+    w = _STATE["width_cfg"]
+    scale = float(m.get("screen_scale", 1.0))
+    if panel_labels:
+        for idx, ax in enumerate(axes):
+            letter = chr(ord("A") + idx)
+            ax.set_title(
+                f"{letter}",
+                loc="left",
+                fontsize=_px_to_pt(w["name"], scale),
+                fontweight="bold",
+                color=m["ink"],
+                pad=8,
+            )
+    return fig, axes
+
+
+def delta_bars(
+    ax: Axes,
+    rows: Sequence[tuple[str, float, float]],
+    baseline_label: str = "Baseline",
+    gain_label: str = "Added gain",
+    accent: str | None = None,
+    xlabel: str = "",
+    unit: str = "%",
+    digits: int = 0,
+) -> None:
+    """Horizontal stacked baseline + incremental gain bars (rows: (label, baseline, total))."""
+    m = _STATE["mode_cfg"]
+    labels = [r[0] for r in rows]
+    max_val = max((max(b, t) for _, b, t in rows), default=100.0)
+    for y, (label, base, total) in enumerate(rows):
+        delta = total - base
+        c, weight = _tone(label, accent)
+        if base > 0:
+            ax.barh(y, base, height=0.52, color=m["neutral_light"], edgecolor="none")
+        if delta > 0:
+            ax.barh(y, delta, left=base, height=0.52, color=c, edgecolor="none")
+            tag = f" {total:.{digits}f}{unit} (+{delta:.{digits}f})"
+            ax.text(total, y, tag, va="center", color=m["ink"], fontweight=weight)
+        elif delta < 0:
+            ax.barh(y, abs(delta), left=total, height=0.52, color=_STATE["accent"], alpha=0.35, edgecolor=_STATE["accent"], lw=1.0)
+            tag = f" {total:.{digits}f}{unit} ({delta:.{digits}f})"
+            ax.text(base, y, tag, va="center", color=_resolve_color_spec("accent", "text", m), fontweight="bold")
+        else:
+            ax.text(total, y, f" {total:.{digits}f}{unit}", va="center", color=m["ink"], fontweight=weight)
+    _rows(ax, labels, accent)
+    ax.set_xlim(0.0, max_val * 1.28)
+    ax.grid(axis="x", color=m["rule"], lw=0.8)
+    ax.set_xlabel(xlabel or f"{baseline_label} (neutral) + {gain_label} (colored)", loc="left")
+
+
+def quantile_dotplot(
+    ax: Axes,
+    rows: Sequence[tuple[str, Sequence[float]]],
+    n_dots: int = 20,
+    accent: str | None = None,
+    threshold: float | None = None,
+    threshold_label: str = "",
+    xlabel: str = "",
+) -> None:
+    """Frequency-framed quantile dotplot (Kay et al., CHI 2016): each dot is 1/n_dots probability mass."""
+    m = _STATE["mode_cfg"]
+    all_vals = [float(v) for _, vals in rows for v in vals]
+    if not all_vals:
+        return
+    vmin, vmax = min(all_vals), max(all_vals)
+    span = max(vmax - vmin, 1e-6)
+    bin_w = span / 18.0
+    probs = (np.arange(n_dots) + 0.5) / float(n_dots)
+
+    for y, (label, vals) in enumerate(rows):
+        arr = np.asarray(list(vals), dtype=float)
+        if arr.size == 0:
+            continue
+        qs = np.quantile(arr, probs)
+        c, _ = _tone(label, accent)
+        # Stack dots cleanly in vertical columns within each bin.
+        buckets: dict[int, list[float]] = {}
+        for q in qs:
+            b = int(round((float(q) - vmin) / bin_w))
+            buckets.setdefault(b, []).append(float(q))
+        for b, bvals in buckets.items():
+            x_pos = vmin + b * bin_w
+            for stack_idx, _ in enumerate(bvals):
+                y_pos = y + 0.28 - stack_idx * 0.13
+                dot_c = _STATE["accent"] if (threshold is not None and x_pos >= threshold) else c
+                ax.plot(x_pos, y_pos, "o", color=dot_c, ms=5.5, mec=m["canvas"], mew=0.6)
+    _rows(ax, [r[0] for r in rows], accent)
+    ax.set_xlim(vmin - span * 0.08, vmax + span * 0.12)
+    if threshold is not None:
+        _threshold(ax, threshold, threshold_label)
+    ax.grid(axis="x", color=m["rule"], lw=0.8)
+    ax.set_xlabel(xlabel or f"Each dot = 1/{n_dots} ({100.0 / n_dots:.0f}%) quantile", loc="left")
+
+
 def check(
     fig: Figure,
     stem: str | Path,
     record: dict[str, Any],
+    *,
+    pdf: bool = False,
 ) -> tuple[Path, list[dict[str, str]]]:
-    """Audit any Matplotlib figure, always writing PNG, SVG, and .figure.json (deliver enforces errors)."""
+    """Audit any Matplotlib figure, always writing PNG, SVG, optional vector PDF, and .figure.json."""
     out_stem = Path(stem)
     out_stem.parent.mkdir(parents=True, exist_ok=True)
     mode = str(record.get("mode") or _STATE["mode"])
@@ -489,6 +615,8 @@ def check(
 
     fig.savefig(f"{out_stem}.png")
     fig.savefig(f"{out_stem}.svg")
+    if pdf:
+        fig.savefig(f"{out_stem}.pdf")
     record_path = Path(f"{out_stem}.figure.json")
     record_path.write_text(json.dumps(full_record, ensure_ascii=False, indent=2), encoding="utf-8")
     plt.close(fig)
