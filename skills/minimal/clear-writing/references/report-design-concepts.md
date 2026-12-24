@@ -29,7 +29,7 @@ Settle these two before organizing sections.
 | BLUF (Bottom Line Up Front) | Does a reader who stops after two sentences know the conclusion, why it holds and any ask? | Put the conclusion, its cause and any reader decision at the top; move background below. |
 | MECE | Does every case fit cleanly into exactly one category, with none missing? | Name the single partition axis for each list and account for remaining cases explicitly. |
 | Progressive disclosure | Would cutting this detail change the reader's decision? | Separate summary, decision body and appendix; keep conditions that could reverse the conclusion beside the conclusion. |
-| Assertion-evidence | Can a reader judge a figure's lead-in sentence true or false? | Put the takeaway in the sentence above a figure and conditions in a one-line caption below it. |
+| Assertion-evidence | Can a reader judge a figure's takeaway true or false without duplicating text? | Match the figure mode: editorial figures carry their takeaway title, reading key and conditions inside the image (no repeated prose title); paper figures carry a numbered caption below a data-only canvas. |
 
 ## Flow and cognitive load
 
@@ -69,3 +69,5 @@ Work from top to bottom; fixing structure first prevents wasted line edits.
 | Unclear what is settled vs. proposed | Epistemic calibration failure | Separate agreed decisions, provisional author choices and open proposals |
 | Smooth sentences that lose the thread | Given-new or coherence break | Start sentences from shared context and unify paragraph subjects |
 | Unnatural Korean or disguised English terms | Translationese, paraphrased field terms | Restore active actors and original English field terms |
+
+For the broader source-verified theory and team-reporting canon behind these concepts, see [research canon](https://github.com/gigio1023/gigio-skills/blob/main/docs/research-canon/README.md).

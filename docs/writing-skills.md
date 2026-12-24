@@ -4,10 +4,10 @@
 
 | Capability | Responsibility |
 | --- | --- |
-| `clear-writing` | Write or revise text in Korean or English, including English prompts and explanations of wording choices |
-| `write-notion` | Own Notion page placement, first-screen contract, document-type blueprints, block and toggle choices, pre-publish cut list, people mentions, tables, figure upload, editing mechanics, and post-save verification; delegate document purpose, information order, and sentences to `clear-writing`, transcript extraction to `meeting-notes`, design decisions to `design-doc`, measurement statistics to `results-report`, and figure styling to `gigio-figures` when installed |
-| `results-report` | Settle what a report of measured results may claim and at what strength, the data's traps, the chart for each claim, and the headline; `clear-writing` then writes the sentences and `gigio-figures`, when installed, draws the charts |
-| `gigio-figures` ([Gigio Figures](https://github.com/gigio1023/gigio-figures), installed separately) | Own the look of every figure and chart in Notion, artifacts, PDF, and repository documents: form, color, type, labels, denominators, captions, and rendering |
+| `clear-writing` | Write or revise text in Korean or English, including long-form prose, messages, reports, and English prompt coaching |
+| `write-notion` | Own Notion page placement, first-screen contract, document-type blueprints, block and toggle choices, pre-publish cut list, people mentions, tables, figure upload, editing mechanics, and post-save verification; delegate document purpose, information order, and sentences to `clear-writing`, transcript extraction to `meeting-notes`, design decisions to `design-doc`, measurement statistics to `results-report`, and figure design/checks to `gigio-figures` when installed |
+| `results-report` | Settle what a report of measured results may claim and at what strength, the data's traps, the headline and construction context, and hand each figure brief to `gigio-figures`; `clear-writing` writes the sentences |
+| `gigio-figures` (`skills/minimal/gigio-figures/`) | Own figure design language, three-encoding comparison, `editorial`/`paper`/`explorer` modes, subject-consistent CVD-safe tokens, optional Matplotlib/SVG helpers, and reader-defect auditing across Matplotlib, SVG, and HTML |
 | `insight-dashboard` | Design a useful initial comparison and keep data definitions, selections, values, commentary, and exports consistent |
 | Official `shadcn` skill | Implement shadcn/ui using upstream project-aware guidance |
 | `share-internal-doc` | Merged into `copydesk`, now `clear-writing`, on 2026-09-24 as its sharing-and-delivery reference; retired from Gigio Pack |

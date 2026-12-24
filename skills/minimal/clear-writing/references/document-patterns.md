@@ -164,7 +164,7 @@ Find the first point where readers need to guess and identify the decision a wro
 ### Color and bold without meaning
 
 - **Check.** List what each color or bold span encodes. Decorative tints, multi-color bars without a categorical distinction and bolded phrases in every sentence hide the single contrast that matters.
-- **After.** Default to neutral ink, gray context and one accent color reserved for the focal comparison; keep tables uncolored. Reserve bold for lead-in labels or one decisive metric per section, and never combine bold with underline.
+- **After.** Default to neutral ink, gray context and subject-consistent low-chroma hues with one accent reserved for the focal contrast; keep tables uncolored. Reserve bold for at most one decisive phrase or metric per section, avoid starting every bullet with a `**Label**:` prefix on shared pages, and never combine bold with underline.
 
 ## Headings
 

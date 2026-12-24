@@ -12,6 +12,7 @@
 - Gerd Gigerenzer and Ulrich Hoffrage (1995), *How to Improve Bayesian Reasoning Without Instruction* (frequency framing); Steven L. Franconeri, Lace M. Padilla, Priti Shah, Jeffrey M. Zacks and Jessica Hullman (2021), *The Science of Visual Data Communication*, Psychological Science in the Public Interest; George E. Newman and Brian J. Scholl (2012), *Bar Graphs Depicting Averages Are Perceptually Misinterpreted*, Psychonomic Bulletin & Review (within-the-bar bias).
 - Ben Shneiderman (1996), *The Eyes Have It: A Task by Data Type Taxonomy* (overview first, zoom and filter, details on demand).
 - Arnold Wilkins et al. (1984), *A Neurological Basis for Visual Discomfort*, Brain; Gustavo M. Machado, Manuel M. Oliveira and Leandro A. F. Fernandes (2009), *A Physiologically-based Model for Simulation of Color Vision Deficiency*, IEEE TVCG; W3C WCAG 2.1 (SC 1.4.1, 1.4.3, 1.4.11).
+- Extended studio/AI-lab visual reference gallery (40 verified references across Anthropic, OpenAI, Google/DeepMind, Stripe, Linear, Vercel, Notion, FT, Economist, NYT, Pudding, OWID, Datawrapper) and full 6-layer theory canon: [research canon](https://github.com/gigio1023/gigio-skills/blob/main/docs/research-canon/README.md).
 
 ## Maintenance rule
 

@@ -201,6 +201,7 @@ Before publishing, check that each `SKILL.md` name matches its folder, every ref
 | Delegation and host model settings | [docs/routing-skills.md](docs/routing-skills.md) |
 | Why `codex-delegate` is designed as it is | [docs/codex-delegate-decision-log.md](docs/codex-delegate-decision-log.md) |
 | Writing skill composition and migration | [docs/writing-skills.md](docs/writing-skills.md) |
+| Visualization, writing, and team-reporting research canon (40 lab references + 100+ concepts) | [docs/research-canon/README.md](docs/research-canon/README.md) |
 
 ## License
 
