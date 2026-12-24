@@ -1,7 +1,7 @@
 ---
 name: pr-review-comment
 description: >
-  Validate proposed findings against a GitHub pull request and draft or post authorized inline comments on the exact diff. Use only on request, such as "review and comment", "draft inline feedback", "PR에 리뷰 코멘트 달아줘". NOT for preparing a PR (draft-pr) or merging it.
+  Validate proposed findings against a GitHub pull request and draft or post authorized inline comments or an approval on the exact diff. Use only on request, such as "review and comment", "approve this PR", "PR에 리뷰 코멘트 달아줘", "승인 코멘트 남겨줘". NOT for preparing a PR (draft-pr) or merging it.
 ---
 
 # PR Review Comment
@@ -129,10 +129,11 @@ Review like a maintainer of a well-run open-source project, such as Go, Rust, Ku
 - **Say the consequence** for a user, operator, or the next change, when it is not already obvious.
 - **End with the fix**: the file, function, or value to change, or a `suggestion` block for a small line-level replacement. When the intent is unclear, ask a real question instead of asserting ("Should a soft-deleted record still appear in this audit history?").
 - **Keep it short.** One to three sentences, or two to three bullets when the chain has several steps. No essays, no restating the diff.
-- **Tone.** Direct and collegial in the repository's review language. In Korean, plain polite endings (`~해 주세요`, `~것 같습니다`, `~인가요?`). First person is fine ("I traced…", "제가 본 범위에서는"). When the author's stated reason holds, accept it; when you were wrong earlier, retract plainly.
+- **Tone.** Direct and collegial in the repository's review language. Before writing in Korean, read [Korean review voice](references/korean-review-voice.md). First person is fine ("I traced…", "제가 본 범위에서는"). When the author's stated reason holds, accept it; when you were wrong earlier, retract plainly.
 - **Severity by convention only.** An unprefixed comment is a must-fix; prefix optional ones with the repository's marker, such as `non-blocking:` or `nit:`. No bold severity labels, `Evidence:` headers, decoration tables, internal IDs, scores, or narration of the review method (subagents, verification passes, filtering).
 - **Cite in running text.** Link the doc section or code at the claim, SHA-pinned.
 - **Review body.** Open with one sentence that carries the verdict and the count of must-fix items ("Two things to fix before merge; the rest is optional."). Then numbered must-fix items that cannot be inline, then optional ones. Do not repeat inline comments or list what was checked and found fine; a single line is allowed when it answers the author's own question or gives the reader confidence in a risky area ("The permission checks on the new routes look right to me.").
+- **Approval body.** One line: the verdict, then only what the author has to know next, such as a commit you pushed to their branch or a follow-up, then thanks. Leave out the checks you ran, test counts, and a summary of the PR.
 
 Example inline comments:
 
@@ -142,12 +143,6 @@ The default branch already has `0012_add_index.sql`, so merging this adds a seco
 
 ```markdown
 non-blocking: `retries` is read once at startup, so changing it in the config file has no effect until restart. If live reload is intended, reading it inside `send()` would do it; otherwise a note in the config docs would save someone an hour.
-```
-
-The same comment in a Korean-language repository:
-
-```markdown
-기본 branch에 이미 `0012_add_index.sql`이 있어서 이 PR을 합치면 `0012`가 둘이 됩니다. 파일 이름이 달라 git은 충돌로 알리지 않고, CI는 branch 안에서만 migration을 돌려서 merge 뒤 migrator가 시작을 거부할 때 처음 드러납니다. 다음 빈 번호로 옮기고 이 번호를 적은 문서도 함께 고쳐 주세요.
 ```
 
 ## Replying To A Thread
