@@ -8,7 +8,7 @@ If the computed number shows the trap does not apply, write nothing about it.
 
 ## Rules
 
-- Report the paired difference with its interval. An unpaired test on shared items discards the precision that pairing gives for free. [Miller]
+- Report wins, losses, ties, and the paired difference; add its interval when the verdict turns on it. An unpaired test on shared items discards the precision that pairing gives for free. [Miller]
 - Never decide by interval overlap, in either direction. Overlapping per-system intervals can hide a clear paired difference, and the overlap rule is not a test with a known error rate. [Schenker and Gentleman, `evaluation-analysis`]
 - A claim-language table that reads overlapping intervals as "cannot distinguish" is wrong for paired designs; use the interval of the difference.
 - Wins, losses, and ties show whether a few units carry the mean difference. When five items carry most of a 3-point gain, say so beside the gain.
@@ -19,6 +19,6 @@ If the computed number shows the trap does not apply, write nothing about it.
 
 ## Chart
 
-The difference against a zero line, one row per comparison, with the interval and the number of pairs. Per-system levels, if shown beside it, carry a caption saying they do not support the comparison.
+The difference against a zero line, one row per comparison, with the number of pairs, and the interval when the verdict turns on it. Per-system levels, if shown beside it, carry a caption saying they do not support the comparison.
 
 See [sources](../sources.md).

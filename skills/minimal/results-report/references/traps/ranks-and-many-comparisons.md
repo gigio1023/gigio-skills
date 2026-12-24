@@ -15,6 +15,6 @@ If the computed number shows the trap does not apply, write nothing about it.
 
 ## Chart
 
-Sorted dots with intervals, unseparated groups marked, and a comparability marker per row.
+Sorted dots with unseparated groups marked and a comparability marker per row.
 
 See [sources](../sources.md).

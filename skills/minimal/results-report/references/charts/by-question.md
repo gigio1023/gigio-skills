@@ -1,15 +1,15 @@
 # Charts by Question
 
-Choose the form from the question the reader brings to the chart, then put on the chart what that question needs. Position on a common scale is read most accurately, so estimates go on aligned axes before color or area carry them. [Cleveland and McGill, Munzner]
+Use this table when the reader scans known metrics or `gigio-figures` is not installed. Choose the form from the question the reader brings to the chart, then put on the chart what that question needs. Position on a common scale is read most accurately, so estimates go on aligned axes before color or area carry them. [Cleveland and McGill, Munzner]
 
 | Reader question | Form | Must show |
 | --- | --- | --- |
-| Is A better than B on the same items? | Difference with its interval against a zero line | n, pairs, interval name |
-| What is each system's level? | Dots with intervals on one scale; % bars from zero when no interval is computed | n and K per row |
+| Is A better than B on the same items? | Paired difference against a zero line; interval only when the verdict turns on it | n and pairs |
+| What is each system's level? | % bars from zero, or one dot per run; point and range only when the claim rests on an interval | n and K per row |
 | Does a config meet a latency threshold? | Per-run dots on a log axis with the threshold line | Requests per run, failures |
 | What is the latency distribution? | ECDF or CCDF per config | Label the timed population and show errors and timeouts separately |
 | Where does load saturate? | Percentiles against offered load, with aligned throughput and error panels | Achieved against target rate; tail counts per step |
-| Is the gain worth the cost? | Score against cost, log cost axis, Pareto frontier | Intervals on both axes, spend per point |
+| Is the gain worth the cost? | Score against cost, log cost axis, Pareto frontier | Spend per point |
 | How do many systems rank? | Sorted dots with unseparated groups marked | Comparability per row |
 | How do factors interact? | Small multiples or a heatmap | n per cell |
 | What changed between versions? | Slope chart or dumbbell on shared items | The paired difference beside it |
@@ -27,6 +27,6 @@ Choose the form from the question the reader brings to the chart, then put on th
 - Every chart has its numbers in a table; the evidence table serves when it holds them.
 - A chart whose question no claim in the report asks is cut.
 
-The forms here are drawn with `gigio-figures` when installed: its point and range, evaluation comparison, score against cost, and before and after forms cover the common rows. Dashboard encodings, selections, and leaderboards are covered by `insight-dashboard` when available.
+Dashboard encodings, selections, and leaderboards are covered by `insight-dashboard` when available.
 
 See [sources](../sources.md).
