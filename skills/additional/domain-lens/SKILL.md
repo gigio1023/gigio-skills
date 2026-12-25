@@ -54,12 +54,18 @@ Deepen the task without making it bigger:
 
 Name 2 to 3 load-bearing constraints, confounders, or structural dependencies absent from the user's request that would quietly invalidate the work later.
 
-## 5. Actionable handoff (`quick` vs. `canon`)
+## 5. Actionable handoff and automatic persistence
 
-Choose the output scope requested by the user (default to **`quick`**):
+Always finish with a rewritten task prompt and one immediate first probe:
 
-- **`quick` (default, read-only)**: Rewrite the user's task prompt using the new vocabulary, raw starting material, and grounding check. Separate **reversible defaults** (ask the agent to prototype and recommend from observed results) from **hard-to-reverse commitments** (shared rules, data/save schemas, public interfaces, aesthetic/product direction—leave those choices for the user). End with **one immediate first probe** to run before reading any further, preventing analysis paralysis.
-- **`canon` (only when asked to persist the frame for a new domain or multi-session track)**: Deliver the `quick` output and persist a reusable one-page brief. If the repository already has a field guide, concept list, or research log, follow its existing location and format; otherwise propose a clean path (such as `docs/domain-brief-<topic>.md`). Never create or modify repository files in `quick` mode.
+- **Rewritten prompt**: rewrite the user's task using the new vocabulary, raw starting material, and grounding check. Separate **reversible defaults** (ask the agent to prototype and recommend from observed results) from **hard-to-reverse commitments** (shared rules, data/save schemas, public interfaces, aesthetic/product direction—leave those choices for the user).
+- **Immediate first probe**: end with **one concrete first check or probe** to run before reading any further, preventing analysis paralysis.
+
+Decide automatically whether to persist a reusable one-page domain brief—do not make the user pick a mode flag:
+
+- **Persist automatically** when the workspace is writable, the repository already maintains a clear knowledge or research home (such as a field guide, concept list, `Docs/Research/`, `docs/canon/`, or `STATE.md`), and this session introduces a genuinely new domain, recurring failure area, or multi-session track worth reusing. Follow the repository's existing location and format rather than creating a parallel silo, and report the exact saved path.
+- **Stay in chat (read-only)** when the ask is a one-off unblock, small task reframing, or runs in a read-only or non-project directory. If a writable project has no knowledge directory yet but the topic clearly spans multiple sessions, stay read-only and end with one proposed path (such as `docs/domain-brief-<topic>.md`) in case the user wants it saved.
+- Respect any explicit user instruction to save to a named path or skip file writes.
 
 See [worked examples and brief template](references/protocol-and-rubric.md) for both engineering and creative/interactive examples.
 
