@@ -1,0 +1,6 @@
+interface:
+  display_name: "Evaluation Audit"
+  short_description: "Independently review an evaluation, judge, or result and return a verdict"
+
+policy:
+  allow_implicit_invocation: false

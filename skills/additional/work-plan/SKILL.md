@@ -1,5 +1,6 @@
 ---
 name: work-plan
+disable-model-invocation: true
 description: >
   Write, revise, resume or review a persistent plan or project record only when asked to "write a plan file", "continue the plan", "review the work against the plan", "계획 파일 써줘" or "계획 이어서 해줘", NOT for one-off planning, session-handoff, design-doc or early discovery with interview.
 ---

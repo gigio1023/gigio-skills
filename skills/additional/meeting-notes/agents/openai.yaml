@@ -1,0 +1,6 @@
+interface:
+  display_name: "Meeting Notes"
+  short_description: "Turn a transcript or dictation into checked decisions and actions"
+
+policy:
+  allow_implicit_invocation: false

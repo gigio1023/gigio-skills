@@ -13,6 +13,8 @@ Required for any security, offensive, privacy, or AI-safety claim (Herley & van 
 
 **Instant-reject traps:** Strawman/toy adversaries; waving away load-bearing adaptive attacks or side channels as "out of scope"; treating probabilistic prompt filters or guardrails as hard security boundaries (apply structural containment such as the *Rule of Two*: never combine untrusted inputs, sensitive data access, and external state-changing actions in one unisolated agent session).
 
+**AI-system operational failure-mode scan** (check alongside adversarial threat models): silent upstream context/revision loss, untrusted data treated as instructions across tool boundaries, partial completion or duplicate retries mutating state, hidden dataset/distribution skew, and uncalibrated automated graders masking rare-class failures.
+
 ## Venue Clash Matrix: AI Venues vs. Top-4 Security Venues vs. IEEE SaTML
 
 Choose the target venue *from the nature of the contribution*, not retroactively after failing elsewhere.

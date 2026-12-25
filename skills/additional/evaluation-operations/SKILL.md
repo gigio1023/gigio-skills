@@ -1,12 +1,14 @@
 ---
 name: evaluation-operations
+disable-model-invocation: true
 description: >
   Reconstruct the state of evaluation or training campaigns from project
-  records and, on request, resume or monitor approved runs. Use for
-  "which runs finished", "resume the sweep", "캠페인 상태 확인해줘" or
-  "ablation 이어서 돌려줘". NOT for designing criteria (evaluation-design),
-  interpreting scores (evaluation-analysis), independent readiness
-  decisions (evaluation-audit) or recovering one training run (ml-experiment).
+  records and, on request, resume or monitor approved runs. Use only on
+  request for "which runs finished", "resume the sweep", "캠페인 상태 확인해줘"
+  or "ablation 이어서 돌려줘". NOT for designing criteria (evaluation-design),
+  interpreting scores (evaluation-analysis), independent readiness decisions
+  (evaluation-audit), status summary alone (work-status), spot preemption
+  control (spot-gpu-evaluation) or recovering one training run (ml-experiment).
 ---
 
 # Evaluation Operations
@@ -33,7 +35,7 @@ Do not invent a universal record shape or make a second registry. If an authoriz
 
 ## Reconcile facts, not optimistic labels
 
-Reconcile current live handles, jobs, processes, and logs with durable attempts and raw outputs. Preserve disagreements and name the evidence for each side. Treat an agent or worker report as a lead to reconcile, not proof of completed inference or a validated result. A lost handle or stale process identifier is not proof that work stopped; check an available scheduler, runtime, log, or project-defined recovery record before retrying. Never launch a duplicate merely because a handle is unavailable.
+Reconcile current live handles, jobs, processes, and logs with durable attempts and raw outputs. Preserve disagreements and name the evidence for each side. Treat any builder-written `run-gate.md`, probe receipt, or same-agent worker summary as an untrusted self-attestation and lead to reconcile against raw outputs, logs, and scheduler records—never as proof of completed inference, valid grading, or readiness. A lost handle or stale process identifier is not proof that work stopped; check an available scheduler, runtime, log, or project-defined recovery record before retrying. Never launch a duplicate merely because a handle is unavailable.
 
 Keep these facts distinct even if a local project displays them under one status field:
 
@@ -54,17 +56,17 @@ For each observed attempt, retain enough project-defined provenance to distingui
 
 Keep historical attempts, including incomplete, failed, and excluded work, with their reasons, raw-output lineage, denominators, and conditions under the project's retention and access rules. Preservation is not indefinite permission to retain private raw content. Do not overwrite an earlier score when rescoring. Create or request the project's linked derived result so the new scorer version and input lineage point back to the original raw attempt while permitted earlier records remain inspectable. Mark expired or unavailable evidence and its effect on verification honestly; do not silently delete records or recreate missing evidence. Read [attempts, results, and rescoring](references/attempts-and-result-lineage.md) when reconstructing provenance, judging sufficiency, or choosing among resume, rescore, and rerun.
 
-Do not infer that gold labels were inaccessible or leakage-free from a record's appearance. Check the project's stated separation and access boundaries before making a comparability claim.
+Do not infer that gold labels or scoring code were inaccessible or leakage-free from a record's appearance. Before making a comparability claim, verify the project's host-isolated, read-only evaluator boundary (confirming scorer code, ground truth, and held-out splits were inaccessible to the system under test and any tuning agent).
 
 ## Comparable results and candidate cases
 
-Before pooling runs, match case versions, sampling units, repetitions, scoring rules, inclusion criteria and execution budgets. Keep differing conditions separate unless the comparison explicitly accounts for them. Reconcile requests, completed answers, valid grades and missing outcomes by case ID. A retry belongs to its original request unless the design counts it as another sample.
+Before pooling runs, match case versions, sampling units, repetitions, scoring rules, inclusion criteria and execution budgets. Keep differing conditions separate unless the comparison explicitly accounts for them. Reconcile requests, completed answers, valid grades and missing outcomes by case ID. A retry belongs to its original request unless the design counts it as another sample; never pool unequal `K` or silent retries into `pass@k` or `pass^k` calculations.
 
 When asked to curate a regression case, keep the minimum authorized, de-identified context, the observed behavior, a possible expectation and its review status in the project’s existing records. An edit may reflect preference, new information or a correction. Mark the reason unknown until supported. Keep any source mapping in restricted storage. Curation alone grants no permission to upload data, train on it, change the system or count the case as an independent holdout.
 
 ## Move only authorized ready work
 
-When execution is requested, first re-anchor to the latest approved priorities, including any user change made while work was already running. Before claiming or dispatching a ready item, check its current prerequisites, configured target and resource limits, budget, and project-defined ownership mechanism. Use an existing claim, lease, reservation, or verified owner to prevent duplicate workers. For simple serial work, a verified single current owner is sufficient; do not require a bespoke lease system. If a small durable task record is needed and the operation authorizes it, create it through the project's normal practice rather than making a parallel registry.
+When execution is requested, first re-anchor to the latest approved priorities, including any user change made while work was already running. Before dispatching any paid or full-matrix run, verify that the campaign's `run-gate.md` exists at the current revision with `verdict: go` (reconciled against its underlying probe logs, never trusted on a same-agent summary alone); if missing or not `go`, stop and report the missing gate instead of dispatching. Before claiming or dispatching a ready item, check its current prerequisites, configured target and resource limits, budget, and project-defined ownership mechanism. Use an existing claim, lease, reservation, or verified owner to prevent duplicate workers. For simple serial work, a verified single current owner is sufficient; do not require a bespoke lease system. If a small durable task record is needed and the operation authorizes it, create it through the project's normal practice rather than making a parallel registry.
 
 An unrelated failure should not stall independent approved work. Preserve the failed attempt, isolate its cause, route its blocker to the responsible source, and continue other ready items only within the authorization and limits above. Bound non-idempotent actions. After a repeated deterministic failure, stop retrying and report the smallest missing input, correction, or authority that would change the outcome.
 

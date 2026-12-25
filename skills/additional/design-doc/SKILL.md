@@ -1,14 +1,15 @@
 ---
 name: design-doc
+disable-model-invocation: true
 description: >
-  Record or revise a chosen design and the evidence behind it for "write a design doc", "update the ADR", "설계 문서 써줘" or "설계 결정 기록 갱신해줘", NOT for choosing a concept with design-exploration, challenging an idea with idea-critique or scheduling work with work-plan.
+  Record or revise a chosen design and the evidence behind it for "write a design doc", "update the ADR", "설계 문서 써줘" or "설계 결정 기록 갱신해줘", NOT for choosing a concept (design-exploration), challenging an idea (idea-critique or review-panel, manual-only) or scheduling work (work-plan).
 ---
 
 # Design record
 
 For a single decision, find the relevant architecture decision record and update it in place. If the project treats approved records as immutable, link a successor under its established convention. Keep one authoritative history. A cache expiration change can fit in a paragraph recording the policy, the stale reads it addresses, its cost and the reason for choosing it. Do not create a second log or an experiment queue for it.
 
-Use a longer design document when several interfaces, alternatives or teams must agree. Follow the project's template or adapt [the design outline](assets/design-doc.template.md). Include only sections the decision needs. Link existing decisions and the relevant revision of the code. State the user-visible outcome, the selected mechanism, dependencies, alternatives that could change the choice and any unresolved questions. Mark proposals separately from accepted commitments. Preserve the status and constraints of an existing record.
+Use a longer design document when several interfaces, alternatives or teams must agree. When cause-and-effect or evaluation criteria are still open, run a cheap discriminating Speed-1 probe (`design-exploration`) before locking an upfront design document. Follow the project's template or adapt [the design outline](assets/design-doc.template.md). Include only sections the decision needs. Link existing decisions and the relevant revision of the code. State the user-visible outcome, the selected mechanism, dependencies, alternatives that could change the choice and any unresolved questions. Mark proposals separately from accepted commitments. Preserve the status and constraints of an existing record.
 
 ## Model and agent designs
 

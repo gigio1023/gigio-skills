@@ -13,21 +13,21 @@ An earlier evaluation run logged 38 requests per second for the same classifier 
 - **Environment:** staging cluster; one replica on one dedicated 24 GB GPU, 8 vCPU, 32 GB RAM; inference server 2.4.1 with dynamic batching (max batch 32, max queue delay 5 ms); 350M-parameter encoder classifier in FP16 at model revision `a1b2c3d`; service revision `4e5f6a7`; no response cache.
 - **Workload:** 120,000 inputs sampled from one week of request logs, used under the service's data-handling rules. Input length median 180 tokens, p90 900 tokens, truncated at 2,048; 12% of inputs exceed 512 tokens. Each step draws a fresh random sample from the pool. Open-loop arrivals at a fixed rate, because callers are independent upstream services.
 - **Not represented:** the API gateway and its authentication (requests went to the internal endpoint), client retries, cold starts, autoscaling, more than one replica, and the year-end mix, in which long documents are about twice as common.
-- **Method:** k6 `constant-arrival-rate` executor, one scenario per step, from a separate host in the same zone. Steps of 50 to 300 requests per second, plus 225 added around the bend. Each step held 5 minutes with the first 60 seconds discarded. Client timeout 5 s, retries off.
+- **Method:** k6 `constant-arrival-rate` executor, one scenario per step, from a dedicated remote generator host in the same network zone (never from a local laptop). Single run (`K = 1`) per step; steps of 50 to 300 requests per second, plus 225 added around the bend. Each step held 5 minutes with the first 60 seconds discarded (240 s steady window: `n >= 12,000` timed successes per step, giving nominal p99 tail `n * (1 - 0.99) >= 120 >= 10`). Client timeout 5 s, retries off.
 
-## Step table (logged mix)
+## Step table (logged mix, `K = 1` run per step)
 
-| Target (req/s) | Sent (req/s) | Successful (req/s) | p50 (ms) | p95 (ms) | p99 (ms) | Errors | GPU util | Queue depth p95 |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 50 | 50 | 50.0 | 21 | 48 | 71 | 0.00% | 18% | 1 |
-| 100 | 100 | 100.0 | 23 | 55 | 84 | 0.00% | 35% | 2 |
-| 150 | 150 | 150.0 | 27 | 68 | 105 | 0.00% | 54% | 4 |
-| 200 | 200 | 200.0 | 34 | 96 | 148 | 0.01% | 72% | 9 |
-| 225 | 225 | 225.0 | 41 | 138 | 260 | 0.02% | 81% | 17 |
-| 250 | 250 | 249.9 | 61 | 212 | 410 | 0.05% | 91% | 38 |
-| 300 | 300 | 293.1 | 840 | 2,900 | 4,700 | 2.30% | 97% | 220 |
+| Target (req/s) | Sent (req/s) | Successful (req/s) | SLO goodput (req/s) | Success-only p50 / p95 / p99 (ms) | Errors | Missed 150 ms deadline (`k / A`) | GPU util | Queue depth p95 |
+|---:|---:|---:|---:|---|---:|---:|---:|---:|
+| 50 | 50 | 50.0 | 49.9 | 21 / 48 / 71 | 0.00% | 18 / 12,000 (0.15%) | 18% | 1 |
+| 100 | 100 | 100.0 | 99.8 | 23 / 55 / 84 | 0.00% | 48 / 24,000 (0.20%) | 35% | 2 |
+| 150 | 150 | 150.0 | 149.3 | 27 / 68 / 105 | 0.00% | 162 / 36,000 (0.45%) | 54% | 4 |
+| 200 | 200 | 200.0 | 198.1 | 34 / 96 / 148 | 0.01% | 456 / 48,000 (0.95%) | 72% | 9 |
+| 225 | 225 | 225.0 | 216.9 | 41 / 138 / 260 | 0.02% | 1,944 / 54,000 (3.60%) | 81% | 17 |
+| 250 | 250 | 249.9 | 223.0 | 61 / 212 / 410 | 0.05% | 6,480 / 60,000 (10.80%) | 91% | 38 |
+| 300 | 300 | 293.1 | 48.0 | 840 / 2,900 / 4,700 | 2.30% | 60,480 / 72,000 (84.00%) | 97% | 220 |
 
-Each row follows the requests sent during the measurement window to completion or timeout. Successful requests per second equal successful responses from that cohort divided by the observation duration, rounded to one decimal place. At 300 requests per second the errors are timeouts and the percentiles cover successful responses only, so the real tail at that step is worse than the table shows.
+Each row follows the requests sent during the 240 s steady window to completion or timeout (`n * (1 - 0.99) >= 120 >= 10` at every step). Success-only percentiles cover timed successes (`n`) only and are reported separately from the all-attempt missed-deadline rate `k / A` (counting timeouts, errors, and late successes > 150 ms once each against all `A` eligible attempts). SLO goodput counts requests per second succeeding within the 150 ms budget. For a streaming LLM endpoint, add TTFT, ITL/TPOT p95/p99, and KV-cache preemption counts alongside queue depth. At 300 req/s the errors are timeouts and success-only percentiles omit those timed-out requests, while `k / A` captures both timeouts and late completions.
 
 Generator checks: `dropped_iterations` was 0 at every step, generator CPU peaked at 22%, and the round trip to the service was 0.4 ms. GPU utilization and queue depth climb alongside latency. This suggests a server-side limit, but the measurements do not isolate a cause.
 
@@ -43,13 +43,16 @@ Separate runs used short and long inputs from the same source. The step ranges w
 
 ## Conclusion
 
-One replica in this staging environment meets p95 at most 150 ms with errors below 0.1% up to 225 requests per second of the logged mix. Latency bends between 225 and 250 requests per second while the generator and network stay well below their limits. Planning at 200 requests per second per replica leaves room for bursts above the mean rate, so a 520 requests per second peak needs three replicas, provided replicas scale linearly behind the load balancer.
+**Observed in one run (`K = 1`):** one replica in this staging environment stayed under p95 150 ms with errors below 0.1% up to 225 requests per second of the logged mix (missed 150 ms deadline 3.60%, SLO goodput 216.9 req/s). Latency bends between 225 and 250 requests per second while the remote generator and network stay well below their limits. Because each step ran once (`K = 1`), this single run cannot demonstrate sustained capacity; establishing **"held in every run"** requires repeating the target step across `K >= 3` independent runs.
 
-Linear scaling, gateway latency and capacity under the year-end mix remain unmeasured. The split runs show that long inputs cost several times more than short ones, so a mix with twice the long share needs its own run rather than an estimate from this table.
+**Derived estimate (not measured):** planning at 200 requests per second per replica leaves headroom above the mean rate, giving a **`derived`** estimate of three replicas for a 520 requests per second peak under an unmeasured linear-scaling assumption behind the load balancer.
+
+Linear scaling, multi-run stability (`K >= 3`), gateway latency and capacity under the year-end mix remain unmeasured. The split runs show that long inputs cost several times more than short ones, so a mix with twice the long share needs its own run rather than an estimate from this table.
 
 ## Next tests
 
-- Three replicas behind the load balancer, stepping from 450 to 700 requests per second with the same workload.
+- Repeat the 200 and 225 req/s single-replica steps for `K >= 3` independent runs to verify run-to-run stability.
+- Three replicas behind the load balancer, stepping from 450 to 700 requests per second with the same workload, to replace the `derived` scaling estimate with measured multi-replica capacity.
 - The year-end mix, built from last year's logs for that period.
 - A comparison of max batch 32 and 64 under this workload, changing nothing else, if the team wants more per-replica headroom.
 

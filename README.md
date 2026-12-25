@@ -2,7 +2,7 @@
 
 [![skills.sh](https://skills.sh/b/gigio1023/gigio-skills)](https://skills.sh/gigio1023/gigio-skills)
 
-54 [Agent Skills](https://agentskills.io/) for software engineering, AI research, evaluation, writing, and figures. Choose the skills that help with the decision at hand. Each package has its own `SKILL.md` and can load supporting material as needed.
+56 [Agent Skills](https://agentskills.io/) for software engineering, AI research, LLM/VLM training, evaluation, papers, writing, and figures. Choose the skills that help with the decision at hand. Each package has its own `SKILL.md` and can load supporting material as needed.
 
 [Install sets](#install-sets) · [Install](#install) · [Where to start](#where-to-start) · [Skill catalog](#skill-catalog) · [Migration](docs/migration.md) · [Related repositories](#related-repositories) · [Development](#development)
 
@@ -10,8 +10,8 @@
 
 | Install set | Skills | Scope |
 | --- | ---: | --- |
-| [Minimal](skills/minimal/) | 14 | Nine general skills and five for AI engineering and research |
-| [Additional](skills/additional/) | 40 | Optional methods, publishing workflows, and integrations |
+| [Minimal](skills/minimal/) | 15 | Nine general skills and six for AI engineering, training, and research |
+| [Additional](skills/additional/) | 41 | Optional methods, paper pipeline, publishing workflows, and integrations |
 
 The recommended default is the minimal set. Either group within it also works independently. Installation makes a skill available. Its description, invocation settings, and the request determine when it runs.
 
@@ -29,15 +29,15 @@ npx --yes skills@1.10.1 add 'gigio1023/gigio-skills#main' \
     clear-writing gigio-figures results-report
 ```
 
-### AI skills only (5)
+### AI skills only (6)
 
 ```bash
 npx --yes skills@1.12.2 add 'gigio1023/gigio-skills#main' \
   --agent claude-code codex cursor --global --yes \
-  --skill research-framing design-exploration literature-research evaluation-design ml-experiment
+  --skill research-framing design-exploration literature-research evaluation-design ml-experiment llm-training
 ```
 
-### Full minimal set (14)
+### Full minimal set (15)
 
 ```bash
 npx --yes skills@1.12.2 add 'gigio1023/gigio-skills#main' \
@@ -45,7 +45,7 @@ npx --yes skills@1.12.2 add 'gigio1023/gigio-skills#main' \
   --skill coding-standards bug-diagnosis orchestrate-subagents \
     internal-source-research read-agent-sessions session-handoff \
     clear-writing gigio-figures results-report \
-    research-framing design-exploration literature-research evaluation-design ml-experiment
+    research-framing design-exploration literature-research evaluation-design ml-experiment llm-training
 ```
 
 ### Optional skills and inventory
@@ -92,7 +92,8 @@ For an in-place update of a tracked skill, use its name, for example `npx --yes 
 | [research-framing](skills/minimal/research-framing/) | minimal | Frame AI or security problems with Heilmeier, 6-element threat models, Steinhardt de-risking probes, and a 10-flag research-theater audit |
 | [literature-research](skills/minimal/literature-research/) | minimal | Run targeted Keshav 3-pass reading, concept-centric matrices, code forensics, and scoop checks without brute-force paper scraping |
 | [evaluation-design](skills/minimal/evaluation-design/) | minimal | Design cases, criteria, adaptive security evaluations, confounder audits, and refuting-verifier gates |
-| [ml-experiment](skills/minimal/ml-experiment/) | minimal | Run Explore/Understand/Confirm experiments with defensive sanity checks, immutable evaluators, error taxonomies, and Lakatos checks |
+| [ml-experiment](skills/minimal/ml-experiment/) | minimal | Design or interpret ablations, reproductions, and standalone serving comparisons with defensive checks and Lakatos reviews |
+| [llm-training](skills/minimal/llm-training/) | minimal | Debug, configure, and preflight LLM/VLM weight updates across SFT, LoRA, DPO, GRPO, RLVR, packing, distributed stability, and train–inference parity |
 
 ### Design and evaluation
 
@@ -111,9 +112,10 @@ For an in-place update of a tracked skill, use its name, for example `npx --yes 
 | Skill | Install set | Purpose |
 | --- | --- | --- |
 | [credo-taste](skills/additional/credo-taste/) | additional | Choose a research direction or judge whether a result could become a paper when invoked by name |
-| [credo-paper-plan](skills/additional/credo-paper-plan/) | additional | Plan a paper's argument, claim-evidence map, prior work, and figures, or a reply to peer reviews |
-| [credo-journal](skills/additional/credo-journal/) | additional | Record research ideas, predictions, and hindsight when invoked by name |
-| [credo-release](skills/additional/credo-release/) | additional | Check a paper before submission or release |
+| [credo-paper-plan](skills/additional/credo-paper-plan/) | additional | Plan a paper's argument, Claim-Evidence Map, multi-venue threat/eval slots, figures, 5-reviewer critique, post-rejection triage, and rebuttals (`manual-only`) |
+| [paper-writing](skills/additional/paper-writing/) | additional | Draft and claim-calibrate academic paper sections in LaTeX or Markdown from a Claim-Evidence Map with draft linting (`manual-only`) |
+| [credo-journal](skills/additional/credo-journal/) | additional | Record research ideas, predictions, and hindsight when invoked by name (`manual-only`) |
+| [credo-release](skills/additional/credo-release/) | additional | Run pre-submission, camera-ready, and arXiv checks across 7-surface numerical drift, `.bib`/DOI hygiene, anonymity, floats, and PDF fonts (`manual-only`) |
 
 ### Planning and project context
 
@@ -192,7 +194,7 @@ Inspect a checkout without creating a tracked install:
 npx --yes skills@1.10.1 add . --list
 ```
 
-Before publishing, check that each `SKILL.md` name matches its folder, every referenced path exists, the catalog points to the right skill, `python3 tools/check_skills.py` passes, and the listing finds 53 unique names.
+Before publishing, check that each `SKILL.md` name matches its folder, every referenced path exists, the catalog points to the right skill, `python3 tools/check_skills.py` passes, and the listing finds 56 unique names.
 
 | Topic | Document |
 | --- | --- |

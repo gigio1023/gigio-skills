@@ -1,7 +1,7 @@
 ---
 name: results-report
 description: >
-  Write or review a report from measured model or agent evaluations, load tests or cost data, including GPU and replica estimates. Use for "analyze these results", "size this workload", "결과 보고서 써줘", "GPU 몇 장 필요한지 정리해줘" or "용량 산정해줘". NOT for running a load test (load-testing), a release decision (evaluation-audit) or prose-only edits (clear-writing).
+  Write or review reports from evals, load tests or cost/GPU sizing. Use for "analyze these results", "size this workload", "결과 보고서 써줘", "GPU 몇 장", "용량 산정해줘". NOT for per-sample statistical checks (evaluation-analysis), running load tests (load-testing), verdicts (evaluation-audit) or prose edits (clear-writing).
 ---
 
 # Results Report

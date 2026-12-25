@@ -1,0 +1,6 @@
+interface:
+  display_name: "Paper Writing"
+  short_description: "Draft paper sections and calibrate claims to evidence"
+
+policy:
+  allow_implicit_invocation: false

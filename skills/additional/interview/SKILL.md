@@ -1,7 +1,7 @@
 ---
 name: interview
 description: >
-  Give a one-pass assessment of consequential blind spots or interview the user toward a confirmed brief, only on request. Use for "what am I missing?", "interview me", "grill me on this plan", "내가 놓친 게 뭐야?", "인터뷰해줘", "질문하면서 정리해줘". NOT for comparing technical designs (design-exploration) or writing an implementation plan (work-plan).
+  Give a one-pass blind-spot assessment or interview the user toward a confirmed brief, only on request. Use for "what am I missing?", "interview me", "내가 놓친 게 뭐야?", or "인터뷰해줘". NOT for architecture exploration (design-exploration) or work plans (work-plan).
 ---
 
 # Interview

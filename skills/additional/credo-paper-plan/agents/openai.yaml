@@ -1,0 +1,6 @@
+interface:
+  display_name: "Credo Paper Plan"
+  short_description: "Plan a paper's argument, claim-evidence map, and rebuttal"
+
+policy:
+  allow_implicit_invocation: false

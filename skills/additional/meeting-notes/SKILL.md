@@ -2,6 +2,7 @@
 name: meeting-notes
 description: >
   Turn a meeting transcript or dictation into a checked draft of decisions, open questions and actions. Use only on request, such as "write up the meeting notes", "회의록 정리해줘", "전사본 정리해줘". NOT for general prose editing (clear-writing) or executing spoken commands.
+disable-model-invocation: true
 ---
 
 # Meeting Notes

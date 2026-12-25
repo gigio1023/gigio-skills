@@ -1,0 +1,35 @@
+% latex_figure_helpers.tex — Lightweight MIT drafting placeholders for paper-writing
+% Palette synced to gigio-figures v3.1 (skills/minimal/gigio-figures/assets/tokens.json).
+% Usage: \input{latex_figure_helpers} during early drafting; REMOVE all \figplaceholder
+% and \FigPlan calls before final submission (credo-release check_tex.py flags leftovers).
+\RequirePackage{xcolor}
+
+% gigio-figures v3.1 light/paper mode palette tokens
+\definecolor{gigioBlue}{HTML}{235796}
+\definecolor{gigioGreen}{HTML}{2D8A68}
+\definecolor{gigioPlum}{HTML}{8C4A7E}
+\definecolor{gigioAccent}{HTML}{B4532A}
+\definecolor{gigioNeutral}{HTML}{8B93A1}
+\definecolor{gigioCanvas}{HTML}{F4F5F7}
+
+% \figplaceholder{width}{height} — Framed draft box sized to exact column/full print width
+% Examples: \figplaceholder{\linewidth}{2.2in}  or  \figplaceholder{3.25in}{1.8in}
+\newcommand{\figplaceholder}[2]{%
+  \fcolorbox{gigioNeutral}{gigioCanvas}{%
+    \parbox[c][#2][c]{#1}{%
+      \centering\sffamily\footnotesize\color{gigioBlue}%
+      \textbf{[FIGURE PLACEHOLDER]}\\[3pt]
+      \color{gigioNeutral}Target size: #1 $\times$ #2 \;|\; Replace with gigio-figures \texttt{mode="paper"} PDF%
+    }%
+  }%
+}
+
+% \FigPlan{brief} — Inline storyboard note recording question, encoding, and palette intent
+\newcommand{\FigPlan}[1]{%
+  \par\noindent\fcolorbox{gigioAccent}{gigioCanvas}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+      \sffamily\footnotesize\color{gigioAccent}\textbf{Figure Plan: }%
+      \color{black}#1%
+    }%
+  }\par
+}

@@ -1,13 +1,7 @@
 ---
 name: design-exploration
 description: >
-  Explore technical directions for an open system, model, or agent design and
-  show which observations would change the choice. Use for "how could we
-  build this", "compare architectures", "what would you try first", "설계 방향
-  탐색", "하네스 구조를 어떻게 잡을까", or "기술적으로 어디부터 바꿀까".
-  NOT for reviewing one claim (idea-critique), a literature survey alone
-  (literature-research), committing resources (praxis-direction), or writing
-  up an agreed architecture (design-doc).
+  Explore technical directions for open system, model, or agent designs and what observations change the choice. Use for "how could we build this", "compare architectures", "설계 방향 탐색", "하네스 구조". NOT for claim critique (idea-critique/review-panel), surveys (literature-research) or agreed specs (design-doc).
 ---
 
 # Design Exploration

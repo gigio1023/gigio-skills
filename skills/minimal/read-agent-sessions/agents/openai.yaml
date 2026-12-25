@@ -1,0 +1,6 @@
+interface:
+  display_name: "Read Agent Sessions"
+  short_description: "Locate and inspect prior Codex, Claude Code, Zcode, or Hermes sessions"
+
+policy:
+  allow_implicit_invocation: false

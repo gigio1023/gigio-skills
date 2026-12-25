@@ -1,7 +1,7 @@
 ---
 name: research-framing
 description: >
-  Frame an AI or security research problem, choose venue and threat model, order de-risking probes by failure rate, and audit active tracks for research theater or suspected slop before spending weeks building. Use for "frame this research", "is this worth a paper?", "what should I test first?", "threat model", "check for research theater", "연구 방향 잡아줘", "이 주제로 논문 될까?", "뭐부터 검증할까?", "위협 모델 잡아줘", "이 방법이 AI slop인지 판단해줘". NOT for reading papers or checking prior art (literature-research), designing detailed rubrics or adaptive eval suites (evaluation-design), or running experiments (ml-experiment).
+  Frame an AI or security research problem, threat model, venue, and failure-rate de-risking plan, or audit tracks for research theater. Use for "frame this research", "threat model", "연구 방향 잡아줘", "위협 모델", or "뭐부터 검증할까". NOT for prior art (literature-research), eval suites (evaluation-design), or experiments (ml-experiment).
 ---
 
 # Research Framing

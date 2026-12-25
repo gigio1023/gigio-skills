@@ -22,8 +22,8 @@ Lowering the sampling temperature to reduce noise changes the system under test 
 
 - Use the t critical value with C-1 degrees of freedom; with 10 clusters it is 2.26 rather than 1.96. Inspect's `ci()` does the same for clustered intervals.
 - A cluster bootstrap resamples whole clusters with replacement and takes percentiles. It helps with skewed differences, but in Bowyer et al.'s clustered simulations neither the clustered CLT nor the cluster bootstrap reached nominal coverage at small sizes; only a Bayesian model of the clusters did (Bowyer et al. 2025, section 3 and Figure 3). Treat t(C-1) and the bootstrap as approximate and say how many clusters they rest on.
-- For independent binary items with one sample each and fewer than a few hundred items, the CLT interval under-covers; use the Wilson score interval or a Beta posterior instead (Bowyer et al. 2025, section 3.1). Inspect provides `ci_wilson`.
-- With fewer than about five clusters no interval for the mean is trustworthy; report per-cluster results.
+- For independent binary items with one sample each (`K = 1`), the CLT interval under-covers and can overshoot `[0, 1]` or collapse to zero width at 0% or 100%; `eval_compare.py` uses the Wilson score interval automatically in this case (Bowyer et al. 2025, section 3.1; Inspect `ci_wilson`).
+- With fewer than six clusters (`C < 6`), even an exact two-sided cluster sign-flip test cannot reach 0.05 (`2^(1-5) = 0.0625`), and `t(C-1)` or bootstrap intervals are approximate; report per-cluster results alongside any summary.
 
 ## Paired comparison
 
@@ -35,7 +35,7 @@ Lowering the sampling temperature to reduce noise changes the system under test 
 
 ## Noise split
 
-- By the law of total variance, the variance of the per-item difference is data variance (item to item) plus prediction variance (sample to sample within an item). Estimate prediction variance as the mean over items of var_A/k_A + var_B/k_B from each item's sample variances; data variance is the remainder (Wang 2025).
+- By the law of total variance, the variance of the per-item difference is data variance (item to item) plus prediction variance (sample to sample within an item). Compute both total variance and prediction variance (`var_A/k_A + var_B/k_B`) on the exact same shared subset of items with `K >= 2` in both models; data variance is the remainder (Wang 2025). Never silently clamp a negative data variance or a prediction share above 100%.
 - Wang reports that paired prediction noise usually exceeds paired data noise, so averaging more samples per item often buys more precision than expected. A high prediction share argues for more samples per item; a high data share argues for more items, the only remedy for data noise.
 - An estimate at or below zero leaves between-item variance unresolved at this sample size. It cannot establish that the true variance is zero.
 - As a rough check, Wang finds that SE(A - B) is close to sqrt(p(1-p)/N) for many evals, with p the accuracy of A and N items. A measured paired clustered value far from it deserves a look at the grain.

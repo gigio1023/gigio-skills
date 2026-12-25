@@ -1,7 +1,7 @@
 ---
 name: gigio-figures
 description: >-
-  Design, draw, redraw or check charts, result figures, paper figures, timelines, system views and interactive explainers for reports, Notion pages, papers, slides and HTML. Use before writing plotting, SVG or HTML figure code, and for "chart these results", "make this look like a paper figure", "show how this works inside", "이 결과를 차트로 보여줘", "논문 figure처럼 그려줘", "차트가 복잡해", "그래프 한글 깨져", "시스템 내부를 보여줘" or "보고서 그림을 다시 그려줘". NOT for deciding what the data supports (results-report) or laying out a page (write-notion).
+  Design, draw, redraw, or audit charts, paper figures, timelines, system diagrams, and interactive explainers for reports, Notion, papers, and slides. Use before writing plot/SVG/HTML figure code, or for "차트 그려줘", "논문 figure", "그래프 한글 깨져". NOT for data claims (results-report) or Notion layout (write-notion).
 ---
 
 # Gigio Figures

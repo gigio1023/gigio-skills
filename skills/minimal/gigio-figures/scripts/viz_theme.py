@@ -144,6 +144,8 @@ def use(
             "axes.unicode_minus": False,
             "text.parse_math": False,
             "svg.fonttype": "none",
+            "pdf.fonttype": 42,
+            "ps.fonttype": 42,
         }
     )
     resolved_colors = dict(colors or {})

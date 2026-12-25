@@ -1,7 +1,11 @@
 ---
 name: literature-research
 description: >
-  Investigate papers, prior art, and implementation records using targeted Keshav 3-pass reading, concept-centric matrices, code forensics, and scoop checks. Use for "read this paper", "check prior art", "scoop check", "survey models or datasets", "what changed their minds", "논문 읽어줘", "비슷한 선행연구", "스쿱 체크", "연구 사례와 실패 기록", or "접근법 조사". NOT for choosing a research problem or threat model (research-framing), choosing a system architecture (design-exploration), or running experiments (ml-experiment).
+  Investigate papers, prior art, and code records via Keshav 3-pass reading,
+  concept matrices, code forensics, and scoop checks. Use for "read this
+  paper", "check prior art", "scoop check", "논문 읽어줘", "선행연구", or
+  "스쿱 체크". NOT for problem/threat framing (research-framing), architecture
+  (design-exploration), or experiments (ml-experiment).
 ---
 
 # Literature Research
@@ -26,7 +30,7 @@ See [Keshav 3-pass and concept matrix](references/keshav-and-matrix.md) for the 
 
 ## 2. Prior-art & scoop check
 
-Separate the problem, core mechanism, threat model, and operating assumptions before searching. Query both field terms and label-stripped descriptions of the operation in adjacent fields, plus backward and forward citation snowballing from 3-5 seed papers. Compare the closest 3-5 matches side by side on overlap, remaining delta, and unexplained observations. Never treat "no search hits" as proof of novelty; report search scope, date, and gaps.
+Separate the problem, core mechanism, threat model, and operating assumptions before searching. Query both field terms and label-stripped descriptions of the operation in adjacent fields, plus backward and forward citation snowballing from 3-5 seed papers. Compare the closest 3-5 matches side by side on overlap, remaining delta, and unexplained observations. Never treat "no search hits" as proof of novelty; report search scope, date, and gaps. See [multi-API search and scoop sweep](references/api-search-and-scoop-sweep.md) for arXiv/DBLP/OpenAlex/OpenReview/GitHub sweep and deduplication hygiene.
 
 ## 3. Mechanism maps, case studies & open models
 

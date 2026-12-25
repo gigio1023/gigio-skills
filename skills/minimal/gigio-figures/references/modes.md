@@ -8,7 +8,7 @@ All mode defaults, colors, font stacks and destination widths live in [tokens.js
 | --- | --- | --- | --- | --- |
 | `editorial` | `#FAF9F5` warm paper (or `#FFFFFF`) | Sans (`Pretendard` / `Noto Sans CJK KR`) | Title, 1-line reading key and condition footer inside image | Note above 45 text elements |
 | `dark` | `#141413` charcoal (`#1D1D1A` elevated) | Sans (`Pretendard` / `Noto Sans CJK KR`) | Title, 1-line reading key and condition footer inside image; inverted bright-mark entity tokens | Note above 45 text elements |
-| `paper` | `#FFFFFF` white | Serif (`STIX Two Text` / `Times New Roman` / `Noto Serif CJK KR`) | Numbered caption on page; only data, labels and axes inside image (`viz_theme.paper_grid` + `pdf=True`) | Note above 25 text elements |
+| `paper` | `#FFFFFF` white | Serif (`STIX Two Text` / `Times New Roman` / `Noto Serif CJK KR`) | Numbered caption on page; only data, labels and axes inside image (`viz_theme.paper_grid` + `pdf=True`; sets `pdf.fonttype: 42` and `ps.fonttype: 42`) | Note above 25 text elements |
 | `explorer` | Inherits `editorial` | Sans | Interactive HTML grounded in recorded values; phone-ready at `390 px` | Card-area check stays a note |
 
 ## Subject-consistent color system
@@ -32,6 +32,11 @@ Draw at final display width so shrinking never crushes labels. Values below are 
 | `phone` | 390 px | 200 | 20 px | 16 px | 15 px | 14 px | 13 px |
 | `a4` | 605 px | 300 | 16 px | 12.7 px | 12 px | 11.3 px | 10.7 px |
 | `a4-half` | 295 px | 300 | 14 px | 12 px | 11.3 px | 10.7 px | 10.7 px |
+| `paper-col` | 312 px (3.25 in) | 300 | 14 px | 12 px | 11.3 px | 10.7 px | 10.7 px |
+| `paper-full` | 660 px (6.875 in) | 300 | 16 px | 12.7 px | 12 px | 11.3 px | 10.7 px |
+| `paper-1col` | 528 px (5.5 in) | 300 | 16 px | 12.7 px | 12 px | 11.3 px | 10.7 px |
+
+**Academic print export & font embedding:** `viz_theme.use(...)` configures `pdf.fonttype: 42` and `ps.fonttype: 42` so Matplotlib vector PDF/PS outputs embed TrueType fonts rather than IEEE/ACM-rejected Type 3 bitmap fonts. Use `paper-col` (IEEE/ACM two-column single column), `paper-full` (two-column full width), or `paper-1col` (NeurIPS/ICML single column) so LaTeX embeds the figure at `1.0\linewidth` without scaling. Note that `pdf.fonttype: 42` only covers fonts emitted by Matplotlib itself; final compiled paper PDFs containing imported figures or external diagrams must still be verified with `pdffonts` or `credo-release` (`check_tex.py --pdf main.pdf`).
 
 ## Figure record schema (`.figure.json` / `<script id="figure-record">`)
 

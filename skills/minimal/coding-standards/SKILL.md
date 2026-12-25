@@ -1,7 +1,7 @@
 ---
 name: coding-standards
 description: >
-  Write, refactor or review code with explicit contracts, project conventions and focused verification. Use for "split this module", "outline the changed code", "check Python types", "fix this layout", "리팩토링해줘", "타입 힌트 달아줘", "테스트 짜줘", "UI 고쳐줘". NOT for investigating the cause of a failure (bug-diagnosis) or choosing what an evaluation should measure (evaluation-design).
+  Write, refactor, or review code with explicit contracts, project conventions, and focused verification. Use for "refactor", "check types", "리팩토링해줘", "타입 힌트", or "테스트 짜줘". NOT for failure diagnosis (bug-diagnosis) or eval criteria (evaluation-design).
 ---
 
 # Coding Standards

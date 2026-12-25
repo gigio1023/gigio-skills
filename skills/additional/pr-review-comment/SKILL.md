@@ -2,6 +2,7 @@
 name: pr-review-comment
 description: >
   Validate proposed findings against a GitHub pull request and draft or post authorized inline comments or an approval on the exact diff. Use only on request, such as "review and comment", "approve this PR", "PR에 리뷰 코멘트 달아줘", "승인 코멘트 남겨줘". NOT for preparing a PR (draft-pr) or merging it.
+disable-model-invocation: true
 ---
 
 # PR Review Comment
