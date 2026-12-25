@@ -2,15 +2,17 @@
 """Cross-artifact consistency linter for Markdown reports and gigio-figures .figure.json records.
 
 Checks:
-  1. Every linked .figure.json passes core delivery checks (0 error findings, look filled,
-     answered notes, no invalid Wilson CI on shared/repeated runs, cross-figure color consistency).
-  2. Claim-strength inflation: flags 'demonstrated' / 'proven' / '입증' when the report or a
-     linked figure indicates a single run ('observed in one run', 'single run', '단일 실행').
-  3. Subject naming: flags chromatic subjects in figure records that never appear in the report.
-  4. Amazon weasel-word review notes: flags unanchored magnifiers ('significantly', 'substantially',
-     'nearly all', '압도적으로', '현저히', '대부분') on lines containing no concrete number.
-  5. Editorial claim duplication note: flags verbatim copy-paste of an editorial figure's claim
-     sentence in the Markdown prose.
+  1. Every linked .figure.json passes core delivery checks (complete required schema, 0 error
+     findings across all render slots, look filled, answered notes, no invalid Wilson CI on
+     shared/repeated runs, pairwise cross-figure subject hue consistency).
+  2. Scoped claim-strength inflation: flags 'demonstrated' / 'proven' / '입증' in the same
+     sentence/paragraph as single-run evidence (without poisoning unrelated multi-run sections
+     or falsely blocking negated caveats like '입증했다고 볼 수 없다').
+  3. Subject & image coverage: flags chromatic subjects absent from prose and local Markdown
+     image embeds missing a corresponding .figure.json argument.
+  4. Review notes for unanchored weasel words (ignoring list numbers & version tags like 'v2'),
+     plain numbers wrapped in backticks (excluding commit SHAs / CLI flags), bold parenthetical
+     rubric badges, and verbatim editorial chart-title echoes.
 
 Usage:
     python3 check_report_figures.py report.md [fig1.figure.json ...]
@@ -18,7 +20,7 @@ Usage:
 Exit codes:
     0: zero error findings (notes may still appear)
     1: at least one error finding
-    2: invalid arguments or unreadable files
+    2: invalid arguments or malformed files
 """
 
 from __future__ import annotations
@@ -27,9 +29,11 @@ import json
 import math
 import re
 import sys
+from itertools import combinations
 from pathlib import Path
 from typing import Any
 
+REQUIRED_RECORD_FIELDS: tuple[str, ...] = ("claim", "mark_means", "source", "mode", "width")
 LOOK_FIELDS: tuple[str, ...] = ("claim_read", "mark_means", "first_mark", "removable")
 NON_INDEPENDENT_HINTS: tuple[str, ...] = (
     "repeat",
@@ -41,11 +45,24 @@ NON_INDEPENDENT_HINTS: tuple[str, ...] = (
     "same task",
 )
 STRONG_CLAIM_RE = re.compile(
-    r"\b(demonstrated|proves|proven|conclusively|statistically\s+proven)\b|(?:입증했|입증되었|증명했|확실히\s*우수)",
+    r"\b(demonstrated|proves|proven|conclusively|statistically\s+proven)\b|(?:입증했|입증되었|입증한다|증명했|확실히\s*우수)",
     re.IGNORECASE,
 )
+LOCAL_NEGATION_EN_RE = re.compile(
+    r"\b(?:not|never|cannot|can't|avoid|fail(?:s|ed)?\s+to|cannot\s+be\s+used\s+to|no\s+single\s+run\s+is)\s+(?:\w+\s+){0,4}(?:demonstrat|prov|verif)",
+    re.IGNORECASE,
+)
+LOCAL_NEGATION_KO_RE = re.compile(
+    r"(?:입증|증명)[^\n.!?]{0,24}(?:않|못|없|아니|금지|불가|어렵|부족)"
+)
 SINGLE_RUN_RE = re.compile(
-    r"\b(observed\s+in\s+one\s+run|single\s+run|one\s+run|k\s*=\s*1)\b|(?:단일\s*실행|1회\s*실행|한\s*번\s*실행)",
+    r"\b(?:observed\s+in\s+(?:a\s+)?(?:single|one)\s+(?:[\w-]+\s+)?run"
+    r"|in\s+(?:a\s+)?(?:single|one)\s+(?:[\w-]+\s+)?run"
+    r"|(?:a\s+)?single\s+(?:[\w-]+\s+)?run"
+    r"|one\s+[\w-]+\s+run"
+    r"|measured\s+once"
+    r"|k\s*=\s*1)\b"
+    r"|(?:단일\s*실행|(?<!\d)1회\s*실행|한\s*번\s*실행)",
     re.IGNORECASE,
 )
 WEASEL_RE = re.compile(
@@ -53,9 +70,18 @@ WEASEL_RE = re.compile(
     r"(?:압도적으로|현저히|상당히|획기적으로|대부분의\s*경우)",
     re.IGNORECASE,
 )
-BACKTICK_NUMBER_RE = re.compile(r"`[+\-−]?[$€£₩]?\d[\d.,/\s%a-zA-Z가-힣]*`")
-RUBRIC_BADGE_RE = re.compile(r"\(\*\*(?:측정됨|모든\s*실행에서\s*유지|경계선|미측정|measured|borderline|not\s+measured)[^*]*\*\*\)")
-HAS_NUMBER_RE = re.compile(r"\d")
+BACKTICK_TOKEN_RE = re.compile(r"`([^`\n]+)`")
+PLAIN_BACKTICK_NUM_RE = re.compile(r"^[+\-−]?[$€£₩]?\d[\d.,/\s]*(?:%|건|개|명|회|ms|s|x|×|pp|pt|px|KB|MB|GB)?$")
+HEX_SHA_RE = re.compile(r"^[0-9a-f]{7,40}$", re.IGNORECASE)
+RUBRIC_BADGE_RE = re.compile(
+    r"\(\*\*(?:측정됨|모든\s*실행에서\s*유지|경계선|미측정|measured|borderline|not\s+measured)[^*]*\*\*\)"
+)
+LOCAL_IMAGE_RE = re.compile(r"!\[[^\]]*\]\(([^)\s]+)\)")
+HAS_MEASURED_NUMBER_RE = re.compile(r"\d")
+NON_METRIC_DIGITS_RE = re.compile(
+    r"^\s*\d+[.)]\s+|\b(?:v|r|step|phase|wave|pr|issue|query|run)\s*#?\d+(?:\.\d+)*\b|#\d+\b",
+    re.IGNORECASE,
+)
 
 
 def _finding(level: str, where: str, what: str, code: str) -> dict[str, str]:
@@ -80,6 +106,32 @@ def _hue_dist(h1: float, h2: float) -> float:
     return min(abs(h1 - h2), 360.0 - abs(h1 - h2))
 
 
+def _is_locally_negated(line: str) -> bool:
+    return bool(LOCAL_NEGATION_EN_RE.search(line) or LOCAL_NEGATION_KO_RE.search(line))
+
+
+def _collect_record_findings(rec: dict[str, Any]) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    seen: set[tuple[str, str, str, str]] = set()
+    sources: list[list[Any]] = []
+    if isinstance(rec.get("findings"), list):
+        sources.append(rec["findings"])
+    renders = rec.get("renders")
+    if isinstance(renders, dict):
+        for slot in renders.values():
+            if isinstance(slot, dict) and isinstance(slot.get("findings"), list):
+                sources.append(slot["findings"])
+    for flist in sources:
+        for f in flist:
+            if not isinstance(f, dict):
+                continue
+            key = (str(f.get("level") or ""), str(f.get("code") or ""), str(f.get("where") or ""), str(f.get("what") or ""))
+            if key not in seen:
+                seen.add(key)
+                out.append(f)
+    return out
+
+
 def check_report_and_figures(
     report_path: Path,
     figure_paths: list[Path],
@@ -91,21 +143,33 @@ def check_report_and_figures(
 
     # 1. Check .figure.json delivery state & collect cross-figure subject hues.
     subject_hues: dict[str, list[tuple[str, str, float]]] = {}
+    figure_stems: set[str] = set()
     figure_single_run = False
+
     for fp in figure_paths:
-        rec: dict[str, Any] = json.loads(fp.read_text(encoding="utf-8"))
-        for f in rec.get("findings") or []:
+        raw = json.loads(fp.read_text(encoding="utf-8"))
+        if not isinstance(raw, dict):
+            raise ValueError(f"{fp}: expected JSON object, got {type(raw).__name__}")
+        rec: dict[str, Any] = raw
+        stem = fp.name[:-len(".figure.json")] if fp.name.endswith(".figure.json") else fp.stem
+        figure_stems.add(stem.lower())
+
+        for req_field in REQUIRED_RECORD_FIELDS:
+            if not str(rec.get(req_field) or "").strip():
+                findings.append(_finding("error", fp.name, f"required field {req_field!r} is missing or empty", f"missing_{req_field}"))
+
+        ans = rec.get("note_answers") if isinstance(rec.get("note_answers"), dict) else {}
+        for f in _collect_record_findings(rec):
             lvl = f.get("level")
             if lvl == "error":
                 findings.append(_finding("error", fp.name, f"unresolved figure error: {f.get('what')}", "figure_error"))
             elif lvl == "note":
-                ans = rec.get("note_answers") or {}
                 code = str(f.get("code") or "")
                 what = str(f.get("what") or "")
                 if not ((code and str(ans.get(code) or "").strip()) or (what and str(ans.get(what) or "").strip())):
                     findings.append(_finding("error", fp.name, f"unanswered figure note: {what}", "unanswered_figure_note"))
 
-        look = rec.get("look") or {}
+        look = rec.get("look") if isinstance(rec.get("look"), dict) else {}
         for field in LOOK_FIELDS:
             if not str(look.get(field) or "").strip():
                 findings.append(_finding("error", fp.name, f"look.{field} is empty", "empty_figure_look"))
@@ -115,7 +179,7 @@ def check_report_and_figures(
             method = str(interval.get("method") or "").lower()
             unit = str(interval.get("sampling_unit") or "").lower()
             indep = interval.get("independent")
-            if "wilson" in method and (indep is False or (indep is not True and any(h in unit for h in NON_INDEPENDENT_HINTS))):
+            if "wilson" in method and (indep is False or any(h in unit for h in NON_INDEPENDENT_HINTS)):
                 findings.append(_finding("error", fp.name, f"invalid Wilson CI on non-independent unit ({interval.get('sampling_unit')})", "invalid_wilson"))
 
         claim_str = str(rec.get("claim") or "").strip()
@@ -153,10 +217,7 @@ def check_report_and_figures(
                         subject_hues.setdefault(subj_clean.lower(), []).append((fp.name, hx.upper(), hue))
 
     for subj, entries in sorted(subject_hues.items()):
-        if len(entries) < 2:
-            continue
-        f0, h0, hue0 = entries[0]
-        for f1, h1, hue1 in entries[1:]:
+        for (f0, h0, hue0), (f1, h1, hue1) in combinations(entries, 2):
             if _hue_dist(hue0, hue1) > 25.0:
                 findings.append(
                     _finding(
@@ -167,37 +228,65 @@ def check_report_and_figures(
                     )
                 )
 
-    # 2. Claim-strength inflation vs single-run context.
-    has_single_run = figure_single_run or bool(SINGLE_RUN_RE.search(report_text))
+    # 2. Check local image embeds in report.md have matching audited .figure.json inputs.
     in_code_block = False
+    paragraphs: list[list[tuple[int, str]]] = []
+    cur_para: list[tuple[int, str]] = []
     for lineno, line in enumerate(report_text.splitlines(), start=1):
         stripped = line.strip()
-        if stripped.startswith("```"):
+        if stripped.startswith(("```", "~~~")):
             in_code_block = not in_code_block
+            if cur_para:
+                paragraphs.append(cur_para)
+                cur_para = []
             continue
-        if in_code_block or not stripped:
+        if in_code_block:
             continue
-        if has_single_run and STRONG_CLAIM_RE.search(stripped):
-            # Allow explicit negation examples like "never 'demonstrated'" or "cannot prove".
-            if not re.search(r"\b(never|not|cannot|avoid)\b|금지|불가", stripped, re.IGNORECASE):
+        if not stripped:
+            if cur_para:
+                paragraphs.append(cur_para)
+                cur_para = []
+            continue
+        cur_para.append((lineno, stripped))
+
+        # Check local embedded image coverage when figure_paths were supplied or image is local raster/svg.
+        for target in LOCAL_IMAGE_RE.findall(stripped):
+            if target.startswith(("http://", "https://", "data:")):
+                continue
+            img_path = Path(target.split("#")[0].split("?")[0])
+            if img_path.suffix.lower() in (".png", ".svg", ".jpg", ".jpeg", ".webp"):
+                if img_path.stem.lower() not in figure_stems:
+                    findings.append(
+                        _finding(
+                            "note",
+                            f"{report_path.name}:{lineno}",
+                            f"embedded local figure {target!r} has no matching .figure.json passed to check_report_figures.py",
+                            "unverified_image",
+                        )
+                    )
+
+        # Weasel-word check ignoring numbered-list markers & version tags.
+        if WEASEL_RE.search(stripped):
+            cleaned = NON_METRIC_DIGITS_RE.sub(" ", stripped)
+            if not HAS_MEASURED_NUMBER_RE.search(cleaned):
                 findings.append(
                     _finding(
-                        "error",
+                        "note",
                         f"{report_path.name}:{lineno}",
-                        f"strong claim word used in a single-run report: {stripped[:80]!r}",
-                        "strength_inflation",
+                        f"unanchored magnifier without a concrete number on this line: {stripped[:80]!r}",
+                        "weasel_word",
                     )
                 )
-        if WEASEL_RE.search(stripped) and not HAS_NUMBER_RE.search(stripped):
-            findings.append(
-                _finding(
-                    "note",
-                    f"{report_path.name}:{lineno}",
-                    f"unanchored magnifier without a concrete number on this line: {stripped[:80]!r}",
-                    "weasel_word",
-                )
-            )
-        if len(BACKTICK_NUMBER_RE.findall(stripped)) >= 3:
+
+        # Backticked plain-number spam (excluding commit SHAs and CLI flags).
+        plain_bt = [
+            tok
+            for tok in BACKTICK_TOKEN_RE.findall(stripped)
+            if not HEX_SHA_RE.match(tok.strip())
+            and not tok.strip().startswith("-")
+            and PLAIN_BACKTICK_NUM_RE.match(tok.strip())
+        ]
+        if len(plain_bt) >= 3:
             findings.append(
                 _finding(
                     "note",
@@ -215,6 +304,33 @@ def check_report_and_figures(
                     "rubric_badge_spam",
                 )
             )
+    if cur_para:
+        paragraphs.append(cur_para)
+
+    # 3. Scoped claim-strength inflation check (per sentence/paragraph, never poisoning unrelated sections).
+    for para in paragraphs:
+        para_single_run = any(SINGLE_RUN_RE.search(txt) for _, txt in para)
+        for lineno, stripped in para:
+            if not STRONG_CLAIM_RE.search(stripped) or _is_locally_negated(stripped):
+                continue
+            if SINGLE_RUN_RE.search(stripped):
+                findings.append(
+                    _finding(
+                        "error",
+                        f"{report_path.name}:{lineno}",
+                        f"strong claim word used with single-run evidence: {stripped[:80]!r}",
+                        "strength_inflation",
+                    )
+                )
+            elif para_single_run or figure_single_run:
+                findings.append(
+                    _finding(
+                        "note",
+                        f"{report_path.name}:{lineno}",
+                        f"strong claim word appears near single-run context; verify evidence meets 'demonstrated' bar: {stripped[:80]!r}",
+                        "strength_inflation_review",
+                    )
+                )
     return findings
 
 

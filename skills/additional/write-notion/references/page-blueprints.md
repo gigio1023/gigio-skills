@@ -25,13 +25,15 @@ Reader intent sets block density, not a single universal prose-or-bullet rule.
 
 ### Compact review and decision header (shared pages)
 
-For shared design docs, progress updates, comparative analyses, and evaluation readouts, put a crisp one-line header above the opening `<callout>` in **plain stakeholder words** (use maturity `30/60/90` and `Type 1/Type 2` reversibility to decide the framing, but write plain language rather than leaking opaque labels):
+Match the optional one-line header above the opening `<callout>` to the actual review mode in **plain stakeholder words** (use maturity `30/60/90` and `Type 1/Type 2` reversibility internally to choose the framing, never leaking opaque jargon or inventing rollout deadlines on an FYI readout):
 
-`**Review:** Sign-off requested (<owner> · <deadline>) · **Rollback:** Reversible via feature flag (auto-off on <guardrail>) · **Default:** <what happens if no objection>`
+- **FYI:** `**FYI:** <finding and consequence; no action needed>`
+- **Feedback:** `**Feedback requested:** <proposal and unresolved trade-off>`
+- **Sign-off (only when proposing an operational action or formal decision):** `**Review:** Sign-off requested (<owner> · <deadline>) · **Rollback:** <reversibility and concrete guardrail, if operational> · **Default:** Wait for explicit approval (unless pre-authorized)`
 
 On shared team pages:
-- Keep the opening `<callout>` to 2–4 crisp lines (never a single 200-character sentence), naming the decision, causal mechanism, headline delta, and any decision-changing gap or discrepancy upfront.
-- Avoid `- **Label:**` bold openers on every bullet, bold parenthetical taxonomy tags like `(**측정됨**)`, and code backticks around plain numbers or counts (`3건`, `$4.80`). Reserve bold for at most one decisive phrase or metric per section.
+- Keep the opening `<callout>` to 2–4 crisp lines (never a single 200-character sentence), naming the headline finding or proposal, causal mechanism, key delta, and any decision-changing gap or discrepancy upfront.
+- Avoid `- **Label:**` bold openers on every bullet, bold parenthetical taxonomy tags like `(**측정됨**)`, and code backticks around plain numbers or counts (`3건`, `$4.80`). Reserve bold for at most 2–3 focal phrases or metrics per section (excluding the one-line header).
 - When comparing 2–3 systems across 4+ metrics, put **metrics as rows** (`<= 5` columns) so Notion's reading column stays clean without horizontal squeezing.
 - State exact seeds, commit hashes, and filenames once inside a collapsed `<toggle>` rather than repeating them across three sections.
 
@@ -93,7 +95,7 @@ When `work-status` is installed, verify live status against the goal there first
 When `results-report` is installed, let it own denominators, traps, intervals, and claim strength words; when `gigio-figures` is installed, let it own encoding, drawing, and figure checks.
 
 - **Placement:** Row in the team's evaluation or docs database with Subject, Dataset or Benchmark, and Date properties.
-- **First screen:** One `<callout>` stating the verdict, what produced it, the condition it depends on, and the claim strength (such as "observed in one run" or "held across 3 runs"), followed by the headline comparison chart and two lines on how the test was built: the data, the base setup, and what changed.
+- **First screen:** One `<callout>` stating the headline finding/answer, what produced it, the condition it depends on, and the claim strength (such as "observed in one run" or "held across 3 runs"; reserve launch/hold verdicts for `evaluation-audit`), followed by the headline comparison chart and two lines on how the test was built: the data, the base setup, and what changed.
 - **Visible sections:**
   - `## Key takeaways` (3–5 concise bullets explaining what moved, why, and any caveat that changes interpretation folded directly into the claim line).
   - `## Comparison table` (full published model or configuration names in column 1—never internal aliases or truncated sizes—with comparable metrics side by side and explicit units).

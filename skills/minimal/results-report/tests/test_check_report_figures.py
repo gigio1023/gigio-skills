@@ -79,12 +79,53 @@ class CheckReportFiguresTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             rep = Path(tmp) / "noisy.md"
             rep.write_text(
-                "SLA 미달은 `14/60`에서 `5/60`으로 (**측정됨**), 비용은 `$4.80`에서 `$1.60`으로 줄었다.\n",
+                "SLA 미달은 `14/60`에서 `5/60`으로 (**측정됨**), 비용은 `$4.80`에서 `$1.60`으로 줄었다.\n"
+                "Commits checked: `9f8e1a2`, `3b4c5d6`, `7e8f9a0`.\n",
                 encoding="utf-8",
             )
-            notes = {f["code"] for f in crf.check_report_and_figures(rep, []) if f["level"] == "note"}
-            self.assertIn("backtick_number_spam", notes)
-            self.assertIn("rubric_badge_spam", notes)
+            findings = crf.check_report_and_figures(rep, [])
+            line1_codes = {f["code"] for f in findings if f["where"].endswith(":1")}
+            line2_codes = {f["code"] for f in findings if f["where"].endswith(":2")}
+            self.assertIn("backtick_number_spam", line1_codes)
+            self.assertIn("rubric_badge_spam", line1_codes)
+            self.assertNotIn("backtick_number_spam", line2_codes)
+
+    def test_scoped_single_run_korean_negations_weasel_digits_and_missing_images(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            # 1. Legitimate Korean 11-run report + negated single-run caveat + mixed-run isolation pass with 0 errors.
+            ok_rep = t / "ok.md"
+            ok_rep.write_text(
+                "11회 실행에서 효과를 입증했다.\n\n"
+                "단일 실행이므로 지속 용량을 입증했다고 볼 수 없다.\n\n"
+                "Pilot check: K=1 smoke run completed cleanly.\n\n"
+                "Main benchmark (20 independent runs): System B demonstrated lower latency.\n",
+                encoding="utf-8",
+            )
+            self.assertEqual([f for f in crf.check_report_and_figures(ok_rep, []) if f["level"] == "error"], [])
+
+            # 2. Closed-loop one-run inflation, 'not a loss' non-negation, version-tag weasel, and unverified local image.
+            bad_rep = t / "bad2.md"
+            bad_rep.write_text(
+                "In one closed-loop run, System B demonstrated capacity.\n\n"
+                "Single run: System B demonstrated a gain, not a loss.\n\n"
+                "1. Router v2 is significantly faster overall.\n\n"
+                "![Summary chart](untracked_chart.png)\n",
+                encoding="utf-8",
+            )
+            findings = crf.check_report_and_figures(bad_rep, [])
+            err_lines = {f["where"] for f in findings if f["level"] == "error" and f["code"] == "strength_inflation"}
+            self.assertIn("bad2.md:1", err_lines)
+            self.assertIn("bad2.md:3", err_lines)
+            note_codes = {f["code"] for f in findings if f["level"] == "note"}
+            self.assertIn("weasel_word", note_codes)
+            self.assertIn("unverified_image", note_codes)
+
+            # 3. Malformed JSON array raises ValueError (exit code 2 in CLI).
+            arr = t / "bad.figure.json"
+            arr.write_text("[]", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                crf.check_report_and_figures(ok_rep, [arr])
 
 
 if __name__ == "__main__":

@@ -84,9 +84,9 @@ SESSION_LEAK = [
     # Unexplained internal option labels, opaque IDs, raw commit hashes, or bare working Markdown file names outside links.
     r"\([A-Z1-9]안\)",
     r"\bArm\s*\d+\+?\b",
-    r"(?-i:\b(?:RQ|J|D)\d{1,2}\b)",
+    r"(?-i:\b(?:RQ|J|D)\d{1,2}(?![A-Za-z0-9_]|\.js\b))",
     r"(?-i:\bcommit\s+[0-9a-f]{7,40}\b)",
-    r"(?<![\w/(.])[\w-]+\.md\b(?!\))",
+    r"(?<![\w/(.])[\w-]+\.md\b(?![)\]])",
 ]
 # IGNORECASE is harmless on the Korean patterns and needed for the English ones, so one compile covers both.
 CATEGORY_PATTERNS = {
@@ -196,20 +196,55 @@ def split_sentences(block: Block) -> list[tuple[int, int, str]]:
 def trim(text: str) -> str:
     return text if len(text) <= MAX_TEXT_LEN else text[:MAX_TEXT_LEN]
 
-def check_sentence_categories(blocks: list[Block]) -> list[Finding]:
+MD_LINK_LABEL_RE = re.compile(r"\[([^\]]+)\]\((https?://[^)\s]+)\)")
+TOGGLE_OPEN_RE = re.compile(r"^\s*<(?:details|toggle)\b", re.IGNORECASE)
+TOGGLE_CLOSE_RE = re.compile(r"^\s*</(?:details|toggle)>", re.IGNORECASE)
+COMMIT_HASH_RE = re.compile(r"(?-i:\bcommit\s+[0-9a-f]{7,40}\b)")
+REVIEW_HEADER_RE = re.compile(r"^\*\*(?:Review|Status|Rollback|Default|검토|상태|롤백|기본)[^*\n]*\*\*")
+
+
+def _strip_public_md_links(text: str) -> str:
+    return MD_LINK_LABEL_RE.sub(r"(\2)", text)
+
+
+def _toggle_line_numbers(lines: list[str]) -> set[int]:
+    inside: set[int] = set()
+    depth = 0
+    for idx, line in enumerate(lines, start=1):
+        if TOGGLE_OPEN_RE.search(line):
+            depth += 1
+        if depth > 0:
+            inside.add(idx)
+        if TOGGLE_CLOSE_RE.search(line) and depth > 0:
+            depth -= 1
+    return inside
+
+
+def check_sentence_categories(blocks: list[Block], toggle_lines: set[int] | None = None) -> list[Finding]:
     findings: list[Finding] = []
+    tlines = toggle_lines or set()
     for block in blocks:
         if block.kind == "table":
             # A source linked from a table must be as accessible as one linked in prose.
             for line_no, line in block.lines:
-                if any(pattern.search(line) for pattern in CATEGORY_PATTERNS["session_leak"]):
+                cleaned = _strip_public_md_links(line)
+                if any(
+                    pattern.search(cleaned)
+                    for pattern in CATEGORY_PATTERNS["session_leak"]
+                    if not (line_no in tlines and pattern.pattern == COMMIT_HASH_RE.pattern)
+                ):
                     findings.append(Finding(line_no, 1, "session_leak", trim(line)))
             continue
         for line_no, col, sentence in split_sentences(block):
             for category, patterns in CATEGORY_PATTERNS.items():
                 if category == "negation_definition" and NEGATION_SAFE_PHRASE in sentence:
                     continue  # a real limit stated as "cannot replace X" is not a negated definition
-                if any(p.search(sentence) for p in patterns):
+                target = _strip_public_md_links(sentence) if category == "session_leak" else sentence
+                if any(
+                    p.search(target)
+                    for p in patterns
+                    if not (category == "session_leak" and line_no in tlines and p.pattern == COMMIT_HASH_RE.pattern)
+                ):
                     findings.append(Finding(line_no, col, category, trim(sentence)))
     return findings
 
@@ -272,6 +307,8 @@ def check_bold_overuse(lines: list[str]) -> list[Finding]:
             section_title = line.strip()
             section_count = 0
             continue
+        if REVIEW_HEADER_RE.match(line.strip()):
+            continue  # one-line review/decision header carries structured field labels
         section_count += len(BOLD_SPAN_RE.findall(line))
     if section_count > MAX_BOLD_PER_SECTION:
         findings.append(
@@ -282,9 +319,10 @@ def check_bold_overuse(lines: list[str]) -> list[Finding]:
 
 def analyze(text: str, max_cell: int) -> list[Finding]:
     lines = text.splitlines()
+    toggle_lines = _toggle_line_numbers(lines)
     blocks = group_blocks(scannable_lines(lines))
     findings = (
-        check_sentence_categories(blocks)
+        check_sentence_categories(blocks, toggle_lines=toggle_lines)
         + check_long_cells(lines, max_cell)
         + check_opening_prose(lines)
         + check_bold_overuse(lines)
