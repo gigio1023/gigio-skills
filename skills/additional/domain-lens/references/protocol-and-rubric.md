@@ -1,13 +1,13 @@
-# Protocol Reference, Worked Examples, and Canon Brief Template
+# Protocol Reference, Worked Examples, and Durable Brief Template
 
-Use this reference to calibrate density across both technical/research tasks and creative/interactive tasks, distinguish real threshold concepts from glossary fluff, and structure persistent `canon` briefs when requested.
+Use this reference to calibrate density across both technical/research tasks and creative/interactive tasks, distinguish real threshold concepts from glossary fluff, and structure persistent domain briefs when a multi-session topic warrants saving.
 
 ## Contents
 
 - [Quality bar for every section](#quality-bar-for-every-section)
-- [Worked example 1 — Engineering / ML (`quick` mode)](#worked-example-1--engineering--ml-quick-mode)
-- [Worked example 2 — 3D / Interactive Craft (`quick` mode)](#worked-example-2--3d--interactive-craft-quick-mode)
-- [Durable `canon` brief template](#durable-canon-brief-template-use-only-on-explicit-canon-request)
+- [Worked example 1 — Engineering / ML](#worked-example-1--engineering--ml)
+- [Worked example 2 — 3D / Interactive Craft](#worked-example-2--3d--interactive-craft)
+- [Durable domain brief template](#durable-domain-brief-template)
 
 ## Quality bar for every section
 
@@ -22,7 +22,7 @@ Use this reference to calibrate density across both technical/research tasks and
 
 ---
 
-## Worked example 1 — Engineering / ML (`quick` mode)
+## Worked example 1 — Engineering / ML
 
 **User input:** *"I want a monitor that warns us when our search ranking gets worse after a model update, without spamming Slack with false alarms."*
 
@@ -76,7 +76,7 @@ Use this reference to calibrate density across both technical/research tasks and
 2. **Logging / pipeline latency**: Late-arriving click events look like a sudden CTR crash at the trailing edge of a live window.
 3. **Unit of randomization**: Clicks inside one session are correlated; per-click variance understates noise and spikes false alarms.
 
-### 5. Rewritten prompt + first probe (`quick`)
+### 5. Rewritten prompt + first probe
 
 > **Rewritten prompt:**
 > Inspect 30 days of raw search impression/click logs (grouped by user session, excluding incomplete trailing latency windows). Add an SRM health check and slice head vs. tail query mix. Prototype two reversible detector candidates—(a) session-clustered CUSUM on abandonment + top-3 IPW click share and (b) seasonality-adjusted EWMA—and benchmark both against 1%/3%/5% synthetic position 1↔3 swaps and clean historical days. Report measured `ARL0` and `ARL1`; leave the tolerable alert cadence and Slack routing policy for me to choose.
@@ -85,7 +85,7 @@ Use this reference to calibrate density across both technical/research tasks and
 
 ---
 
-## Worked example 2 — 3D / Interactive Craft (`quick` mode)
+## Worked example 2 — 3D / Interactive Craft
 
 **User input:** *"Our 3D workshop interior has high-resolution textures and dozens of props, yet screenshots still look like a sterile plastic movie set instead of a lived-in room."*
 
@@ -141,7 +141,7 @@ Use this reference to calibrate density across both technical/research tasks and
 2. **Real-world scale consistency**: A mug 1.3× too large next to a standard table height subconsciously flips the scene into "toy scale."
 3. **Interactive affordance vs. realism**: Over-weathering or crowding interactive items makes players stop trying to touch anything.
 
-### 5. Rewritten prompt + first probe (`quick`)
+### 5. Rewritten prompt + first probe
 
 > **Rewritten prompt:**
 > Capture our workshop scene from three locked cameras (entryway wide shot, workbench close-up, and surface-contact angle) in both lit color and grayscale roughness buffer. Check physical dimensions against real-world reference heights and flag uniform-roughness surfaces, razor-sharp edges, or missing contact shadows. Prototype reversible lookdev and set-dressing adjustments on **one workbench corner only**—widening roughness contrast across wood/metal/plaster, anchoring contact shadows, and regrouping props into one unfinished task with clear working space—and show locked-camera before/after comparisons. Leave overall aesthetic mood (clean vs. heavily weathered) and core lighting time-of-day decisions for me.
@@ -150,9 +150,9 @@ Use this reference to calibrate density across both technical/research tasks and
 
 ---
 
-## Durable `canon` brief template (use only on explicit `canon` request)
+## Durable domain brief template
 
-When the repository already has a field guide, concept list, or research log, append or link inside its existing structure instead of creating a parallel silo. Otherwise use this one-page layout:
+When the agent decides to persist a reusable brief and the repository already has a field guide, concept list, or research log, append or link inside its existing structure instead of creating a parallel silo. Otherwise use this one-page layout:
 
 ```markdown
 # Domain Brief: <Topic>
