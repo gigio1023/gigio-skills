@@ -13,7 +13,7 @@ Start directly from the user's raw inputs: files, code, drafts, screenshots, ren
 
 ## 0. Check local knowledge first and split ambiguous problems
 
-If the repository already maintains a concept guide, field guide, glossary, or research log, inspect it first. Separate **what is already documented or previously rejected** from **genuinely new gaps** so you build on the project's record instead of repeating discarded options.
+Start by inspecting repository guidance (`AGENTS.md`, `CLAUDE.md`, `README.md`) and the actual directory tree (case-insensitively, while preserving exact on-disk casing) to locate any existing concept guide, field guide, glossary, or research log—never assume hardcoded paths like `docs/`. Separate **what is already documented or previously rejected** from **genuinely new gaps** so you build on the project's record instead of repeating discarded options.
 
 If the user's description or symptom could point to two or three genuinely different problems, list each candidate before teaching vocabulary:
 
@@ -63,8 +63,11 @@ Always finish with a rewritten task prompt and one immediate first probe:
 
 Decide automatically whether to persist a reusable one-page domain brief—do not make the user pick a mode flag:
 
-- **Persist automatically** when the workspace is writable, the repository already maintains a clear knowledge or research home (such as a field guide, concept list, `Docs/Research/`, `docs/canon/`, or `STATE.md`), and this session introduces a genuinely new domain, recurring failure area, or multi-session track worth reusing. Follow the repository's existing location and format rather than creating a parallel silo, and report the exact saved path.
-- **Stay in chat (read-only)** when the ask is a one-off unblock, small task reframing, or runs in a read-only or non-project directory. If a writable project has no knowledge directory yet but the topic clearly spans multiple sessions, stay read-only and end with one proposed path (such as `docs/domain-brief-<topic>.md`) in case the user wants it saved.
+- **Persist automatically** when the workspace is writable, the repository already has an unambiguous home for research notes or concepts (from `AGENTS.md`/`CLAUDE.md` or existing sibling files), and this session introduces a genuinely new domain, recurring failure area, or multi-session track worth reusing. Before writing, **mirror the repository's exact conventions**:
+  - **Exact path & on-disk casing**: reuse existing directory names verbatim—never create a colliding casing variant (e.g., `docs/` beside `Docs/`, which silently diverges between case-insensitive macOS and case-sensitive Linux/Git).
+  - **Hierarchy & filename pattern**: match sibling folder depth and naming style (`PascalCase.md`, `kebab-case.md`, `snake_case.md`, date prefixes like `YYYY-MM-DD-...`, or numbered files).
+  - **Format, links & index**: match sibling headings/frontmatter and update the owning index (`README.md` or manifest) if siblings are registered there (or report the exact index line if repo rules restrict index edits). Report the exact saved path.
+- **Stay in chat (read-only)** when the ask is a one-off unblock, runs in a read-only/non-project directory, or when target doc locations/conventions are missing or ambiguous. On a multi-session topic with no clear doc home yet, propose one concrete path matching the repo's casing and naming style instead of guessing.
 - Respect any explicit user instruction to save to a named path or skip file writes.
 
 See [worked examples and brief template](references/protocol-and-rubric.md) for both engineering and creative/interactive examples.

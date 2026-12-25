@@ -152,7 +152,17 @@ Use this reference to calibrate density across both technical/research tasks and
 
 ## Durable domain brief template
 
-When the agent decides to persist a reusable brief and the repository already has a field guide, concept list, or research log, append or link inside its existing structure instead of creating a parallel silo. Otherwise use this one-page layout:
+Before persisting any brief, match the repository's real layout instead of assuming a default path:
+
+| Check | Inspect first | Avoid |
+| --- | --- | --- |
+| **Destination & hierarchy** | `AGENTS.md`, `CLAUDE.md`, `README.md`, and sibling research/doc trees | Inventing a parallel top-level folder when a doc/research home exists |
+| **Directory & file casing** | Exact on-disk spelling of parent dirs and sibling files (`Docs/` vs `docs/`, `PascalCase` vs `kebab-case` vs `snake_case`, `YYYY-MM-DD-` prefixes) | Creating `docs/` beside `Docs/` (breaks case-sensitive Linux/Git) or mixing casing styles |
+| **Structure & metadata** | Frontmatter, heading depth, language, and link style of 1–2 recent sibling notes | Dropping an English template into a Korean guide (or vice versa) with mismatched frontmatter |
+| **Index registration** | Whether sibling notes are linked in `README.md`, a topic index, or a lookup manifest | Leaving an orphan note unlinked when the directory maintains an index |
+| **Write scope & ambiguity** | `.gitignore`, project edit restrictions, or multiple competing doc roots | Guessing between two competing homes—stay read-only and propose the path |
+
+When no existing repository template applies, use this compact one-page layout (adapting language and headings to the project):
 
 ```markdown
 # Domain Brief: <Topic>
