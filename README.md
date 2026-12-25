@@ -121,7 +121,7 @@ For an in-place update of a tracked skill, use its name, for example `npx --yes 
 
 | Skill | Install set | Purpose |
 | --- | --- | --- |
-| [domain-lens](skills/additional/domain-lens/) | additional | Surface threshold concepts, cross-field analogies, raw starting materials, settled vs. contested lines, and external oracles before starting work (`manual-only`) |
+| [reframe-task](skills/additional/reframe-task/) | additional | Surface threshold concepts, cross-field analogies, raw starting materials, settled vs. contested lines, and verification checks before starting work (`manual-only`) |
 | [interview](skills/additional/interview/) | additional | Check for blind spots or ask focused questions to resolve a decision |
 | [work-plan](skills/additional/work-plan/) | additional | Write, execute, or review a plan through the next decision |
 | [work-status](skills/additional/work-status/) | additional | Compare current evidence with the goal and identify blockers and next actions |

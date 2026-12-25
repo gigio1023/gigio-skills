@@ -1,11 +1,11 @@
 ---
-name: domain-lens
+name: reframe-task
 description: >
-  Surface threshold concepts, cross-field analogies, raw primary materials, and verification checks before starting work in an unfamiliar or blind-spot domain—across research, engineering, writing, visualization, design, or game development. Use for "/domain-lens", "reframe with expert terms", "이 분야 전문 용어·개념부터 정리해줘", or "다른 분야에서는 이걸 어떻게 풀어?". NOT for project glossary conflicts (terminology), paper surveys (literature-research), or locking research hypotheses (research-framing).
+  Surface threshold concepts, cross-field analogies, raw primary materials, and verification checks before starting work in an unfamiliar or blind-spot domain—across research, engineering, writing, visualization, design, or game development. Use for "/reframe-task", "reframe with expert terms", "이 분야 전문 용어·개념부터 정리해줘", or "다른 분야에서는 이걸 어떻게 풀어?". NOT for project glossary conflicts (terminology), paper surveys (literature-research), or locking research hypotheses (research-framing).
 disable-model-invocation: true
 ---
 
-# Domain Lens
+# Reframe Task
 
 Before starting work in an unfamiliar field—or a familiar field where blind spots keep causing wasted loops—equip the user with the field's real conceptual vocabulary, failure modes, raw starting material, and objective verification checks, then rewrite the task with them.
 
