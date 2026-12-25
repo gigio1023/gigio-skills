@@ -1,0 +1,6 @@
+interface:
+  display_name: "Domain Lens"
+  short_description: "Map threshold concepts, cross-field analogies, raw inputs, and external oracles before starting"
+
+policy:
+  allow_implicit_invocation: false

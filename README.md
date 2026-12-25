@@ -2,7 +2,7 @@
 
 [![skills.sh](https://skills.sh/b/gigio1023/gigio-skills)](https://skills.sh/gigio1023/gigio-skills)
 
-56 [Agent Skills](https://agentskills.io/) for software engineering, AI research, LLM/VLM training, evaluation, papers, writing, and figures. Choose the skills that help with the decision at hand. Each package has its own `SKILL.md` and can load supporting material as needed.
+57 [Agent Skills](https://agentskills.io/) for software engineering, AI research, LLM/VLM training, evaluation, papers, writing, and figures. Choose the skills that help with the decision at hand. Each package has its own `SKILL.md` and can load supporting material as needed.
 
 [Install sets](#install-sets) · [Install](#install) · [Where to start](#where-to-start) · [Skill catalog](#skill-catalog) · [Migration](docs/migration.md) · [Related repositories](#related-repositories) · [Development](#development)
 
@@ -11,7 +11,7 @@
 | Install set | Skills | Scope |
 | --- | ---: | --- |
 | [Minimal](skills/minimal/) | 15 | Nine general skills and six for AI engineering, training, and research |
-| [Additional](skills/additional/) | 41 | Optional methods, paper pipeline, publishing workflows, and integrations |
+| [Additional](skills/additional/) | 42 | Optional methods, paper pipeline, publishing workflows, and integrations |
 
 The recommended default is the minimal set. Either group within it also works independently. Installation makes a skill available. Its description, invocation settings, and the request determine when it runs.
 
@@ -121,6 +121,7 @@ For an in-place update of a tracked skill, use its name, for example `npx --yes 
 
 | Skill | Install set | Purpose |
 | --- | --- | --- |
+| [domain-lens](skills/additional/domain-lens/) | additional | Surface threshold concepts, cross-field analogies, raw starting materials, settled vs. contested lines, and external oracles before starting work (`manual-only`) |
 | [interview](skills/additional/interview/) | additional | Check for blind spots or ask focused questions to resolve a decision |
 | [work-plan](skills/additional/work-plan/) | additional | Write, execute, or review a plan through the next decision |
 | [work-status](skills/additional/work-status/) | additional | Compare current evidence with the goal and identify blockers and next actions |
@@ -194,7 +195,7 @@ Inspect a checkout without creating a tracked install:
 npx --yes skills@1.10.1 add . --list
 ```
 
-Before publishing, check that each `SKILL.md` name matches its folder, every referenced path exists, the catalog points to the right skill, `python3 tools/check_skills.py` passes, and the listing finds 56 unique names.
+Before publishing, check that each `SKILL.md` name matches its folder, every referenced path exists, the catalog points to the right skill, `python3 tools/check_skills.py` passes, and the listing finds 57 unique names.
 
 | Topic | Document |
 | --- | --- |
