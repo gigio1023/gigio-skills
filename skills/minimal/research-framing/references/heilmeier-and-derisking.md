@@ -15,6 +15,8 @@ Adapted from George Heilmeier (DARPA, 1975) and John Schulman (*An Opinionated G
 
 Check against **ITN** (*Impact × Tractability × Neglectedness*) and **Rich Sutton's Bitter Lesson**: ask whether the gain scales with compute or will be swallowed by the next base model release.
 
+When choosing between **competing research topics** under the same time and compute budget, compare them side by side on: (1) strongest realistic contribution if everything works, (2) closest precedent under any name, (3) riskiest assumption and cheapest first discriminating probe, (4) result that would justify dropping it, and (5) **opportunity cost** (what the other track forfeits).
+
 ## Steinhardt Failure-Rate Priority
 
 Adapted from Jacob Steinhardt (*Research as a Stochastic Decision Process*):

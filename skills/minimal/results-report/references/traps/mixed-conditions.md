@@ -9,7 +9,7 @@ If the computed number shows the trap does not apply, write nothing about it.
 ## Rules
 
 - The conditions table records model id, provider or route, effort, hardware, harness, judge, and date per compared row, taken from source records. Similar names are not the same model, and a file name is not a source record.
-- Rows whose conditions differ are separated in the chart by facet or marker, and the difference is stated at the chart. [`insight-dashboard` ranking pattern]
+- Rows whose conditions differ are separated in the chart by facet or marker, and the difference is stated at the chart. [`gigio-figures` ranking pattern]
 - When several things changed at once, the difference belongs to the bundle; no single factor gets the credit. [Braintrust eval-report skill, as an idea]
 - Unequal run counts appear as n and K per row, since a row with more runs has a narrower spread for that reason alone.
 - A comparison across dates on shared infrastructure names what else may have changed: load from other tenants, a new engine build, a provider-side model update.

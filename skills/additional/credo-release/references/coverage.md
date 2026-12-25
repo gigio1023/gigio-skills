@@ -1,46 +1,58 @@
-# Coverage of Carlini's checklist
+# Coverage of Pre-Release Checks (`scripts/check_tex.py`)
 
-Carlini's [Research Paper Release Checklist](https://nicholas.carlini.com/writing/2022/paper-release-checklist.html) (2022-01-30) is a list the author runs before every release. Most of its items assume a person reading the paper. This table records which items `scripts/check_tex.py` checks (the Source checks step of credo-release), how, and which need artifact inspection, current requirements, or author knowledge beyond that scanner.
+Carlini's [Research Paper Release Checklist](https://nicholas.carlini.com/writing/2022/paper-release-checklist.html) (2022-01-30) and the expanded release workflow combine mechanical checks with artifact inspection and human attestation. This table maps what `scripts/check_tex.py` automates, its severity levels, and what stays manual.
 
-## Automated by the script
+## Contents
 
-| Carlini's item (paraphrased) | Section of his list | Script check | Severity | Limits |
+- [Automated by `scripts/check_tex.py`](#automated-by-scriptscheck_texpy)
+- [Pattern rules and exclusions](#pattern-rules-and-exclusions)
+- [Outside the bundled scanner](#outside-the-bundled-scanner)
+- [Manual equivalents when Python is unavailable](#manual-equivalents-when-python-is-unavailable)
+
+## Automated by `scripts/check_tex.py`
+
+| Release item | CLI flag / scope | Script check | Severity | Limits |
 | --- | --- | --- | --- | --- |
-| Check the paper title is correct | primary | Prints `\title{}` text | info | Correctness is the author's call; the script only surfaces the text |
-| Disable author TODO note macros; no TODO or FIXME text | primary | `\todo`/`\fixme` macros outside their own definitions; TODO, FIXME, XXX as whole words outside comments | error | Custom note macros with other names are not known to the script |
-| Search the LaTeX build log for error, warning, undefined, missing | primary | `--log` reports LaTeX error, warning, and missing-character lines by their log form | error / warning | Only when the author supplies the log; the script does not build the paper |
-| Search for doubled words | primary | Adjacent identical words, case-insensitive, outside comments | warning | Legitimate repeats ("had had") are reported too; the author decides |
-| Inspect lines with a question mark or double periods | primary | `..` that is not part of `...`; `??` | warning | Narrowed from his rule: single `?` is not reported, since it is ordinary prose |
-| No merge conflicts (`<<<<`, `====`, `>>>>`) | primary | Line-initial 7-character markers | error | Markers indented or inside verbatim blocks are still reported |
-| If blind, author names appear nowhere | conference | `--blind --author NAME` searches every line, comments excluded | error | Only the names given; affiliations, grant numbers, and self-citation phrasing stay manual |
-| Uncomment the acknowledgments section | public release | An `acknowledg...` heading or environment inside a `%` comment | warning | Heuristic; a missing acknowledgments section is not detected |
-| Abstract formatted correctly without LaTeX macros | arXiv | Lists `\macro` tokens found inside `\begin{abstract}...\end{abstract}` | warning | Also prints the abstract text so the author can paste it into the form |
+| Paper title verification | default | Prints `\title{}` text | info | Correctness vs portal form remains manual |
+| Open author notes & placeholders | default | `TODO`/`FIXME`/`XXX` whole words, `\todo`/`\fixme`, `\figplaceholder`, `\FigPlan` outside definitions | error | Custom note macros with other names are unknown |
+| Merge conflicts | default | Line-initial 7-char `<<<<<<<` / `=======` / `>>>>>>>` | error | Matches inside verbatim blocks too |
+| Doubled words & punctuation slips | default | Adjacent identical words (case-insensitive), non-ellipsis `..`, `??` | warning | Legitimate repeats ("had had") need review |
+| Commented-out acknowledgments | default | `acknowledg...` heading/env inside a `%` comment | warning | Missing acknowledgments section is not detected |
+| Abstract macros (arXiv) | default | Lists `\macro` tokens in `\begin{abstract}...\end{abstract}` and prints text | warning / info | Plain-text math semantics still need reading |
+| Float & label integrity | default | Duplicate `\label` (`error`); missing `\caption`/`\label` in figure/table, unreferenced figure/table `\label`, plot-like raster `.png`/`.jpg`, absolute `\includegraphics` width (`warning`) | error / warning | Custom float environments or macro-wrapped `\caption` may need review |
+| Template spacing hacks | default | Negative `\vspace*{-...}`, `\baselinestretch` overrides, `\linespread{0.x}` | warning | Subtle margin/geometry edits in `.cls`/`.sty` files stay manual |
+| Build log scan | `--log <main.log>` | Errors (`! `, `file:line:`), undefined refs/citations (`error`); warnings, `pdfTeX warning`, `Missing character:` (`warning`) | error / warning | Requires an up-to-date log from the same revision |
+| Bibliography grounding | `--bib <file.bib>` (repeatable) | Cited key missing from `.bib` (`error`), duplicate `.bib` keys (`error`), unused `.bib` entries (`warning`), arXiv-only entries (`info`) | error / warning / info | Metadata accuracy and cited-claim alignment require semantic check |
+| Blind anonymity & custom forbids | `--blind`, `--author NAME`, `--forbid PAT` | Author names, raw `github.com/`/`gitlab.com/`/`huggingface.co/` URLs, local paths (`/Users/`, `/home/`, `/tmp/`, `C:\`), active `\acks`/`\thanks`/grant lines, user-supplied regex patterns | error | Subtle writing style or indirect self-citation phrasing stays manual |
+| PDF page count & fonts | `--pdf <main.pdf>` | Runs `pdfinfo` (physical pages, `info`) and `pdffonts` (Type 3 or unembedded font -> `error`) | error / info | Emits `info` skipped notice if `pdfinfo`/`pdffonts` are not on `PATH` (never false PASS); content-limit page split stays manual |
 
-Additions not in his list: the script follows `\input` and `\include` so multi-file papers are checked whole, and it strips comments so a TODO in a comment does not count.
+The scanner always follows `\input` and `\include` from the root `.tex` file and strips `%` comments before running code checks.
 
-Two checks match forms rather than bare words, so ordinary text that mentions a keyword is not a finding:
+## Pattern rules and exclusions
 
-- TODO macros: the macro name inside its own `\newcommand`, `\renewcommand`, `\providecommand`, or `\def` definition is skipped. The disabled form `\renewcommand{\todo}[1]{}` from his list passes, while a later `\todo{...}` call is still an error.
-- Build log: errors are lines starting with `! ` and, under `-file-line-error`, `file:line:` lines. Warnings are `LaTeX`, `Package`, or `Class` lines containing `Warning:`, `pdfTeX warning` lines, and `Missing character:` notices. A warning about an undefined reference or citation counts as an error, and the closing "There were undefined references" or "There were undefined citations" summary line still catches one whose own warning wrapped onto a continuation line. `Package:`, `File:`, and `Document Class:` banner lines are skipped, so a package description such as infwarerr's "info/warning/error messages" is not a finding.
+- **Macro definitions skipped:** `\todo`, `\fixme`, `\figplaceholder`, and `\FigPlan` inside their own `\newcommand`, `\renewcommand`, `\providecommand`, or `\def` definitions are ignored so disabled macros (`\renewcommand{\todo}[1]{}`) or helper headers (`latex_figure_helpers.tex`) do not trigger false positives; any actual call in body prose still fails as `error`.
+- **Build-log banners skipped:** `Package:`, `File:`, and `Document Class:` banner lines are excluded so package descriptions mentioning errors/warnings do not pollute findings.
+- **Float cross-references:** `\ref`, `\cref`, `\Cref`, `\autoref`, `\pageref`, `\eqref`, `\nameref`, `\vref`, `\figref`, `\tabref` (including comma-separated multi-keys like `\cref{fig:a,fig:b}`) count as valid references to figure/table labels.
+- **PDF checks without Poppler:** if `pdfinfo` or `pdffonts` is missing from `PATH`, `check_tex.py --pdf` explicitly logs an `info` skip message so the release table marks those items `open` rather than `checked`.
 
 ## Outside the bundled scanner
 
-These need a rendered PDF, the build itself, current venue requirements, or knowledge the script does not have. An agent may inspect available artifacts with suitable tools; only actual author answers count as author confirmation:
+These require semantic inspection, rendered PDF viewing, external checks, or author confirmation (see [consistency audit](consistency-audit.md) and [release checklist](manual-checklist.md)):
 
-- Visual layout: paragraphs ending with a single word on a new line; a single line stranded at the top of a page under a caption.
-- Captions understandable in near-isolation after late edits.
-- PDF rendered on another computer; fonts embedded; figures legible; Type 3 fonts absent when the venue cares.
-- Page count against the limit, including separate rules for appendix and references; page numbering per the call for papers; bibliography style; blind or non-blind rules; any anonymous author field required by the actual venue.
-- Author list complete; names and affiliations spelled correctly; author block does not break page one; copyright block added (camera-ready) or removed (arXiv); accepted-version template in use.
-- arXiv form: whether to strip comments before upload; names on the form match the paper; rendered arXiv PDF matches the local build.
+- 7-surface numerical reconciliation across Abstract, Prose, Tables, Plots, Captions, Appendix, and Conclusion.
+- Terminology/notation overload and model-vs-harness responsibility attribution.
+- Verified DOI/Crossref metadata and cited-claim passage alignment.
+- Visual typography (widows, orphans, clipped labels, caption standalone readability, cross-machine render).
+- Venue CFP content-page limits (separating references/ethics/appendices), Ethics/CVD status, AE artifact URL reachability, and author attestations.
 
 ## Manual equivalents when Python is unavailable
 
 ```bash
 grep -n -E '<<<<<<<|=======|>>>>>>>' *.tex
-grep -n -E '\b(TODO|FIXME|XXX)\b|\\todo' *.tex
+grep -n -E '\b(TODO|FIXME|XXX)\b|\\(todo|fixme|figplaceholder|FigPlan)\b' *.tex
 grep -n -E '\?\?|(^|[^.])\.\.([^.]|$)' *.tex
+grep -n -E '\\vspace\*?\{-|baselinestretch|linespread' *.tex
 grep -n -E '^! |^[^ ]+\.[a-z]+:[0-9]+: |Warning:|pdfTeX warning|^Missing character:' main.log
+pdfinfo main.pdf | grep '^Pages:'
+pdffonts main.pdf
 ```
-
-Doubled-word detection has no single grep; read the abstract and introduction aloud instead.

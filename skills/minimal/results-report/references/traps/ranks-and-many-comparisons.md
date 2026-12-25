@@ -8,7 +8,7 @@ If the computed number shows the trap does not apply, write nothing about it.
 
 ## Rules
 
-- Adjacent rows whose difference the evidence does not separate are shown as unseparated, as a shared rank or a bracket. [`insight-dashboard`, Chiang et al.]
+- Adjacent rows whose difference the evidence does not separate are shown as unseparated, as a shared rank or a bracket. [`gigio-figures`, Chiang et al.]
 - Declare the family before testing and apply Holm when one false claim is costly, or Benjamini-Hochberg when screening what to investigate. With 30 metrics tested at 5%, about 1.5 false positives are expected by chance. [`evaluation-analysis`]
 - Disclose how many arms, prompts, or configurations were tried, including the ones not shown, since picking the best of many inflates its apparent margin.
 - A cut chosen after seeing the data is exploratory and labelled so. [`evaluation-analysis`]

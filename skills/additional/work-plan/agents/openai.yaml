@@ -1,0 +1,6 @@
+interface:
+  display_name: "Work Plan"
+  short_description: "Write, revise, resume, or review a persistent project plan"
+
+policy:
+  allow_implicit_invocation: false

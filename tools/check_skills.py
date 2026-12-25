@@ -26,7 +26,11 @@ LINE_CAPS: dict[str, int] = {
     "skills/minimal/gigio-figures/SKILL.md": 75,
     "skills/minimal/research-framing/SKILL.md": 75,
     "skills/minimal/literature-research/SKILL.md": 70,
+    "skills/minimal/llm-training/SKILL.md": 110,
 }
+
+MINIMAL_AUT_DESC_CAP = 380
+MINIMAL_AUT_TOTAL_CAP = 4600
 
 PARITY_PAIRS: tuple[tuple[str, str], ...] = (
     (
@@ -41,6 +45,12 @@ REACHABILITY_SKILLS: tuple[str, ...] = (
     "skills/minimal/research-framing",
     "skills/minimal/literature-research",
     "skills/minimal/bug-diagnosis",
+    "skills/minimal/llm-training",
+    "skills/additional/evaluation-analysis",
+    "skills/additional/evaluation-audit",
+    "skills/additional/credo-paper-plan",
+    "skills/additional/paper-writing",
+    "skills/additional/credo-release",
 )
 
 LEAK_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
@@ -155,7 +165,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     errors: list[str] = []
 
-    # 1. Frontmatter name, description limit, and Claude/Codex manual-invocation parity across all skills.
+    # 1. Frontmatter name, description limit, L1 budget, and Claude/Codex manual-invocation parity across all skills.
+    minimal_aut_total = 0
     for skill_md in sorted(SKILLS_DIR.glob("*/*/SKILL.md")):
         rel = str(skill_md.relative_to(ROOT))
         name, desc = parse_frontmatter(skill_md)
@@ -179,6 +190,12 @@ def main(argv: list[str] | None = None) -> int:
                 f"{rel}: manual-invocation parity mismatch (SKILL.md disable-model-invocation={claude_manual}, "
                 f"agents/openai.yaml allow_implicit_invocation=false is {codex_manual})"
             )
+        if not claude_manual and skill_md.parent.parent.name == "minimal":
+            minimal_aut_total += len(desc)
+            if len(desc) > MINIMAL_AUT_DESC_CAP:
+                errors.append(f"{rel}: auto-invoked minimal description length {len(desc)} > {MINIMAL_AUT_DESC_CAP}")
+    if minimal_aut_total > MINIMAL_AUT_TOTAL_CAP:
+        errors.append(f"skills/minimal: total auto-invoked description chars {minimal_aut_total} > {MINIMAL_AUT_TOTAL_CAP}")
 
     # 2. Line caps.
     for rel, cap in LINE_CAPS.items():

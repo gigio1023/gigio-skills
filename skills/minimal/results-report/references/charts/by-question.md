@@ -27,6 +27,6 @@ Use this table when the reader scans known metrics or `gigio-figures` is not ins
 - Every chart has its numbers in a table; the evidence table serves when it holds them.
 - A chart whose question no claim in the report asks is cut.
 
-Dashboard encodings, selections, and leaderboards are covered by `insight-dashboard` when available.
+Dashboard encodings, selections, and leaderboards are covered by `gigio-figures` when available.
 
 See [sources](../sources.md).

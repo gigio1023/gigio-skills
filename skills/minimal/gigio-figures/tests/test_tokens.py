@@ -61,6 +61,22 @@ class ColorAccessibilityTests(unittest.TestCase):
         lightnesses = [colormath.oklch(h)[0] for h in self.tokens["sequential"]]
         self.assertEqual(lightnesses, sorted(lightnesses, reverse=True))
 
+    def test_academic_print_width_presets_schema(self) -> None:
+        expected = {
+            "paper-col": (312, 3.25),
+            "paper-full": (660, 6.875),
+            "paper-1col": (528, 5.5),
+        }
+        required_keys = {"css_px", "dpi", "title", "name", "value", "note", "floor"}
+        for preset, (css_px, inches) in expected.items():
+            self.assertIn(preset, self.tokens["width"])
+            cfg = self.tokens["width"][preset]
+            self.assertEqual(set(cfg.keys()), required_keys)
+            self.assertEqual(cfg["css_px"], css_px)
+            self.assertAlmostEqual(cfg["css_px"] / 96.0, inches, places=4)
+            self.assertEqual(cfg["dpi"], 300)
+            self.assertGreaterEqual(cfg["note"], cfg["floor"])
+
 
 class StaticAndRecordAuditTests(unittest.TestCase):
     def test_static_allows_custom_rcparams_and_axes_off_while_catching_real_bugs(self) -> None:
@@ -197,6 +213,41 @@ class AcceptAndRejectMatplotlibFixtureTests(unittest.TestCase):
             pos = vt.unit_positions(3.4, per_row=2, size=1.0, gap=0.2)
             self.assertEqual(len(pos), 4)
             self.assertAlmostEqual(pos[-1][2], 0.4, places=5)
+
+    def test_paper_fonttype_42_and_print_column_presets(self) -> None:
+        import matplotlib as mpl
+        import viz_theme as vt
+
+        expected_widths = {
+            "paper-col": (312, 3.25),
+            "paper-full": (660, 6.875),
+            "paper-1col": (528, 5.5),
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            for preset, (css_px, inches) in expected_widths.items():
+                cfg = audit_figure.resolve_width(preset)
+                self.assertEqual(cfg["css_px"], css_px)
+                self.assertEqual(cfg["dpi"], 300)
+                vt.use(mode="paper", width=preset, colors={"Target": "blue"}, hangul=False)
+                self.assertEqual(mpl.rcParams["pdf.fonttype"], 42)
+                self.assertEqual(mpl.rcParams["ps.fonttype"], 42)
+                fig, ax = vt.figure(height_px=180)
+                self.assertAlmostEqual(fig.get_size_inches()[0], inches, places=4)
+                vt.rate_bars(ax, [("Target", 42, 50), ("Base", 28, 50)], accent="Target")
+                _, findings = vt.check(
+                    fig,
+                    out / f"fig_{preset}",
+                    {
+                        "claim": "Target solves 84% vs 56% baseline",
+                        "mark_means": "One bar is solve rate",
+                        "source": "bench.csv",
+                        "candidates": ["sorted-bars", "dot-plot"],
+                    },
+                    pdf=True,
+                )
+                self.assertEqual([f for f in findings if f["level"] == "error"], [], f"{preset} failed: {findings}")
+                self.assertTrue((out / f"fig_{preset}.pdf").exists())
 
     def test_reject_text_card_wall_unnamed_color_and_bad_bars(self) -> None:
         from matplotlib.patches import FancyBboxPatch

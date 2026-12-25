@@ -1,7 +1,7 @@
 ---
 name: write-notion
 description: >
-  Create, restructure or edit a Notion page as a scannable team or reference document and verify the saved blocks. Use only on request, such as "write the design doc in Notion", "clean up this Notion page", "Notion에 정리해줘", "노션 문서 써줘", "노션 표 고쳐줘" or "노션 페이지 다듬어줘". NOT for prose editing alone (clear-writing), turning a transcript into meeting notes (meeting-notes), design decisions outside Notion (design-doc), interpreting measurements (results-report) or tracker tickets (write-issue).
+  Create, restructure, or edit a Notion page as a scannable team or reference doc and verify saved blocks. Use for "Notion에 정리해줘", "노션 문서 써줘", or "clean up this Notion page". NOT for prose alone (clear-writing), meeting notes (meeting-notes), or interpreting results (results-report).
 ---
 
 # Write Notion

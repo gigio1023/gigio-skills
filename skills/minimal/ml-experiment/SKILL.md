@@ -1,20 +1,14 @@
 ---
 name: ml-experiment
 description: >
-  Design, run on request, or interpret an ML experiment across training,
-  model adaptation, training data, serving configurations and reproduction.
-  Use for "why did the fine-tune improve", "compare inference settings",
-  "reproduce these results", "학습 데이터 검토", "실험 결과 해석",
-  "서빙 설정 비교", or "추가 학습할 가치가 있을까". NOT for defining
-  evaluation criteria (evaluation-design), per-item evaluation statistics
-  (evaluation-analysis), or capacity testing (load-testing).
+  Design or interpret an ML experiment, ablation, reproduction, or standalone serving comparison. Use for "design this ablation", "compare inference settings", "실험 설계", "실험 결과 해석", or "서빙 설정 비교". NOT for weight-update/SFT/RLVR mechanics (llm-training), eval criteria (evaluation-design), or per-item stats (evaluation-analysis).
 ---
 
 # ML Experiment
 
 Turn an empirical question into evidence that supports a decision: a comparison that can answer it, training data fit for its intended use, and a serving configuration whose results you can attribute. A trained checkpoint, a working runner, or a higher number is not by itself that evidence; a negative finding or a bounded unresolved question can finish the work.
 
-For existing results start with the experiment interpretation section below. For a proposed run establish the comparison first. Use the parts that affect the decision.
+For existing results start with the experiment interpretation section below. For a proposed run establish the comparison first. For hands-on weight-update mechanics (loss masking, sequence packing, LoRA/SFT/VLM recipes, DPO/GRPO/RLVR debugging, train-inference rollout parity, FSDP2/NCCL, or checkpoint resume), hand off to `llm-training`. Use the parts that affect the decision.
 
 ## Start from the question
 

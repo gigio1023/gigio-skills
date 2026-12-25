@@ -1,13 +1,7 @@
 ---
 name: evaluation-analysis
 description: >
-  Interpret per-sample LLM evaluation results, paired gains and losses,
-  missing grades and uncertainty from rerunnable calculations. Use for
-  "compare these runs", "which cases changed", "is the difference real",
-  "eval 결과 분석해줘" or "카테고리별 차이 봐줘". NOT for defining criteria
-  (evaluation-design), giving a readiness verdict (evaluation-audit),
-  running campaigns (evaluation-operations) or writing a report
-  (results-report).
+  Analyze per-sample eval rows, paired diffs, exclusions and uncertainty. Use for "compare these runs", "is the difference real", "eval 결과 분석해줘", "카테고리별 차이". NOT for eval design (evaluation-design), verdicts (evaluation-audit), runs (evaluation-operations) or reports (results-report).
 ---
 
 # Evaluation Analysis
@@ -25,7 +19,7 @@ Before computing any difference, write down the models and pairs with the baseli
 Match requested items and repetitions to result rows by stable keys, including the case-set revision. A results file alone cannot reveal an item missing from every run. If 12 answers were requested and 10 graded, show both counts and what happened to the other two. The script infers its item universe from observed records. Check the request manifest separately when available.
 
 - Assert that the key (model, item, sample) is unique and compare the row count with models x items x K. Rows appended twice, missing (model, item) pairs, and items with fewer samples change every later number; find where they came from before dropping anything.
-- Count outcome classes per model: graded success and failure, refusal where it is its own class, no answer, grader error, infrastructure error. Grader and infrastructure errors leave the denominator and are reported beside the rate; outcomes the system is responsible for stay in it, as evaluation-design's measurement rules say. Check that a harness default did not already turn no answer into 0.
+- Count outcome classes per model and partition every status explicitly: validly graded (`--ok-status`), system/model failures kept in the denominator under an explicit polarity score (`--system-fail-status` with `--system-fail-score`, e.g. `0.0` for capability timeouts or `1.0` for defense crashes so a crashing defense never looks safe), and instrument errors (`--exclude-status`, e.g. `grader_error`, `infra_error`) excluded listwise across paired models with Manski sensitivity bounds reported beside the rate. Check that a harness default did not already collapse no-answer or timeout rows into 0.
 - Compare row counts before and after any join with item metadata; a join that adds rows has a repeated key on one side.
 - Compute a rate from item scores and combined counts. An average of category averages is a different estimand (the macro mean) and is used only when stated.
 
@@ -66,14 +60,26 @@ python3 <skill-dir>/scripts/eval_compare.py results.jsonl \
   --item prompt_id --sample sample_idx --score correct \
   --cluster source_id --category category \
   --status judge_status --ok-status ok \
+  --system-fail-status timeout,no_answer --system-fail-score 0 \
+  --exclude-status grader_error,infra_error \
   --pair model_a model_b --family dates,editions,titles --json analysis.json
 ```
 
-Use a fresh path for `--json`. Existing files and links are refused with exit status 2. The report includes the input path and grouping labels. Keep it within the data’s approved scope.
+Use a fresh path for `--json`. Existing files and links are refused with exit status 2. The report includes the input path and grouping labels. Keep it within the data's approved scope.
 
-It prints the grain report, outcome classes per model, and per-model rates, then for each pair the paired clustered difference with t(C-1) and cluster bootstrap intervals, the unclustered and unpaired standard errors for contrast, the noise split, and the per-category table with Holm and Benjamini-Hochberg. It exits with status 2 and a reason on a missing column, a blank key or grouping value, a non-numeric or infinite score, a repeated key, an item with two clusters or categories, or a declared category with no rows. Pass `--on-duplicate keep-first` only after confirming the copies are reruns appended twice. `--seed` fixes the bootstrap; `--help` lists every option.
+It prints the grain report (including extra `n > K` sample pairs), outcome classes per model, and per-model rates (Wilson score CI for independent `K=1` binary rates, clustered `t(C-1)` otherwise, with no p-value against zero), then for each pair the paired clustered difference on listwise-clean shared items (with degenerate-SE protection and exact cluster sign-flip `p` separated from t-test `p`), across-pair Holm when comparing `>= 3` models, Manski sensitivity bounds for exclusions, cluster bootstrap CI, unclustered and unpaired-unclustered contrast SEs, the `K >= 2` noise split, optional `--pass-k` (`pass@k` and `pass^k`, with `--pass-threshold` for non-binary scores), optional `--cost` / `--latency` summaries, per-category Holm/BH retaining full family size `m`, and methodological warnings. It exits with status 2 on missing columns, malformed CSV extra columns, blank keys, non-numeric or infinite scores, unclassified or overlapping statuses, contradictory `--system-fail-score` values, repeated keys (and conflicting duplicates even under `--on-duplicate keep-first` unless `--allow-conflicting-duplicates` is passed), inconsistent item groupings, or empty declared categories. `--seed` fixes the bootstrap; `--help` lists every option.
 
 An analysis the script does not cover, such as another estimand, a regression on item features, or judge agreement, is written as a seeded script beside the data with its package versions recorded. Headline numbers are recomputed from raw rows, not copied from a summary table, which is the evidence evaluation-audit's "headline recomputes" check reads.
+
+## Pre-report hold gate
+
+Before handing numbers to a report or decision, check every line below and hold the claim if any fails:
+
+1. **Denominator and attrition**: verify every status is partitioned; if exclusion rate exceeds 2% or differs across models, report listwise-clean paired rates alongside Manski sensitivity bounds before claiming a win.
+2. **Degenerate SE and small `C`**: when clustered `SE <= 1e-12`, never claim `p = 0` or a zero-width CI—report the exact cluster sign-flip bound; when `C < 6`, state that exact sign-flip `p` cannot reach `0.05` and intervals are approximate.
+3. **Adversarial stratification**: never pool static and adaptive attacks into one aggregate mean; report worst-case ASR alongside per-strategy breakdowns.
+4. **Identifiable names**: replace opaque lettered or numbered variant aliases with explicit model, prompt, or configuration names tied to revisions.
+5. **Formal readiness verdicts**: this skill cannot issue a launch or report verdict; direct the user to run `/evaluation-audit` explicitly (`evaluation-audit` is manual-only).
 
 ## Synthetic example
 
@@ -91,6 +97,6 @@ The analysis note states, at the length the decision needs:
 - the noise split when items have more than one sample;
 - the command, input file and revision, and script version that regenerate the numbers.
 
-A table or dashboard built from these numbers keeps their intervals and denominators; insight-dashboard decides how it presents them. A reader-facing report built from them belongs to results-report, which settles claim strength, charts, and the headline.
+Charts and figures built from these numbers keep their intervals and denominators; `gigio-figures` decides how to draw and present them. A reader-facing report built from them belongs to `results-report`, which settles claim strength, charts, and the headline.
 
 Read [sources](references/sources.md) when maintaining this package.

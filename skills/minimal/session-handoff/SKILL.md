@@ -2,6 +2,7 @@
 name: session-handoff
 description: >
   Write a continuation prompt, summary or transfer file for another session or device. Use only on request, such as "write a handoff", "인수인계 파일 만들어줘", "다른 기기에서 이어갈 프롬프트 써줘". NOT for past conversation lookup (read-agent-sessions).
+disable-model-invocation: true
 ---
 
 # Session Handoff

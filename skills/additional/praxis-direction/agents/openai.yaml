@@ -1,0 +1,6 @@
+interface:
+  display_name: "Praxis Direction"
+  short_description: "Scope a technical investment or assess system failure modes"
+
+policy:
+  allow_implicit_invocation: false

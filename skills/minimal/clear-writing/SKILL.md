@@ -1,7 +1,7 @@
 ---
 name: clear-writing
 description: >-
-  Write, revise or review documents, long-form essays, technical explanations, pull request and issue text, messages and individual sentences in any language. Use for "write or revise this document", "review the structure", "edit this sentence", "deslop this", "글 다듬어줘", "장문 써줘", "처음 보는 동료도 이해하게 써줘", "문서 구조 검토해줘", "이 문장만 고쳐줘" or "AI 티 빼줘". English prompt coaching is opt-in ("review my English prompt", "영어 프롬프트 첨삭해줘"). NOT for interpreting measurements (results-report), editing or publishing in Notion (write-notion), or opening a pull request (draft-pr).
+  Write, revise, or review documents, long-form essays, PR/issue prose, and messages in Korean or English. Use for "revise this doc", "deslop this", "글 다듬어줘", "장문 써줘", or "AI 티 빼줘" (English prompt coaching is opt-in). NOT for measurements (results-report), Notion layout (write-notion), or paper sections (paper-writing).
 ---
 
 # Clear Writing
@@ -49,6 +49,7 @@ For an index, explanation, incident record or personal essay, enter where reader
 
 - **Korean and English prose.** For Korean, see [Korean writing](references/korean-writing.md), [correction cases](references/correction-cases.md), [public technical passages](references/exemplar-passages.md) and (only for a specific pattern) [pattern evidence](references/korean-pattern-evidence.md). For English, see [English clarity](references/english-clarity.md); offer [English prompt coaching](references/english-clarity.md#english-prompt-coaching) only on explicit request or standing instruction. For other languages or translation, see [multilingual writing](references/multilingual-writing.md). For “deslop this” or “AI 티 빼줘”, use [generic sentence tests](references/authoring-and-revision.md#test-generic-sentences).
 - **Source comparison.** Verify actors, actions, negation, modality, timing, conditions, quantities, attribution and decision status against the source; use [source tracing](references/source-tracing.md) when an edit could shift interpretation or when asked. Check arithmetic with tools and preserve exact quotations, code and identifiers.
+- **Academic manuscripts (`.tex` / papers).** When editing `.tex` or academic paper prose, preserve threat-model bounds, statistical qualifiers, denominators and adverse or null findings. Direct the user to `/paper-writing` (manual-only) for section drafting or table-bound claim calibration.
 - **Delivery.** Lead with the finished draft or passage; mention only unresolved facts and consequential editorial choices. Give text to paste as one plain-text code block in the destination's own syntax, such as literal bullets for chat. When asked to share, check [recipients, authority and link access](references/sharing-and-delivery.md), keep real customer, product and model names for colleagues, replace private paths with authorized links and read back the saved destination copy through the last section.
 
 ## Optional tools

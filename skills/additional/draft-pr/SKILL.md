@@ -1,7 +1,7 @@
 ---
 name: draft-pr
 description: >
-  Commit changes, push a branch or publish, update or merge a pull request only as explicitly requested. Use for "commit only", "split commits", "push", "open a PR", "squash merge this PR", "커밋만 해줘", "분할 커밋", "푸시해줘", "PR 올려줘". NOT for reviewing a change (review-panel), posting review comments (pr-review-comment) or editing prose alone (clear-writing).
+  Commit changes, push a branch, or open, update, or merge a pull request only when explicitly requested. Use for "commit only", "open a PR", "squash merge", "커밋해줘", or "PR 올려줘". NOT for reviews (review-panel) or PR comments (pr-review-comment).
 ---
 
 # Draft PR

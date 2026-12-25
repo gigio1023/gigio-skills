@@ -1,0 +1,6 @@
+interface:
+  display_name: "Load Testing"
+  short_description: "Design, interpret, or run approved service capacity benchmarks"
+
+policy:
+  allow_implicit_invocation: false

@@ -2,6 +2,7 @@
 name: read-agent-sessions
 description: >
   Find a prior Codex, Claude Code, Zcode or Hermes conversation by ID, title or remembered text and extract the requested turns or summary. Use only on request, such as "find that session", "이전 대화 찾아줘", "저번 세션에서 뭐라고 했지". NOT for new continuation prompts (session-handoff) or automatic resumption.
+disable-model-invocation: true
 ---
 
 # Read Agent Sessions

@@ -156,6 +156,67 @@ def normal_two_sided_p(z_value: float) -> float:
     return 2.0 * (1.0 - NormalDist().cdf(abs(z_value)))
 
 
+def wilson_interval(k: int, n: int, level: float) -> tuple[float, float]:
+    """Wilson score interval for a binomial proportion k/n at confidence ``level``.
+
+    Avoids Wald overshoot past [0, 1] and zero-width intervals at k=0 or k=n.
+    """
+    if n < 1:
+        raise ValueError(f"wilson_interval needs n >= 1, got {n}")
+    if not 0 <= k <= n:
+        raise ValueError(f"wilson_interval needs 0 <= k <= n, got k={k}, n={n}")
+    if not 0.0 < level < 1.0:
+        raise ValueError(f"wilson_interval needs 0 < level < 1, got {level}")
+    z: float = NormalDist().inv_cdf(0.5 + level / 2.0)
+    z2: float = z * z
+    p: float = k / n
+    denom: float = 1.0 + z2 / n
+    center: float = (p + z2 / (2.0 * n)) / denom
+    half: float = (z / denom) * math.sqrt(p * (1.0 - p) / n + z2 / (4.0 * n * n))
+    return max(0.0, center - half), min(1.0, center + half)
+
+
+def sign_flip_p(cluster_count: int) -> float:
+    """Exact two-sided cluster sign-flip p-value when every cluster has the same nonzero sign."""
+    if cluster_count < 1:
+        raise ValueError(f"sign_flip_p needs cluster_count >= 1, got {cluster_count}")
+    return min(1.0, 2.0 ** (1 - cluster_count))
+
+
+def pass_at_k(n: int, c: int, k: int) -> float | None:
+    """Unbiased overflow-free pass@k estimator (Chen et al. 2021).
+
+    Returns None when n < k (never 0), 0.0 when c == 0, and 1.0 when n - c < k.
+    """
+    if k < 1:
+        raise ValueError(f"pass_at_k needs k >= 1, got {k}")
+    if n < 0 or not 0 <= c <= n:
+        raise ValueError(f"pass_at_k needs 0 <= c <= n, got n={n}, c={c}")
+    if n < k:
+        return None
+    if c == 0:
+        return 0.0
+    if n - c < k:
+        return 1.0
+    return 1.0 - math.prod((n - c - i) / (n - i) for i in range(k))
+
+
+def pass_hat_k(n: int, c: int, k: int) -> float | None:
+    """Unbiased overflow-free pass^k estimator (Yao et al. 2024, tau-bench).
+
+    Returns None when n < k (never 0) and 0.0 when c < k.
+    """
+    if k < 1:
+        raise ValueError(f"pass_hat_k needs k >= 1, got {k}")
+    if n < 0 or not 0 <= c <= n:
+        raise ValueError(f"pass_hat_k needs 0 <= c <= n, got n={n}, c={c}")
+    if n < k:
+        return None
+    if c < k:
+        return 0.0
+    return math.prod((c - i) / (n - i) for i in range(k))
+
+
 def cluster_bootstrap_interval(
     values: Sequence[float],
     clusters: Sequence[str],
@@ -190,6 +251,15 @@ def cluster_bootstrap_interval(
     return _percentile(estimates, tail), _percentile(estimates, 1.0 - tail)
 
 
+def percentile(values: Sequence[float], q: float) -> float:
+    """Linear-interpolation percentile over an unsorted sequence; q in [0, 1]."""
+    if not values:
+        raise ValueError("percentile of an empty sequence")
+    if not 0.0 <= q <= 1.0:
+        raise ValueError(f"percentile needs 0 <= q <= 1, got {q}")
+    return _percentile(sorted(values), q)
+
+
 def _percentile(sorted_values: Sequence[float], q: float) -> float:
     """Linear-interpolation percentile, the numpy default."""
     position: float = q * (len(sorted_values) - 1)
@@ -199,26 +269,44 @@ def _percentile(sorted_values: Sequence[float], q: float) -> float:
     return sorted_values[low] * (1.0 - weight) + sorted_values[high] * weight
 
 
-def holm_adjust(p_values: Sequence[float]) -> list[float]:
-    """Holm step-down adjusted p-values (family-wise error control)."""
+def _is_valid_p(value: float | None) -> bool:
+    return value is not None and not math.isnan(value)
+
+
+def holm_adjust(p_values: Sequence[float | None]) -> list[float | None]:
+    """Holm step-down adjusted p-values (family-wise error control).
+
+    Unestimable tests (None or NaN) remain None in the output rather than being
+    coerced to 1.0, while retaining the full planned family size m when scaling
+    valid tests so the multiplicity penalty does not shrink.
+    """
     m: int = len(p_values)
-    order: list[int] = sorted(range(m), key=lambda i: p_values[i])
-    adjusted: list[float] = [0.0] * m
+    adjusted: list[float | None] = [None] * m
+    valid: list[int] = [i for i, p in enumerate(p_values) if _is_valid_p(p)]
+    order: list[int] = sorted(valid, key=lambda i: float(p_values[i]))  # type: ignore[arg-type]
     running: float = 0.0
     for rank, index in enumerate(order):
-        running = max(running, min(1.0, (m - rank) * p_values[index]))
+        p_val: float = float(p_values[index])  # type: ignore[arg-type]
+        running = max(running, min(1.0, (m - rank) * p_val))
         adjusted[index] = running
     return adjusted
 
 
-def benjamini_hochberg_adjust(p_values: Sequence[float]) -> list[float]:
-    """Benjamini-Hochberg step-up adjusted p-values (false discovery rate control)."""
+def benjamini_hochberg_adjust(p_values: Sequence[float | None]) -> list[float | None]:
+    """Benjamini-Hochberg step-up adjusted p-values (false discovery rate control).
+
+    Unestimable tests (None or NaN) remain None in the output rather than being
+    coerced to 1.0, while retaining the full planned family size m when scaling
+    valid tests so the multiplicity penalty does not shrink.
+    """
     m: int = len(p_values)
-    order: list[int] = sorted(range(m), key=lambda i: p_values[i], reverse=True)
-    adjusted: list[float] = [0.0] * m
+    adjusted: list[float | None] = [None] * m
+    valid: list[int] = [i for i, p in enumerate(p_values) if _is_valid_p(p)]
+    order: list[int] = sorted(valid, key=lambda i: float(p_values[i]))  # type: ignore[arg-type]
     running: float = 1.0
-    for position, index in enumerate(order):
-        rank: int = m - position
-        running = min(running, min(1.0, p_values[index] * m / rank))
+    for rank in range(len(order), 0, -1):
+        index: int = order[rank - 1]
+        p_val: float = float(p_values[index])  # type: ignore[arg-type]
+        running = min(running, min(1.0, p_val * m / rank))
         adjusted[index] = running
     return adjusted

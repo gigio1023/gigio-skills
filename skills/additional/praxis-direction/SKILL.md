@@ -6,8 +6,9 @@ description: >
   request for "which bet should we fund", "is this dataset worth pursuing",
   "set up praxis", "어디에 더 투자할까", "새 모델을 도입할 가치가 있을까",
   or "기술 기획 우선순위". NOT for open architecture exploration
-  (design-exploration), paper direction (credo-taste), task planning
-  (work-plan), or running experiments (ml-experiment).
+  (design-exploration), research problem framing (research-framing), task
+  planning (work-plan), or running experiments (ml-experiment).
+disable-model-invocation: true
 ---
 
 # Praxis Direction
@@ -27,7 +28,7 @@ For a concrete example, see [the document extraction decision](references/exampl
 
 ## Failure modes in a new system
 
-Start from a real use case and the current alternative. Locate where the proposed system changes what people see, what data gets carried forward or which actions can occur. Follow a representative success and failure through those transitions where records exist. Consider missing information, conflicting revisions, unreliable handoffs, partial completion, duplicate retries and recovery after an interruption. A dataset can omit an important population or encode a convention the consumer does not share.
+Use the [failure-mode list](references/threat-list.md) to check ten recurring security and reliability failure modes. Start from a real use case and the current alternative. Locate where the proposed system changes what people see, what data gets carried forward or which actions can occur. Follow a representative success and failure through those transitions where records exist. Consider missing information, conflicting revisions, unreliable handoffs, partial completion, duplicate retries and recovery after an interruption. A dataset can omit an important population or encode a convention the consumer does not share.
 
 Report the consequential failure, its observable effect, existing evidence and a cheap check. Mark conjectures explicitly. If no credible opportunity emerges, say what was covered and why continuing current practice is reasonable. This review alone authorizes no experiments, external messages or changes to systems.
 

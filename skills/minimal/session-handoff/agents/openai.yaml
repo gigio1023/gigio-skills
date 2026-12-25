@@ -1,0 +1,6 @@
+interface:
+  display_name: "Session Handoff"
+  short_description: "Write a continuation prompt or handoff file for another session"
+
+policy:
+  allow_implicit_invocation: false

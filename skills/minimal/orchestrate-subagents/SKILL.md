@@ -1,7 +1,7 @@
 ---
 name: orchestrate-subagents
 description: >
-  Delegate independent work to subagents or separate sessions and integrate verified results. Use for "split this across agents", "keep planning and delegate execution", "write a bounded worker prompt", "병렬로 조사해줘", "계획과 판단만 하고 실작업은 하위 세션에 맡겨줘". NOT for transferring the conversation to a successor (session-handoff), keeping a standing coordinator role for the whole session (coordinator, when installed) or specifically launching an external Codex mission (codex-delegate, when installed).
+  Delegate independent work to subagents or separate sessions and integrate verified results. Use for "split across agents", "write a worker prompt", or "병렬로 조사해줘". NOT for handoffs (session-handoff), standing coordinators (coordinator), or Codex-only CLI runs (codex-delegate).
 ---
 
 # Orchestrate Subagents

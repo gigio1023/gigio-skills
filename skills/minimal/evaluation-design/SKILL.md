@@ -1,12 +1,7 @@
 ---
 name: evaluation-design
 description: >
-  Discover what matters in real model outputs or design a comparison with
-  cases, scoring criteria and a decision threshold. Use for "what counts as
-  a good answer here", "reviewers disagree", "design an eval" or "build a
-  judge". NOT for interpreting completed runs (evaluation-analysis),
-  independently checking readiness (evaluation-audit), coordinating runs
-  (evaluation-operations) or designing a training study (ml-experiment).
+  Discover quality criteria from real model outputs or design an evaluation with cases, rubric, and decision threshold. Use for "design an eval", "build a judge", or "평가 설계". NOT for per-item stats (evaluation-analysis), readiness audits (evaluation-audit), run ops (evaluation-operations), or experiments (ml-experiment).
 ---
 
 # Evaluation Design

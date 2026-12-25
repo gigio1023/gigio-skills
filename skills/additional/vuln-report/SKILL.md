@@ -1,7 +1,7 @@
 ---
 name: vuln-report
 description: >
-  Write, revise, or pre-submission check a vulnerability report or security advisory and its evidence package for GitHub private vulnerability reporting, a security email alias, a bug bounty platform, an oss-security post, a CVE description, or a GHSA body. Use for "write up this vulnerability", "draft the security advisory", "is this report ready to submit", "coordinated disclosure email", "취약점 보고서 써줘", "PVR 본문 써줘", "advisory 초안 써줘". NOT for hunting vulnerabilities, diagnosing a failure (bug-diagnosis), general prose (clear-writing), tracker issues (write-issue), pull requests (draft-pr), or multi-reviewer review (review-panel).
+  Write, revise, or pre-submission check a vulnerability report, CVE/GHSA advisory, or bug-bounty disclosure package. Use for "write up this vulnerability", "취약점 보고서 써줘", or "advisory 초안". NOT for bug hunting, failure debugging (bug-diagnosis), or general prose (clear-writing).
 ---
 
 # Vuln Report

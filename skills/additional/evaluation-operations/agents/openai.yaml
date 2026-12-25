@@ -1,0 +1,6 @@
+interface:
+  display_name: "Evaluation Operations"
+  short_description: "Reconstruct campaign state and resume or monitor approved runs"
+
+policy:
+  allow_implicit_invocation: false

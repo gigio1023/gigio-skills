@@ -4,9 +4,11 @@ description: >
   Test a stated idea against its strongest rival explanation and report
   what evidence would settle the claim. Use on request for "poke holes in
   this", "steelman my hunch", "will this work", "이거 될까", "반박해봐",
-  or "약점 찾아줘". NOT for opening a design space (design-exploration),
-  identifying broad unknowns (interview), checking prior art alone
-  (literature-research), or allocating resources (praxis-direction).
+  or "약점 찾아줘". NOT for framing a research problem (research-framing),
+  opening a design space (design-exploration), identifying broad unknowns
+  (interview), checking prior art alone (literature-research), or
+  allocating resources (praxis-direction).
+disable-model-invocation: true
 ---
 
 # Idea Critique
