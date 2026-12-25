@@ -54,10 +54,10 @@ For an index, explanation, incident record or personal essay, enter where reader
 
 ## Optional tools
 
-Run these Python 3 standard-library tools from the skill directory when they answer a specific check; counts point to lines worth rereading and never establish quality alone.
+Run these Python 3 standard-library tools from the skill directory with `uv run --no-project python` (fall back to system `python3` when `uv` is unavailable); counts point to lines worth rereading and never establish quality alone.
 
 | Command | What to check |
 | --- | --- |
-| `python3 scripts/check_draft.py <file>` | Padding, dense cells, option aliases, opaque IDs, bold overuse, polarity traps and drafting-session leaks |
-| `python3 scripts/check_slop.py <file>` | Repeated patterns, Korean connective commas, negative endings and contrasts |
-| `python3 scripts/sync_profile.py <instruction-file> --check` | Drift between the writing profile and a marked copy (omit `--check` only on explicit request) |
+| `uv run --no-project python scripts/check_draft.py <file>` | Padding, dense cells, option aliases, opaque IDs, bold overuse, polarity traps and drafting-session leaks |
+| `uv run --no-project python scripts/check_slop.py <file>` | Repeated patterns, Korean connective commas, negative endings and contrasts |
+| `uv run --no-project python scripts/sync_profile.py <instruction-file> --check` | Drift between the writing profile and a marked copy (omit `--check` only on explicit request) |

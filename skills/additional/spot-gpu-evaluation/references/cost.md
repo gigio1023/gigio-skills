@@ -44,6 +44,7 @@ self-hosted price per 1M = node price per hour / (output tokens per second / sha
 - Pin the provider and its quantization when the API run must stand for the same weights; the cheapest route may serve a different quantization.
 
 ```bash
-python3 -I scripts/spot_math.py tokens --price-input 1.00 --price-cached 0.20 --price-output 4.00 \
+# Prefer uv; fall back to system python3 -I when uv is unavailable
+uv run --no-project python -I scripts/spot_math.py tokens --price-input 1.00 --price-cached 0.20 --price-output 4.00 \
   --node-price-per-hour 20 --output-tokens-per-second 1000
 ```

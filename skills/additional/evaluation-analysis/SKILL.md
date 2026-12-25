@@ -53,10 +53,10 @@ Split the variance of the per-item difference into prediction noise (sample to s
 
 ## Script
 
-`scripts/eval_compare.py` runs on Python 3.10 or newer with the standard library only. Resolve the directory that holds this `SKILL.md`, then run:
+`scripts/eval_compare.py` runs on Python 3.10 or newer with the standard library only. Prefer `uv run --no-project python` (fall back to system `python3` when `uv` is unavailable). Resolve the directory that holds this `SKILL.md`, then run:
 
 ```bash
-python3 <skill-dir>/scripts/eval_compare.py results.jsonl \
+uv run --no-project python <skill-dir>/scripts/eval_compare.py results.jsonl \
   --item prompt_id --sample sample_idx --score correct \
   --cluster source_id --category category \
   --status judge_status --ok-status ok \

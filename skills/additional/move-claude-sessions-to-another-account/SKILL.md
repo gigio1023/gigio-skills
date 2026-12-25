@@ -24,7 +24,8 @@ An account is a Claude Code configuration folder. The script finds `~/.claude`, 
 When the user wants the state recorded ahead of time, run only `snapshot` and stop. It reads the sessions and changes none of them.
 
 ```bash
-python3 scripts/move_sessions.py snapshot --from <account> --note "<why, and when the old account is available again>"
+# Prefer uv; fall back to system python3 when uv is unavailable
+uv run --no-project python scripts/move_sessions.py snapshot --from <account> --note "<why, and when the old account is available again>"
 ```
 
 Give the user the path of `handoff.md`. It lists each session's status, what it waits for, its long-running commands and the order of work. When the user later returns with that file, take a new snapshot before moving, because sessions may have started or ended since.

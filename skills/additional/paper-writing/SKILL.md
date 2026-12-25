@@ -47,8 +47,9 @@ Read [claim calibration](references/claim-calibration.md) before finalizing pros
 Apply [academic prose craft](references/academic-prose.md) for pivot sentences, clean syntax, and restrained transitions, then run the bundled Python 3.10+ standard-library linter from this skill directory:
 
 ```bash
-python3 scripts/check_paper_draft.py path/to/section.tex
-python3 scripts/check_paper_draft.py path/to/draft.md
+# Prefer uv; fall back to system python3 when uv is unavailable
+uv run --no-project python scripts/check_paper_draft.py path/to/section.tex
+uv run --no-project python scripts/check_paper_draft.py path/to/draft.md
 ```
 
 Resolve every `ERROR` (workflow leaks, suitcase overclaims, `although ... but`, boilerplate clichés, run-in `\paragraph{}` in Abstract/Intro), review `WARNING` advisories in context (participial tails, connector density, table-as-subject openings, colon/dash density, defense/judge research-theater signals), and verify `NOTE` items (open markers and strong claim triggers) against the Claim-Evidence Map. For deeper Korean/English line-by-line editing without shifting technical bounds, hand off to `clear-writing`.

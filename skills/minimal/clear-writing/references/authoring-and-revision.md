@@ -82,7 +82,7 @@ Fixed forms invite duplication when each field tries to stand alone. A reader co
 
 Keep a note about an untested, unrun or unmeasured case once, beside the claim a reader might otherwise extend to it. Merge duplicates and drop caveats that limit no claim. Replace “see below” or “next sections” with a heading or move the fact to the point of need.
 
-When checking cross-section repetition, run `python3 scripts/check_structure.py <file> [<file> ...]` from the skill directory on the original and the revision. Pass all field files for one form together in reading order. By default the script flags quantities in at least three sections, similar sentences across sections, statements of scope and vague references. Compare the scope notes from both versions. For each missing note, verify that its limit survives where needed or that it constrained no claim. Restore any lost qualification before delivering.
+When checking cross-section repetition, run `uv run --no-project python scripts/check_structure.py <file> [<file> ...]` (or system `python3` if `uv` is unavailable) from the skill directory on the original and the revision. Pass all field files for one form together in reading order. By default the script flags quantities in at least three sections, similar sentences across sections, statements of scope and vague references. Compare the scope notes from both versions. For each missing note, verify that its limit survives where needed or that it constrained no claim. Restore any lost qualification before delivering.
 
 ## Preserve the intended voice
 

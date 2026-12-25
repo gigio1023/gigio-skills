@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["pymupdf"]
+# ///
 """Print a report HTML file to an A4 PDF with Chrome, add "- n -" page numbers, and render page previews.
 
 Usage: build_pdf.py report.html [--out report.pdf] [--fonts DIR] [--sheet N] [--dpi 70] [--no-page-numbers]

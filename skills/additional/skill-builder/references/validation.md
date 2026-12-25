@@ -1,18 +1,18 @@
 # Validator Contract
 
-Run the helper; do not load it as model instructions. It requires Python 3.10+ and PyYAML (verified with 6.0.3). The Bash command delegates to the Python entry point. Dependencies are never installed automatically.
+Run the helper; do not load it as model instructions. It requires `uv` (preferred, running an isolated `--no-project --with PyYAML==6.0.3` environment) or system Python 3.10+ with PyYAML (verified with 6.0.3). The Bash command delegates to the Python entry point via `uv` when available and falls back to `python3`.
 
 From this skill's directory:
 
 ```bash
 bash scripts/validate_skill.sh <path-to-target-package>
-# With an authorized isolated dependency environment:
-uv run --with PyYAML==6.0.3 bash scripts/validate_skill.sh <path-to-target-package>
+# Or invoke directly with uv (PEP 723 inline metadata):
+uv run --no-project scripts/validate_skill.py <path-to-target-package>
 ```
 
-`bash scripts/smoke_test.sh` (or `uv run --with PyYAML==6.0.3 bash scripts/smoke_test.sh`) tests the validator itself and then validates skill-builder; it does not check the target package.
+`bash scripts/smoke_test.sh` tests the validator itself and then validates skill-builder; it does not check the target package.
 
-Use `SKILL_BUILDER_PYTHON` to select an existing Python environment. Both entry points take a package directory and an optional `--target` flag.
+Use `SKILL_BUILDER_PYTHON` to override interpreter selection and pin an existing Python environment. Both entry points take a package directory and an optional `--target` flag.
 
 ## Target profiles
 

@@ -12,6 +12,14 @@ trap 'rm -rf "$tmp_dir"' EXIT
 
 failures=0
 
+run_py() {
+    if command -v uv >/dev/null 2>&1; then
+        uv run --no-project python "$@"
+    else
+        python3 "$@"
+    fi
+}
+
 # run_case <name> <expected: pass|fail> <base-file> <current-file>
 run_case() {
     local name=$1 expected=$2 base_file=$3 current_file=$4
@@ -25,7 +33,7 @@ run_case() {
     git -C "$repo" commit -qm "fixture"
     cp "$current_file" "$repo/target.py"
     local rc=0
-    (cd "$repo" && python3 "$guard" --base HEAD target.py >/dev/null 2>"$repo/stderr") || rc=$?
+    (cd "$repo" && run_py "$guard" --base HEAD target.py >/dev/null 2>"$repo/stderr") || rc=$?
     if [ "$expected" = pass ] && [ "$rc" -ne 0 ]; then
         echo "FAIL: $name expected pass, guard exit $rc: $(cat "$repo/stderr")" >&2
         failures=$((failures + 1))

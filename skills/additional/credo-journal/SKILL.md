@@ -22,15 +22,16 @@ A synthetic example illustrates the distinction. An author expected shorter summ
 Use the user's path, then the project's designated journal, then `CREDO_JOURNAL`, then `~/research/journal.md`. Pass an explicit or project path before the command. From this skill directory, use Python 3.10 or newer with the standard library. The examples use a separate sample file.
 
 ```bash
-python3 scripts/journal.py --path sample.md append --kind prediction --title "Summary length" \
+# Prefer uv; fall back to system python3 when uv is unavailable
+uv run --no-project python scripts/journal.py --path sample.md append --kind prediction --title "Summary length" \
   --field "expectation=Shorter summaries will reduce editing time"
-python3 scripts/journal.py --path sample.md read --pending
-python3 scripts/journal.py --path sample.md append --kind hindsight --title "Summary length" \
+uv run --no-project python scripts/journal.py --path sample.md read --pending
+uv run --no-project python scripts/journal.py --path sample.md append --kind hindsight --title "Summary length" \
   --prediction-id "<ID from the prediction>" \
   --field "observed=Lower median among completers, more abandoned tasks" \
   --field "interpretation=Selection may explain the difference"
-python3 scripts/journal.py --path sample.md read --kind hindsight
-python3 scripts/journal.py --path sample.md read --older-than 90
+uv run --no-project python scripts/journal.py --path sample.md read --kind hindsight
+uv run --no-project python scripts/journal.py --path sample.md read --older-than 90
 ```
 
 Prediction IDs distinguish entries even when dates and titles coincide across devices. The journal must contain the prediction before linking it. The tool does no synchronization. Read the relevant entries after any merge and check the ID before appending. Pending means no explicit hindsight link. Legacy predictions without IDs remain visible for manual comparison. Cite the date, title and distinguishing text for those entries. Never assume a match from the title alone.

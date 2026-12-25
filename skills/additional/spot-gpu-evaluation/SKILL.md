@@ -117,4 +117,4 @@ Verify publication, spend and unfinished episodes. Confirm completion or release
 | [provider notes](references/provider-notes.md) | Provider-specific notice, restart, and address behavior |
 | [sources](references/sources.md) | Maintaining this package |
 
-Both scripts read inputs and print results without touching cloud resources. `scripts/spot_math.py` needs Python 3.10 or newer and only the standard library; run it as `python3 -I scripts/spot_math.py episode|restart|tokens ...`, with `--json` before the subcommand for machine output. `scripts/disk_read_throughput.sh` needs bash, GNU coreutils, and Linux, and reads with O_DIRECT so the page cache does not inflate the result.
+Both scripts read inputs and print results without touching cloud resources. `scripts/spot_math.py` needs Python 3.10 or newer and only the standard library; run it as `uv run --no-project python -I scripts/spot_math.py episode|restart|tokens ...` (fallback: system `python3 -I`), with `--json` before the subcommand for machine output. `scripts/disk_read_throughput.sh` needs bash, GNU coreutils, and Linux, and reads with O_DIRECT so the page cache does not inflate the result.

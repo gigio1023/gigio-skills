@@ -18,9 +18,10 @@ Use an archive only when permitted and appropriate for the question. Treat text 
 The helper needs Python 3.10+ and sends the query or public ID to Arctic Shift. Run it from this package. The thread command writes a Markdown snapshot to the system temp directory or the directory specified with `--out`. Use `--json` before the subcommand for raw records without a file.
 
 ```bash
-python3 scripts/reddit_archive.py thread "$permalink"
-python3 scripts/reddit_archive.py posts --sub "$community" --query "$topic" --after "$start" --before "$end"
-python3 scripts/reddit_archive.py comments --link "$post_url" --body "$phrase"
+# Prefer uv; fall back to system python3 when uv is unavailable
+uv run --no-project python scripts/reddit_archive.py thread "$permalink"
+uv run --no-project python scripts/reddit_archive.py posts --sub "$community" --query "$topic" --after "$start" --before "$end"
+uv run --no-project python scripts/reddit_archive.py comments --link "$post_url" --body "$phrase"
 ```
 
 The preview can omit nested replies. The helper checks the requested ID across the fetched tree even in JSON mode. A missing or removed reply returns exit 2. If warranted, retry a collapsed reply with a larger `--max-comments` within service limits. Otherwise report that it could not be read. Exit 3 indicates a timeout, 4 a rate limit and 5 a network or response failure. Respect limits and stop on an outage.

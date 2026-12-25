@@ -1,3 +1,8 @@
+#!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["PyYAML==6.0.3"]
+# ///
 """Static Agent Skills package checks; see references/validation.md."""
 from __future__ import annotations
 
@@ -10,8 +15,8 @@ from urllib.parse import unquote, urlsplit
 try:
     import yaml
 except ImportError:
-    print("SETUP: PyYAML is missing. Use an existing environment or, when authorized,\n"
-          "uv run --with PyYAML==6.0.3 python scripts/validate_skill.py <skill-dir>",
+    print("SETUP: PyYAML is missing. Use uv or an existing environment:\n"
+          "uv run --no-project --with PyYAML==6.0.3 python scripts/validate_skill.py <skill-dir>",
           file=sys.stderr)
     raise SystemExit(2)
 

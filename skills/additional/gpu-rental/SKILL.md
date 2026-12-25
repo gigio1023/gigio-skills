@@ -28,7 +28,7 @@ Use the accounts and hosts in scope for this question. A provider-specific reque
 
 ## Local profile
 
-Account identifiers, host aliases, contract prices, and the event log path live in `${XDG_CONFIG_HOME:-~/.config}/gpu-rental/profile.toml` (mode 0600), never in this package. Start from [profile.example.toml](profile.example.toml). Create or extend a profile only when asked. If a profile is missing, report any coverage gap and use authorized provider reads where available. Never infer accounts from shell history. `python3 -I scripts/gpu_ledger.py profile --check` prints the profile and checks the tools, key files, and SSH aliases it names.
+Account identifiers, host aliases, contract prices, and the event log path live in `${XDG_CONFIG_HOME:-~/.config}/gpu-rental/profile.toml` (mode 0600), never in this package. Start from [profile.example.toml](profile.example.toml). Create or extend a profile only when asked. If a profile is missing, report any coverage gap and use authorized provider reads where available. Never infer accounts from shell history. `uv run --no-project python -I scripts/gpu_ledger.py profile --check` (or system `python3 -I` if `uv` is unavailable) prints the profile and checks the tools, key files, and SSH aliases it names.
 
 ## Who owns a resource
 
@@ -67,10 +67,11 @@ Rules that keep the numbers honest:
 Every create, start, stop, preemption, and delete gets an event with time, reason, and the price read at start, written as it happens:
 
 ```bash
-python3 -I scripts/gpu_ledger.py log start --provider runpod --resource POD_ID --name eval-h100 \
+# Prefer uv; fall back to system python3 -I when uv is unavailable
+uv run --no-project python -I scripts/gpu_ledger.py log start --provider runpod --resource POD_ID --name eval-h100 \
   --usd-per-hour 2.99 --reason "rerun failed shard" --by "session or person"
-python3 -I scripts/gpu_ledger.py log stop --provider runpod --resource POD_ID --reason "run finished"
-python3 -I scripts/gpu_ledger.py runtime        # spend to date and burn from the log
+uv run --no-project python -I scripts/gpu_ledger.py log stop --provider runpod --resource POD_ID --reason "run finished"
+uv run --no-project python -I scripts/gpu_ledger.py runtime        # spend to date and burn from the log
 ```
 
 Match each resource by provider, account and resource ID. Reconcile SkyPilot with the underlying provider ID and count the VM once. If a match is uncertain, report the overlap separately.
@@ -85,7 +86,7 @@ Before any create, read and tell the user: stock in the region and shape, the ho
 
 ## Owned hosts and placement
 
-`python3 -I scripts/gpu_ledger.py hosts` runs `nvidia-smi` on every profile host in parallel and prints GPU kind and count, how many are busy, memory, process count, and logged-in users. Read [owned hosts](references/owned-hosts.md) for placement rules, reading the result, and the gotchas of unified-memory and container hosts.
+`uv run --no-project python -I scripts/gpu_ledger.py hosts` (fallback: `python3 -I`) runs `nvidia-smi` on every profile host in parallel and prints GPU kind and count, how many are busy, memory, process count, and logged-in users. Read [owned hosts](references/owned-hosts.md) for placement rules, reading the result, and the gotchas of unified-memory and container hosts.
 
 - Long, heavy, or disk-hungry work runs on a remote host, not the laptop. Pick by role in the profile, current use, and data locality.
 - A team table states availability (usable, in use by a service, unavailable) instead of a momentary VRAM reading, which is stale within the hour.

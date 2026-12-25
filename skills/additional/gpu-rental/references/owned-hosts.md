@@ -2,7 +2,7 @@
 
 ## Survey
 
-`python3 -I scripts/gpu_ledger.py hosts` connects to every profile host with `BatchMode=yes` and runs `nvidia-smi` for GPUs and compute processes plus `who` for logged-in users. It prints GPU kind and count, how many are busy (more than 1 GiB used or more than 5% utilization), memory, process count, users, and any mismatch with the profile's expected count.
+`uv run --no-project python -I scripts/gpu_ledger.py hosts` (fallback: `python3 -I`) connects to every profile host with `BatchMode=yes` and runs `nvidia-smi` for GPUs and compute processes plus `who` for logged-in users. It prints GPU kind and count, how many are busy (more than 1 GiB used or more than 5% utilization), memory, process count, users, and any mismatch with the profile's expected count.
 
 - Unified-memory parts such as GB10 report memory as `[N/A]`; the survey falls back to the process count. Check `free -g` on the host when memory matters.
 - A busy flag is a snapshot. For a team table, write availability (usable, held by a service, unavailable) and the date, not a VRAM figure.

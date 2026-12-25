@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["matplotlib", "numpy"]
+# ///
 """Golden runnable bespoke idiom starters for gigio-figures v3.1.
 
 Generates five synthetic, zero-error reference figures demonstrating:
@@ -9,7 +13,7 @@ Generates five synthetic, zero-error reference figures demonstrating:
   5. paper_delta_quantile   (paper mode, 2-panel paper_grid with delta_bars + quantile_dotplot + vector PDF)
 
 Usage:
-    python3 starters.py [out_dir]
+    uv run --no-project starters.py [out_dir]   # or: python3 starters.py [out_dir]
 """
 
 from __future__ import annotations

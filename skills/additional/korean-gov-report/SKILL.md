@@ -51,10 +51,10 @@ Keep the body to about six pages and move reference tables and sources to 붙임
 
 For an HTML file or an artifact, skip to the next section; where the host can open pages, look at the report at desktop and phone width instead.
 
-Run from this skill's directory; on Windows use `py` or `python` where the commands say `python3`. The script needs Chrome, Chromium or Edge, the PyMuPDF package and, on Linux, an installed Korean font; it exits 2 and names the missing dependency instead of installing anything.
+Run from this skill's directory with `uv run --no-project` (fall back to system `python3`, or `py` on Windows, when `uv` is unavailable). The PDF builder needs Chrome, Chromium or Edge, PyMuPDF (`uv run --no-project scripts/build_pdf.py` loads it automatically via inline metadata) and, on Linux, an installed Korean font; it exits 2 and names the missing dependency when unavailable.
 
 ```bash
-python3 scripts/build_pdf.py <path-to-report.html> [--fonts <font-directory>]
+uv run --no-project scripts/build_pdf.py <path-to-report.html> [--fonts <font-directory>]
 ```
 
 It writes the PDF beside the HTML, adds `- n -` page numbers, renders preview sheets into `<name>-preview/`, and prints the embedded fonts and the first and last line and the filled share of every page. The package ships no fonts: the template uses Hancom government fonts when installed, then free fonts such as Noto Serif KR, then the OS's own Korean fonts. [Fonts](references/fonts.md) lists them for macOS, Windows and Linux and how to install free ones. `--fonts` links a directory holding `KoPubBatang-Regular.ttf` and `KoPubBatang-Bold.ttf` as `fonts/` beside the HTML. Ask before installing or downloading a font, and say which body font the PDF ended up using.
@@ -72,8 +72,8 @@ Open every preview sheet. Fix these before delivering:
 ## Check the labels and terms
 
 ```bash
-python3 scripts/list_labels.py <path-to-report.html>
-python3 scripts/list_labels.py <path-to-report.html> --text
+uv run --no-project python scripts/list_labels.py <path-to-report.html>
+uv run --no-project python scripts/list_labels.py <path-to-report.html> --text
 ```
 
 The first form lists every label by kind. Read the list on its own, without the report open, and rename any label that fails the test above. The second form prints the tag-stripped text; run the project's terminology or banned-phrase lint on it when the project has one.
