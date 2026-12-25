@@ -212,18 +212,26 @@ def static(path: str | Path) -> list[dict[str, str]]:
     return out
 
 
+REQUIRED_RECORD_FIELDS: tuple[str, ...] = (
+    "claim",
+    "mark_means",
+    "source",
+    "mode",
+    "width",
+)
+
+
 def validate_record_semantics(
     record: dict[str, Any],
     where: str = "record",
     visible_texts: list[str] | None = None,
     chromatic_marks: set[str] | None = None,
-    observed_units: int | None = None,
+    observed_units: float | None = None,
 ) -> list[dict[str, str]]:
-    """Validate figure record metadata: interval rules, color naming, units, and candidates."""
+    """Validate figure record metadata: interval rules, color naming, and unit reconciliation."""
     out: list[dict[str, str]] = []
-    mode = str(record.get("mode") or "editorial")
 
-    # 1. Interval validity gate (catches ritualistic or invalid Wilson CIs).
+    # 1. Interval validity gate (catches ritualistic or invalid Wilson CIs, even if independent=True contradicts unit).
     interval = record.get("interval")
     if interval is not None:
         if not isinstance(interval, dict):
@@ -236,9 +244,7 @@ def validate_record_semantics(
             unit_s = str(interval.get("sampling_unit") or "").lower()
             independent = interval.get("independent")
             if "wilson" in method_s:
-                non_indep = independent is False or (
-                    independent is not True and any(h in unit_s for h in NON_INDEPENDENT_HINTS)
-                )
+                non_indep = independent is False or any(h in unit_s for h in NON_INDEPENDENT_HINTS)
                 if non_indep:
                     out.append(
                         _finding(
@@ -249,10 +255,12 @@ def validate_record_semantics(
                         )
                     )
 
-    # 2. Color naming check (every chromatic mark named in record["colors"], and named in figure text).
+    # 2. Color naming check (every chromatic mark named in record["colors"] or declared palette).
     color_map = record.get("colors")
+    palette_name = str(record.get("palette") or "").lower()
+    palette_hexes: list[str] = list(TOKENS.get(palette_name, [])) if palette_name in ("sequential", "diverging") else []
     if chromatic_marks:
-        if not isinstance(color_map, dict) or not color_map:
+        if (not isinstance(color_map, dict) or not color_map) and not palette_hexes:
             out.append(
                 _finding(
                     "error",
@@ -262,7 +270,7 @@ def validate_record_semantics(
                 )
             )
         else:
-            allowed = [str(v) for v in color_map.values() if isinstance(v, str)]
+            allowed = [str(v) for v in (color_map or {}).values() if isinstance(v, str)] + palette_hexes
             for hex_c in sorted(chromatic_marks):
                 if not _color_matches_palette(hex_c, allowed):
                     out.append(
@@ -273,7 +281,7 @@ def validate_record_semantics(
                             "unnamed_color",
                         )
                     )
-            if visible_texts is not None:
+            if visible_texts is not None and isinstance(color_map, dict):
                 joined = " ".join(visible_texts).lower()
                 for subj in color_map:
                     if str(subj).strip() and str(subj).strip().lower() not in joined:
@@ -286,31 +294,19 @@ def validate_record_semantics(
                             )
                         )
 
-    # 3. Unit count reconciliation (when units declared and observed_units supplied).
+    # 3. Exact unit count reconciliation (preserving fractional values).
     units = record.get("units")
     if isinstance(units, dict) and units and observed_units is not None:
-        expected = sum(int(v) for v in units.values() if isinstance(v, (int, float)))
-        if expected != observed_units:
+        expected = sum(float(v) for v in units.values() if isinstance(v, (int, float)))
+        if abs(expected - float(observed_units)) > 1e-3:
             out.append(
                 _finding(
                     "error",
                     where,
-                    f"unit count mismatch: record.units expects {expected} marks, figure drew {observed_units}",
+                    f"unit count mismatch: record.units expects {expected:g} marks, figure drew {float(observed_units):g}",
                     "unit_count_mismatch",
                 )
             )
-
-    # 4. Candidate comparison note (for non-explorer finding figures).
-    candidates = record.get("candidates")
-    if mode != "explorer" and not (isinstance(candidates, list) and len(candidates) >= 2):
-        out.append(
-            _finding(
-                "note",
-                where,
-                "record.candidates has fewer than 2 compared encodings; document 3 encodings or explain skip in note_answers",
-                "missing_candidates",
-            )
-        )
     return out
 
 
@@ -336,15 +332,25 @@ def live(
     def add(level: str, what: str, code: str = "") -> None:
         out.append(_finding(level, "figure", what, code))
 
-    def to_hex_visible(raw: Any) -> str | None:
+    def to_hex_visible(raw: Any, bg_hex: str | None = None) -> str | None:
         if raw is None or (isinstance(raw, str) and raw.lower() == "none"):
             return None
         try:
             rgba = to_rgba(raw)
         except (ValueError, TypeError):
             return None
-        if rgba[3] <= 0.01:
+        a = float(rgba[3])
+        if a <= 0.01:
             return None
+        if a < 0.995 and bg_hex:
+            br, bg_c, bb, _ = to_rgba(bg_hex)
+            comp = (
+                a * rgba[0] + (1.0 - a) * br,
+                a * rgba[1] + (1.0 - a) * bg_c,
+                a * rgba[2] + (1.0 - a) * bb,
+                1.0,
+            )
+            return to_hex(comp, keep_alpha=False).upper()
         return to_hex(rgba, keep_alpha=False).upper()
 
     with warnings.catch_warnings(record=True) as caught:
@@ -362,7 +368,10 @@ def live(
     axes = [ax for ax in fig.axes if ax.get_visible()]
     total_patches = 0
     hatched_patches = 0
+    observed_units = 0.0
+    has_unit_marks = False
     box_patches: list[tuple[Any, str | None]] = []
+    mesh_cells: list[tuple[tuple[float, float, float, float], str]] = []
 
     for ax in axes:
         for axis in (ax.xaxis, ax.yaxis):
@@ -374,12 +383,16 @@ def live(
             if not patch.get_visible():
                 continue
             total_patches += 1
+            if patch.get_gid() == "unit-mark":
+                has_unit_marks = True
+                observed_units += 1.0
             if patch.get_hatch():
                 hatched_patches += 1
-            fc = to_hex_visible(patch.get_facecolor())
-            if fc and fc != canvas_hex and is_chromatic(fc):
-                chromatic_marks.add(fc)
-                _, chroma, _ = oklch(fc)
+            fc_raw = to_hex_visible(patch.get_facecolor())
+            fc_comp = to_hex_visible(patch.get_facecolor(), bg_hex=canvas_hex)
+            if fc_raw and fc_raw != canvas_hex and is_chromatic(fc_raw):
+                chromatic_marks.add(fc_raw)
+                _, chroma, _ = oklch(fc_comp or fc_raw)
                 if chroma > 0.17:
                     try:
                         pb = patch.get_window_extent(renderer=renderer)
@@ -390,7 +403,7 @@ def live(
                 try:
                     pb = patch.get_window_extent(renderer=renderer)
                     if pb.width > 20 and pb.height > 20:
-                        box_patches.append((pb, fc))
+                        box_patches.append((pb, fc_comp))
                 except Exception:
                     pass
         for line in ax.lines:
@@ -410,10 +423,31 @@ def live(
         for col in ax.collections:
             if not col.get_visible():
                 continue
-            for raw_fc in col.get_facecolors():
+            fcs = col.get_facecolors()
+            for raw_fc in fcs:
                 fc = to_hex_visible(raw_fc)
                 if fc and fc != canvas_hex and is_chromatic(fc):
                     chromatic_marks.add(fc)
+            # Extract QuadMesh (pcolormesh) cell boxes for accurate heatmap text contrast.
+            if col.__class__.__name__ == "QuadMesh" and hasattr(col, "get_coordinates"):
+                try:
+                    coords = col.get_coordinates()
+                    nrows_m, ncols_m = coords.shape[0] - 1, coords.shape[1] - 1
+                    for r_i in range(nrows_m):
+                        for c_i in range(ncols_m):
+                            idx_f = r_i * ncols_m + c_i
+                            if idx_f >= len(fcs):
+                                continue
+                            cell_hex = to_hex_visible(fcs[idx_f], bg_hex=canvas_hex)
+                            if not cell_hex:
+                                continue
+                            p0 = ax.transData.transform(coords[r_i, c_i])
+                            p1 = ax.transData.transform(coords[r_i + 1, c_i + 1])
+                            mesh_cells.append(
+                                ((min(p0[0], p1[0]), min(p0[1], p1[1]), max(p0[0], p1[0]), max(p0[1], p1[1])), cell_hex)
+                            )
+                except Exception:
+                    pass
         bars = [c for c in ax.containers if isinstance(c, BarContainer)]
         for bar in bars:
             low, high = sorted(
@@ -479,17 +513,23 @@ def live(
         ):
             add("error", f"clipped text: {text_str!r}", "clipped_text")
 
-        # Contrast check against enclosing filled patch (if any) else canvas.
+        # Contrast check against enclosing QuadMesh cell or filled patch (if any) else canvas.
         if tc:
             bg = canvas_hex
             cx, cy = (bbox.x0 + bbox.x1) / 2.0, (bbox.y0 + bbox.y1) / 2.0
+            enclosing_mesh = [
+                ((x1 - x0) * (y1 - y0), chx)
+                for (x0, y0, x1, y1), chx in mesh_cells
+                if x0 <= cx <= x1 and y0 <= cy <= y1
+            ]
             enclosing = [
                 (pb.width * pb.height, pfc)
                 for pb, pfc in box_patches
                 if pfc and pb.x0 <= cx <= pb.x1 and pb.y0 <= cy <= pb.y1
             ]
-            if enclosing:
-                bg = min(enclosing, key=lambda item: item[0])[1] or canvas_hex
+            candidates_bg = enclosing_mesh + enclosing
+            if candidates_bg:
+                bg = min(candidates_bg, key=lambda item: item[0])[1] or canvas_hex
             ratio = contrast(tc, bg)
             min_ratio = 3.0 if (displayed_px >= 24.0 or (displayed_px >= 18.7 and is_bold)) else 4.5
             lc = abs(apca_contrast(tc, bg))
@@ -551,25 +591,54 @@ def live(
                 where="figure",
                 visible_texts=[b[0] for b in boxes],
                 chromatic_marks=chromatic_marks,
-                observed_units=None,
+                observed_units=observed_units if has_unit_marks else None,
             )
         )
     return out
 
 
 def deliver(paths: str | Path | list[str | Path]) -> list[dict[str, str]]:
-    """Verify one or more .figure.json records: 0 errors, notes answered, look filled, cross-figure color consistency."""
+    """Verify one or more .figure.json records: complete schema, 0 errors across all renders, notes answered, look filled, cross-figure color consistency."""
     path_list = [Path(paths)] if isinstance(paths, (str, Path)) else [Path(p) for p in paths]
     out: list[dict[str, str]] = []
     subject_hues: dict[str, list[tuple[str, str, float]]] = {}
 
     for record_path in path_list:
-        record = json.loads(record_path.read_text(encoding="utf-8"))
-        look = record.get("look") or {}
-        note_answers = record.get("note_answers") or {}
-        findings = record.get("findings") or []
+        raw = json.loads(record_path.read_text(encoding="utf-8"))
+        if not isinstance(raw, dict):
+            raise ValueError(f"{record_path}: expected JSON object, got {type(raw).__name__}")
+        record: dict[str, Any] = raw
 
-        for f in findings:
+        for req_field in REQUIRED_RECORD_FIELDS:
+            if not str(record.get(req_field) or "").strip():
+                out.append(
+                    _finding("error", str(record_path), f"required field {req_field!r} is missing or empty", f"missing_{req_field}")
+                )
+
+        look = record.get("look") if isinstance(record.get("look"), dict) else {}
+        note_answers = record.get("note_answers") if isinstance(record.get("note_answers"), dict) else {}
+
+        # Aggregate findings across both top-level findings and any multi-state/width render slots.
+        all_findings: list[dict[str, Any]] = []
+        seen_keys: set[tuple[str, str, str, str]] = set()
+        raw_lists: list[list[Any]] = []
+        if isinstance(record.get("findings"), list):
+            raw_lists.append(record["findings"])
+        renders = record.get("renders")
+        if isinstance(renders, dict):
+            for slot_data in renders.values():
+                if isinstance(slot_data, dict) and isinstance(slot_data.get("findings"), list):
+                    raw_lists.append(slot_data["findings"])
+        for flist in raw_lists:
+            for f in flist:
+                if not isinstance(f, dict):
+                    continue
+                key = (str(f.get("level") or ""), str(f.get("code") or ""), str(f.get("where") or ""), str(f.get("what") or ""))
+                if key not in seen_keys:
+                    seen_keys.add(key)
+                    all_findings.append(f)
+
+        for f in all_findings:
             lvl = f.get("level")
             if lvl == "error":
                 out.append(f)
@@ -594,11 +663,11 @@ def deliver(paths: str | Path | list[str | Path]) -> list[dict[str, str]]:
                 out.append(_finding("error", str(record_path), f"look.{field} is empty", "empty_look"))
 
         # Re-check interval schema & Wilson rule on deliver (covers HTML/SVG records too).
-        for sem in validate_record_semantics({"interval": record.get("interval"), "mode": "explorer"}, where=str(record_path)):
+        for sem in validate_record_semantics({"interval": record.get("interval")}, where=str(record_path)):
             if sem["level"] == "error":
                 out.append(sem)
 
-        # Collect subject hues for cross-figure consistency check.
+        # Collect subject hues for pairwise cross-figure consistency check.
         colors = record.get("colors") or {}
         if isinstance(colors, dict):
             for subj, hex_c in colors.items():
@@ -611,16 +680,13 @@ def deliver(paths: str | Path | list[str | Path]) -> list[dict[str, str]]:
                     )
 
     for subj, entries in sorted(subject_hues.items()):
-        if len(entries) < 2:
-            continue
-        first_file, first_hex, first_hue = entries[0]
-        for other_file, other_hex, other_hue in entries[1:]:
-            if hue_distance(first_hue, other_hue) > 25.0:
+        for (f_a, hex_a, hue_a), (f_b, hex_b, hue_b) in combinations(entries, 2):
+            if hue_distance(hue_a, hue_b) > 25.0:
                 out.append(
                     _finding(
                         "error",
-                        f"{first_file} vs {other_file}",
-                        f"inconsistent color for {subj!r}: {first_hex} vs {other_hex}",
+                        f"{f_a} vs {f_b}",
+                        f"inconsistent color for {subj!r}: {hex_a} vs {hex_b}",
                         "cross_figure_color",
                     )
                 )

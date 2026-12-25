@@ -26,63 +26,59 @@ COLORS: dict[str, str] = {"System A": "green", "System B": "blue"}
 
 
 def build_segmented_strip(out_dir: Path) -> tuple[Path, list[dict[str, str]]]:
-    """Strip length = total spend; segment width = cost per verified finding."""
+    """Strip length = exact total spend; segment width = exact cost per verified finding."""
     vt.use(mode="editorial", width="notion", colors=COLORS, hangul=False)
     m = vt._STATE["mode_cfg"]
     fig, ax = vt.figure(height_px=210)
     ax.axis("off")
-    ax.set_xlim(0, 11.2)
+    ax.set_xlim(0, 12.2)
     ax.set_ylim(0, 3.0)
+
+    # Single source of truth: (name, findings, total_spend_usd)
+    rows = [("System A", 8, 8.00), ("System B", 12, 2.64)]
+    scale = 7.20 / max(r[2] for r in rows)  # exact linear dollar-to-x scale
+    x0 = 1.9
     vt.frame(
         fig,
         "System B buys 50% more findings at one-third the spend",
-        "One block is one verified finding; block width is spend per finding",
+        "One segment is one verified finding; total strip length is exact spend",
         "Synthetic benchmark: 12 matched tasks, identical tool budget",
     )
 
-    # System A: 8 findings at $1.00 each -> length 8.0
-    for idx in range(8):
-        ax.add_patch(
-            Rectangle(
-                (1.9 + idx * 0.92, 1.85),
-                0.84,
-                0.48,
-                facecolor=vt.color("System A"),
-                edgecolor=m["canvas"],
-                linewidth=1.0,
+    for y, (name, n_find, spend) in zip((1.85, 0.78), rows):
+        total_w = spend * scale
+        seg_w = total_w / n_find
+        for idx in range(n_find):
+            ax.add_patch(
+                Rectangle(
+                    (x0 + idx * seg_w, y),
+                    seg_w,
+                    0.48,
+                    facecolor=vt.color(name),
+                    edgecolor=m["canvas"],
+                    linewidth=1.1,
+                    gid="unit-mark",
+                )
             )
-        )
-    ax.text(0.1, 2.09, "System A", va="center", fontweight="bold", color=m["ink"])
-    ax.text(9.35, 2.09, "8 findings, $8.0", va="center", color=m["mute"])
-
-    # System B: 12 findings at $0.22 each -> length 2.64
-    for idx in range(12):
-        ax.add_patch(
-            Rectangle(
-                (1.9 + idx * 0.24, 0.78),
-                0.20,
-                0.48,
-                facecolor=vt.color("System B"),
-                edgecolor=m["canvas"],
-                linewidth=0.8,
-            )
-        )
-    ax.text(0.1, 1.02, "System B", va="center", fontweight="bold", color=m["ink"])
-    ax.text(4.92, 1.02, "12 findings, $2.6", va="center", fontweight="bold", color=vt.color("System B", "text"))
+        ax.text(0.1, y + 0.24, name, va="center", fontweight="bold", color=m["ink"])
+        lbl_col = vt.color(name, "text") if name == "System B" else m["mute"]
+        lbl_wt = "bold" if name == "System B" else "normal"
+        ax.text(x0 + total_w + 0.22, y + 0.24, f"{n_find} findings, ${spend:.2f}", va="center", fontweight=lbl_wt, color=lbl_col)
 
     return vt.check(
         fig,
         out_dir / "01_segmented_strip",
         {
-            "claim": "System B buys 50% more findings at one-third the spend.",
-            "mark_means": "One block is one verified finding; block width is spend per finding.",
+            "claim": "System B buys 50% more findings at one-third the spend ($2.64 vs $8.00).",
+            "mark_means": "One segment is one verified finding; total strip length is exact spend.",
             "source": "synthetic:starters.py",
+            "route": "finding",
             "candidates": ["segmented-strip", "cost-vs-yield-scatter", "sorted-bars"],
-            "units": {"System A": 8, "System B": 12},
+            "units": {name: n_find for name, n_find, _ in rows},
             "look": {
-                "claim_read": "System B delivers more findings at much lower cost per finding.",
-                "mark_means": "One block equals one finding; horizontal length is spend.",
-                "first_mark": "The compact blue strip under the long green strip.",
+                "claim_read": "System B delivers 12 findings for $2.64 vs System A's 8 findings for $8.00.",
+                "mark_means": "One segment equals one finding; horizontal length is exact spend.",
+                "first_mark": "The compact blue strip at one-third the length of the green strip.",
                 "removable": "None; labels and keys directly explain the encoding.",
             },
         },
@@ -115,7 +111,7 @@ def build_unit_field(out_dir: Path) -> tuple[Path, list[dict[str, str]]]:
         cells.extend([col] * n_items)
     positions = vt.unit_positions(len(cells), per_row=10, size=0.82, gap=0.18)
     for (x, y, frac), col in zip(positions, cells):
-        ax.add_patch(Rectangle((x, 4.0 - y), 0.82 * frac, 0.82, facecolor=col, edgecolor="none"))
+        ax.add_patch(Rectangle((x, 4.0 - y), 0.82 * frac, 0.82, facecolor=col, edgecolor="none", gid="unit-mark"))
 
     # Direct right-hand tally (keeps legend integrated beside the blocks).
     ax.text(11.4, 4.2, "Confirmed: 14", va="center", fontweight="bold", color=vt.color("Confirmed", "text"))

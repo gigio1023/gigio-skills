@@ -36,39 +36,86 @@ from audit_figure import (
 )
 from colormath import apca_contrast, contrast, oklch
 
+HEAD_TRAP_SCRIPT = r"""
+<script>
+(() => {
+  window.__figConsoleErrors = window.__figConsoleErrors || [];
+  const origError = console.error;
+  console.error = (...args) => {
+    window.__figConsoleErrors.push(args.map(String).join(' '));
+    origError.apply(console, args);
+  };
+  window.addEventListener('error', e => window.__figConsoleErrors.push(String(e.message || e.error || 'page error')));
+  window.addEventListener('unhandledrejection', e => window.__figConsoleErrors.push(String(e.reason || 'unhandled rejection')));
+})();
+</script>
+"""
+
 CHECK_SCRIPT = r"""
 <script>
 (() => {
-  const consoleErrors = [];
-  const origError = console.error;
-  console.error = (...args) => {
-    consoleErrors.push(args.map(String).join(' '));
-    origError.apply(console, args);
-  };
-  window.addEventListener('error', e => consoleErrors.push(String(e.message || e.error || 'page error')));
-  window.addEventListener('unhandledrejection', e => consoleErrors.push(String(e.reason || 'unhandled rejection')));
+  const consoleErrors = window.__figConsoleErrors || [];
 
-  function parseRgb(str) {
+  const colorCanvas = document.createElement('canvas');
+  colorCanvas.width = 1; colorCanvas.height = 1;
+  const colorCtx = colorCanvas.getContext('2d', { willReadFrequently: true });
+
+  function parseRgba(str) {
     if (!str || str === 'none' || str === 'transparent') return null;
-    const m = str.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/);
-    if (!m) return null;
-    const a = m[4] === undefined ? 1 : parseFloat(m[4]);
-    if (a <= 0.02) return null;
-    return [Math.round(parseFloat(m[1])), Math.round(parseFloat(m[2])), Math.round(parseFloat(m[3]))];
+    // Handle comma-separated rgb/rgba and CSS Color 4 space-separated rgb(r g b / a) via regex, falling back to 1x1 canvas.
+    let m = str.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/);
+    if (!m) {
+      m = str.match(/rgba?\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?\s*\)/);
+    }
+    if (m) {
+      let a = m[4] === undefined ? 1 : (m[4].endsWith('%') ? parseFloat(m[4]) / 100 : parseFloat(m[4]));
+      if (a <= 0.01) return null;
+      return [Math.round(parseFloat(m[1])), Math.round(parseFloat(m[2])), Math.round(parseFloat(m[3])), Math.min(1, Math.max(0, a))];
+    }
+    try {
+      colorCtx.clearRect(0, 0, 1, 1);
+      colorCtx.fillStyle = '#000000';
+      colorCtx.fillStyle = str;
+      colorCtx.fillRect(0, 0, 1, 1);
+      const d = colorCtx.getImageData(0, 0, 1, 1).data;
+      if (d[3] <= 2) return null;
+      return [d[0], d[1], d[2], d[3] / 255];
+    } catch (_) {
+      return null;
+    }
+  }
+  function blendOver(fg, bg) {
+    const a = fg[3];
+    return [
+      Math.round(a * fg[0] + (1 - a) * bg[0]),
+      Math.round(a * fg[1] + (1 - a) * bg[1]),
+      Math.round(a * fg[2] + (1 - a) * bg[2]),
+      1
+    ];
   }
   function rgbHex(rgb) {
     if (!rgb) return null;
-    return '#' + rgb.map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('').toUpperCase();
+    return '#' + rgb.slice(0, 3).map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('').toUpperCase();
   }
-  function effectiveBg(el) {
+  function effectiveBgRgb(el) {
+    const layers = [];
     let cur = el;
     while (cur && cur.nodeType === 1) {
-      const rgb = parseRgb(getComputedStyle(cur).backgroundColor);
-      if (rgb) return rgbHex(rgb);
+      const rgba = parseRgba(getComputedStyle(cur).backgroundColor);
+      if (rgba) {
+        layers.push(rgba);
+        if (rgba[3] >= 0.995) break;
+      }
       cur = cur.parentElement;
     }
-    const bodyRgb = parseRgb(getComputedStyle(document.body).backgroundColor);
-    return rgbHex(bodyRgb) || '#FFFFFF';
+    let acc = [255, 255, 255, 1];
+    for (let i = layers.length - 1; i >= 0; i--) {
+      acc = blendOver(layers[i], acc);
+    }
+    return acc;
+  }
+  function effectiveBg(el) {
+    return rgbHex(effectiveBgRgb(el)) || '#FFFFFF';
   }
   function isVisible(el) {
     if (!el || el.nodeType !== 1) return false;
@@ -102,13 +149,20 @@ CHECK_SCRIPT = r"""
         fills: [],
         pattern_count: 0,
         mark_count: 0,
+        observed_units: null,
         non_tabular_numeric: 0,
+        has_canvas: document.querySelectorAll('canvas').length > 0,
         record: null
       };
 
       const recEl = document.getElementById('figure-record');
       if (recEl) {
         try { out.record = JSON.parse(recEl.textContent); } catch (err) { out.console_errors.push('Invalid #figure-record JSON: ' + err); }
+      }
+
+      const unitMarks = [...document.querySelectorAll('[data-unit-mark]')].filter(isVisible);
+      if (unitMarks.length > 0) {
+        out.observed_units = unitMarks.reduce((acc, el) => acc + (parseFloat(el.dataset.unitMark) || 1), 0);
       }
 
       const ctx = document.createElement('canvas').getContext('2d');
@@ -121,7 +175,10 @@ CHECK_SCRIPT = r"""
         }
       }
 
-      // 1. Collect SVG text elements.
+      // Pre-collect visible SVG filled rects in paint order for accurate SVG text background compositing.
+      const svgRects = [...document.querySelectorAll('svg rect')].filter(rect => isVisible(rect) && !rect.closest('defs'));
+
+      // 1. Collect SVG text elements with enclosing SVG rect background compositing.
       for (const t of document.querySelectorAll('svg text')) {
         if (!isVisible(t)) continue;
         const s = (t.textContent || '').trim();
@@ -130,12 +187,29 @@ CHECK_SCRIPT = r"""
         const matrix = t.getScreenCTM();
         const scale = matrix ? Math.hypot(matrix.c, matrix.d) : 1;
         const r = t.getBoundingClientRect();
-        const svgR = t.ownerSVGElement.getBoundingClientRect();
+        const svgEl = t.ownerSVGElement;
+        const svgR = svgEl.getBoundingClientRect();
+        const cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2;
+        let bgAcc = effectiveBgRgb(svgEl);
+        for (const rect of svgRects) {
+          if (rect.ownerSVGElement !== svgEl) continue;
+          if (!(rect.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING)) continue;
+          const rr = rect.getBoundingClientRect();
+          if (cx >= rr.left && cx <= rr.right && cy >= rr.top && cy <= rr.bottom) {
+            const rst = getComputedStyle(rect);
+            const rRgba = parseRgba(rst.fill);
+            if (rRgba) {
+              const effA = rRgba[3] * (parseFloat(rst.fillOpacity) || 1) * (parseFloat(rst.opacity) || 1);
+              if (effA > 0.01) bgAcc = blendOver([rRgba[0], rRgba[1], rRgba[2], Math.min(1, effA)], bgAcc);
+            }
+          }
+        }
+        const fgRgba = parseRgba(st.fill);
         out.texts.push({
           kind: 'svg', s, size: parseFloat(st.fontSize) * scale,
           bold: parseInt(st.fontWeight, 10) >= 600 || st.fontWeight === 'bold',
-          fg: rgbHex(parseRgb(st.fill)) || '#000000',
-          bg: effectiveBg(t.ownerSVGElement),
+          fg: rgbHex(fgRgba ? blendOver(fgRgba, bgAcc) : null) || '#000000',
+          bg: rgbHex(bgAcc) || '#FFFFFF',
           l: r.left, t: r.top, r: r.right, b: r.bottom,
           bl: svgR.left, bt: svgR.top, br: svgR.right, bb: svgR.bottom
         });
@@ -154,12 +228,14 @@ CHECK_SCRIPT = r"""
         seenParents.add(el);
         const st = getComputedStyle(el);
         const r = el.getBoundingClientRect();
+        const bgAcc = effectiveBgRgb(el);
+        const fgRgba = parseRgba(st.color);
         out.texts.push({
           kind: 'html', s: (el.innerText || el.textContent || '').trim(),
           size: parseFloat(st.fontSize),
           bold: parseInt(st.fontWeight, 10) >= 600 || st.fontWeight === 'bold',
-          fg: rgbHex(parseRgb(st.color)) || '#000000',
-          bg: effectiveBg(el),
+          fg: rgbHex(fgRgba ? blendOver(fgRgba, bgAcc) : null) || '#000000',
+          bg: rgbHex(bgAcc) || '#FFFFFF',
           l: r.left, t: r.top, r: r.right, b: r.bottom,
           bl: 0, bt: 0, br: vw, bb: out.height
         });
@@ -169,12 +245,12 @@ CHECK_SCRIPT = r"""
       const cardCandidates = [...document.querySelectorAll('div, section, article, aside, li, figure')].filter(el => {
         if (!isVisible(el) || el.closest('svg')) return false;
         const st = getComputedStyle(el);
-        const hasBox = parseRgb(st.backgroundColor) !== null || parseFloat(st.borderTopWidth) >= 0.5;
+        const hasBox = parseRgba(st.backgroundColor) !== null || parseFloat(st.borderTopWidth) >= 0.5;
         if (!hasBox) return false;
         const nestedBoxes = [...el.querySelectorAll('div, section, article, aside')].filter(c => {
           if (!isVisible(c)) return false;
           const cst = getComputedStyle(c);
-          return parseRgb(cst.backgroundColor) !== null || parseFloat(cst.borderTopWidth) >= 0.5;
+          return parseRgba(cst.backgroundColor) !== null || parseFloat(cst.borderTopWidth) >= 0.5;
         });
         return nestedBoxes.length === 0;
       });
@@ -187,8 +263,7 @@ CHECK_SCRIPT = r"""
           out.card_boxes.push({chars: txt.length, lines, area: r.width * r.height});
         }
       }
-      for (const rect of document.querySelectorAll('svg rect')) {
-        if (!isVisible(rect) || rect.closest('defs')) continue;
+      for (const rect of svgRects) {
         const r = rect.getBoundingClientRect();
         if (r.width >= vw * 0.92 || r.width < 60 || r.height < 40) continue;
         const inside = out.texts.filter(t => t.kind === 'svg' && t.l >= r.left - 4 && t.r <= r.right + 4 && t.t >= r.top - 4 && t.b <= r.bottom + 4);
@@ -198,7 +273,7 @@ CHECK_SCRIPT = r"""
         }
       }
 
-      // 4. SVG mark fills & pattern count.
+      // 4. SVG and chromatic HTML data-mark fills & pattern count.
       const marks = [...document.querySelectorAll('svg :is(rect,path,circle,ellipse,polygon,line)')]
         .filter(e => !e.closest('defs') && isVisible(e));
       out.mark_count = marks.length;
@@ -207,19 +282,28 @@ CHECK_SCRIPT = r"""
         const st = getComputedStyle(e);
         const f = st.fill;
         if (f && f.startsWith('url(')) out.pattern_count += 1;
-        const hex = rgbHex(parseRgb(f)) || rgbHex(parseRgb(st.stroke));
+        const hex = rgbHex(parseRgba(f)) || rgbHex(parseRgba(st.stroke));
         if (hex) {
           const r = e.getBoundingClientRect();
           fillMap.set(hex, (fillMap.get(hex) || 0) + (r.width * r.height));
         }
       }
+      for (const el of document.querySelectorAll('.bar, [data-mark], [data-series]')) {
+        if (!isVisible(el) || el.closest('svg')) continue;
+        const st = getComputedStyle(el);
+        const hex = rgbHex(parseRgba(st.backgroundColor));
+        if (hex) {
+          const r = el.getBoundingClientRect();
+          fillMap.set(hex, (fillMap.get(hex) || 0) + (r.width * r.height));
+        }
+      }
       out.fills = [...fillMap.entries()].map(([hex, area]) => ({hex, area}));
 
-      // 5. Tabular-nums check on numeric table/metric cells.
-      const numRe = /^[+\-\u2212]?[$€£₩]?\d[\d,.]*(%|ms|s|x|×|pp|pt|px|KB|MB|GB|k|M)?$/;
-      for (const cell of document.querySelectorAll('td, [data-numeric], .num, .metric-val')) {
-        if (!isVisible(cell) || cell.closest('svg')) continue;
-        const txt = (cell.innerText || '').trim();
+      // 5. Tabular-nums check on numeric table/metric cells (including spaced units and marked SVG cells).
+      const numRe = /^[+\-\u2212]?[$€£₩]?\d[\d,.]*(?:\s?(?:%|ms|s|x|×|pp|pt|px|KB|MB|GB|k|M))?$/;
+      for (const cell of document.querySelectorAll('td, [data-numeric], .num, .metric-val, svg text[data-numeric], svg text.num')) {
+        if (!isVisible(cell)) continue;
+        const txt = (cell.innerText || cell.textContent || '').trim();
         if (!txt || !numRe.test(txt)) continue;
         const st = getComputedStyle(cell);
         const fvn = (st.fontVariantNumeric || '').toLowerCase();
@@ -317,15 +401,30 @@ def _url_with_state(path: Path, state: str | None) -> str:
     return uri
 
 
+def _write_sibling_temp(page: Path, content: str, suffix: str = ".tmp.html") -> Path:
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{page.stem}.", suffix=suffix, dir=page.parent)
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(content)
+    except Exception:
+        tmp_path.unlink(missing_ok=True)
+        raise
+    return tmp_path
+
+
 def measure(chrome: str, page: Path, width: int, state: str | None = None) -> dict[str, Any]:
-    """Open a copy of the page with the check script appended and read the DOM report."""
+    """Open a copy of the page with head error trap + DOM check script and read the report."""
     source = page.read_text(encoding="utf-8")
+    # Inject error trap BEFORE page scripts run so synchronous init errors are captured.
+    with_trap = re.sub(r"<head[^>]*>", lambda m: m.group(0) + HEAD_TRAP_SCRIPT, source, count=1, flags=re.IGNORECASE)
+    if with_trap == source:
+        with_trap = HEAD_TRAP_SCRIPT + source
     width_tag = f'<script>document.documentElement.dataset.targetWidth="{width}";</script>'
-    checked = re.sub(r"</body>", lambda _m: width_tag + CHECK_SCRIPT + "</body>", source, count=1, flags=re.IGNORECASE)
-    if checked == source:
-        checked = source + width_tag + CHECK_SCRIPT
-    probe = page.with_name(f".{page.stem}.check.html")
-    probe.write_text(checked, encoding="utf-8")
+    checked = re.sub(r"</body>", lambda _m: width_tag + CHECK_SCRIPT + "</body>", with_trap, count=1, flags=re.IGNORECASE)
+    if checked == with_trap:
+        checked = with_trap + width_tag + CHECK_SCRIPT
+    probe = _write_sibling_temp(page, checked, ".check.html")
     try:
         done = run_chrome(
             chrome,
@@ -347,9 +446,17 @@ def png_size(path: Path) -> tuple[int, int]:
     return struct.unpack(">II", header[16:24])
 
 
-def _floor_for_width(width: int) -> float:
+def _floor_for_width(width: int, record: dict[str, Any] | None = None) -> float:
+    if isinstance(record, dict):
+        preset = str(record.get("width") or "")
+        if preset in TOKENS["width"]:
+            return float(TOKENS["width"][preset]["floor"])
+    if width <= 320:
+        return float(TOKENS["width"]["a4-half"]["floor"])
     if width <= 420:
         return float(TOKENS["width"]["phone"]["floor"])
+    if abs(width - int(TOKENS["width"]["a4"]["css_px"])) <= 15:
+        return float(TOKENS["width"]["a4"]["floor"])
     return float(TOKENS["width"]["notion"]["floor"])
 
 
@@ -363,7 +470,7 @@ def evaluate_dom_report(
     findings: list[dict[str, str]] = []
     record = report.get("record") if isinstance(report.get("record"), dict) else None
     mode = mode_override or (str(record.get("mode")) if record and record.get("mode") else "editorial")
-    floor_px = _floor_for_width(width)
+    floor_px = _floor_for_width(width, record)
 
     for err in report.get("console_errors") or []:
         findings.append(_finding("error", where, f"console error: {err}", "console_error"))
@@ -449,27 +556,68 @@ def evaluate_dom_report(
             )
         )
 
-    if record is not None:
+    if report.get("has_canvas"):
+        findings.append(
+            _finding("note", where, "<canvas> element detected; prefer SVG renderer so marks and labels stay auditable", "canvas_element")
+        )
+
+    if record is None:
+        findings.append(
+            _finding("error", where, "missing <script type=\"application/json\" id=\"figure-record\"> metadata block", "missing_record")
+        )
+    else:
+        obs_units = report.get("observed_units")
         findings.extend(
             validate_record_semantics(
                 record,
                 where=where,
                 visible_texts=[str(t.get("s") or "") for t in texts],
                 chromatic_marks=chromatic_marks,
-                observed_units=None,
+                observed_units=float(obs_units) if isinstance(obs_units, (int, float)) else None,
             )
         )
     return findings
 
 
-def render(chrome: str, page: Path, width: int, pdf: bool, state: str | None = None) -> Result:
+def _flatten_render_findings(renders: dict[str, Any]) -> list[dict[str, str]]:
+    out: list[dict[str, str]] = []
+    seen: set[tuple[str, str, str, str]] = set()
+    for slot_data in renders.values():
+        if not isinstance(slot_data, dict):
+            continue
+        for f in slot_data.get("findings") or []:
+            if not isinstance(f, dict):
+                continue
+            key = (str(f.get("level") or ""), str(f.get("code") or ""), str(f.get("where") or ""), str(f.get("what") or ""))
+            if key not in seen:
+                seen.add(key)
+                out.append(f)
+    return out
+
+
+def render(
+    chrome: str,
+    page: Path,
+    width: int,
+    pdf: bool,
+    state: str | None = None,
+    *,
+    reset_record: bool = False,
+) -> Result:
     result = Result(page)
+    slot_key = f"{width}w:{state or '#default'}"
+    where = f"{page}[{slot_key}]"
     report = measure(chrome, page, width, state=state)
-    result.findings = evaluate_dom_report(report, str(page), width)
+    result.findings = evaluate_dom_report(report, where, width)
 
     height = max(1, int(report["height"]))
     slug = re.sub(r"[^a-zA-Z0-9_-]+", "-", state.lstrip("#")).strip("-") if state else ""
-    png = page.with_name(f"{page.stem}-{slug}.png") if slug else page.with_suffix(".png")
+    if slug:
+        png = page.with_name(f"{page.stem}-{slug}.png")
+    elif width != 720:
+        png = page.with_name(f"{page.stem}-{width}w.png")
+    else:
+        png = page.with_suffix(".png")
     shot_target = page
     temp_shot: Path | None = None
     if width < 500:
@@ -479,8 +627,7 @@ def render(chrome: str, page: Path, width: int, pdf: bool, state: str | None = N
         pinned = re.sub(r"</head>", lambda _m: pin_css + "</head>", raw_html, count=1, flags=re.IGNORECASE)
         if pinned == raw_html:
             pinned = pin_css + raw_html
-        temp_shot = page.with_name(f".{page.stem}.shot.html")
-        temp_shot.write_text(pinned, encoding="utf-8")
+        temp_shot = _write_sibling_temp(page, pinned, ".shot.html")
         shot_target = temp_shot
     try:
         shot = run_chrome(
@@ -503,31 +650,13 @@ def render(chrome: str, page: Path, width: int, pdf: bool, state: str | None = N
         result.findings.append(
             _finding(
                 "note",
-                str(page),
+                where,
                 f"{png.name} is {result.size[0]}x{result.size[1]}, expected {width * 2}x{height * 2}",
                 "viewport_size",
             )
         )
 
-    if isinstance(report.get("record"), dict):
-        rec_path = page.with_suffix(".figure.json")
-        merged = dict(report["record"])
-        if rec_path.exists():
-            try:
-                prev = json.loads(rec_path.read_text(encoding="utf-8"))
-                if prev.get("look") and not merged.get("look"):
-                    merged["look"] = prev["look"]
-                if prev.get("note_answers") and not merged.get("note_answers"):
-                    merged["note_answers"] = prev["note_answers"]
-            except json.JSONDecodeError:
-                pass
-        merged.setdefault("tokens", TOKENS["version"])
-        merged.setdefault("look", None)
-        merged.setdefault("note_answers", {})
-        merged["findings"] = result.findings
-        rec_path.write_text(json.dumps(merged, ensure_ascii=False, indent=2), encoding="utf-8")
-        result.record_path = rec_path
-
+    # Run PDF export BEFORE persisting .figure.json so pdf_failed blocks deliver().
     if pdf:
         out = page.with_suffix(".pdf")
         printed = run_chrome(
@@ -536,9 +665,40 @@ def render(chrome: str, page: Path, width: int, pdf: bool, state: str | None = N
             _url_with_state(page, state),
         )
         if printed.returncode != 0 or not out.exists():
-            result.findings.append(_finding("error", str(page), f"Chrome did not print {out.name}", "pdf_failed"))
+            result.findings.append(_finding("error", where, f"Chrome did not print {out.name}", "pdf_failed"))
         else:
             result.pdf = out
+
+    if isinstance(report.get("record"), dict):
+        rec_path = page.with_suffix(".figure.json")
+        merged = dict(report["record"])
+        prior_renders: dict[str, Any] = {}
+        if rec_path.exists() and not reset_record:
+            try:
+                prev = json.loads(rec_path.read_text(encoding="utf-8"))
+                if isinstance(prev, dict):
+                    if prev.get("look") and not merged.get("look"):
+                        merged["look"] = prev["look"]
+                    if prev.get("note_answers") and not merged.get("note_answers"):
+                        merged["note_answers"] = prev["note_answers"]
+                    if isinstance(prev.get("renders"), dict):
+                        prior_renders = dict(prev["renders"])
+            except json.JSONDecodeError:
+                pass
+        prior_renders[slot_key] = {
+            "width": width,
+            "state": state or "#default",
+            "png": png.name,
+            "pdf": result.pdf.name if result.pdf else None,
+            "findings": result.findings,
+        }
+        merged.setdefault("tokens", TOKENS["version"])
+        merged.setdefault("look", None)
+        merged.setdefault("note_answers", {})
+        merged["renders"] = prior_renders
+        merged["findings"] = _flatten_render_findings(prior_renders)
+        rec_path.write_text(json.dumps(merged, ensure_ascii=False, indent=2), encoding="utf-8")
+        result.record_path = rec_path
     return result
 
 
@@ -548,6 +708,7 @@ def main() -> int:
     parser.add_argument("--width", type=int, default=720, help="drawn width in CSS px (default 720; 390 for phone)")
     parser.add_argument("--state", type=str, default=None, help="URL hash state for interactive explorer, e.g. '#timeline'")
     parser.add_argument("--pdf", action="store_true", help="also print each page to PDF")
+    parser.add_argument("--reset", action="store_true", help="clear prior render slots in .figure.json before saving")
     args = parser.parse_args()
 
     chrome = find_chrome()
@@ -557,7 +718,7 @@ def main() -> int:
     failed = False
     for page in args.pages:
         try:
-            result = render(chrome, page, args.width, args.pdf, state=args.state)
+            result = render(chrome, page, args.width, args.pdf, state=args.state, reset_record=args.reset)
         except (OSError, RuntimeError, subprocess.TimeoutExpired, ValueError) as error:
             print(f"{page}: {error}", file=sys.stderr)
             failed = True

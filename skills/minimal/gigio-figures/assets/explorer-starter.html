@@ -369,10 +369,10 @@
     ];
 
     const LANES = [
-      { id: "gw", name: "Gateway intake & flush", start: 0, dur: 150, color: "#235796", detail: "40 ms intake at start + 110 ms response flush at end." },
-      { id: "pl", name: "Planner dispatch", start: 40, dur: 310, color: "#235796", detail: "Single planning pass; zero replan loops." },
-      { id: "ca", name: "Cache rebuild (bottleneck)", start: 350, dur: 1550, color: "#B4532A", detail: "Expired key forced full upstream diff rebuild (64% of wall clock)." },
-      { id: "vf", name: "Verifier pass", start: 1900, dur: 410, color: "#2D8A68", detail: "Verified all 4 file spans cleanly; zero retries." }
+      { id: "gw", name: "Gateway intake & flush", segments: [[0, 40], [2310, 2420]], dur: 150, color: "#235796", detail: "Two non-contiguous spans derived from trace: 40 ms intake at 0.00 s + 110 ms response flush at 2.31 s." },
+      { id: "pl", name: "Planner dispatch", segments: [[40, 350]], dur: 310, color: "#235796", detail: "Single planning pass (0.04 s to 0.35 s); zero replan loops." },
+      { id: "ca", name: "Cache rebuild (bottleneck)", segments: [[350, 1900]], dur: 1550, color: "#B4532A", detail: "Expired key forced full upstream diff rebuild (0.35 s to 1.90 s; 64% of wall clock)." },
+      { id: "vf", name: "Verifier pass", segments: [[1900, 2310]], dur: 410, color: "#2D8A68", detail: "Verified all 4 file spans cleanly (1.90 s to 2.31 s); zero retries." }
     ];
 
     const LAYERS = [
@@ -410,12 +410,15 @@
       const total = 2420;
       const list = document.getElementById("lane-list");
       list.innerHTML = LANES.map(l => {
-        const left = (l.start / total * 100).toFixed(1);
-        const w = Math.max(3, l.dur / total * 100).toFixed(1);
         const cls = l.id === curLane ? "lane-btn selected" : "lane-btn";
+        const bars = l.segments.map(([s, e]) => {
+          const left = (s / total * 100).toFixed(1);
+          const w = Math.max(2, (e - s) / total * 100).toFixed(1);
+          return `<div class="bar" style="left:${left}%;width:${w}%;background:${l.color}"></div>`;
+        }).join("");
         return `<button type="button" class="${cls}" data-lane="${l.id}">
           <div class="lane-top"><span>${l.name}</span><span class="ts">${l.dur} ms</span></div>
-          <div class="track"><div class="bar" style="left:${left}%;width:${w}%;background:${l.color}"></div></div>
+          <div class="track">${bars}</div>
         </button>`;
       }).join("");
       const active = LANES.find(l => l.id === curLane) || LANES[0];

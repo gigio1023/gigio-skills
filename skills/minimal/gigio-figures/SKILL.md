@@ -32,15 +32,16 @@ Write one line for each in working notes. Color comes sixth: starting from color
 
 | Mode | For | Look |
 | --- | --- | --- |
-| `editorial` (default) | shared reports, Notion, slides | warm paper or white, sans; title, reading key and conditions inside the image |
+| `editorial` (default) | shared reports, Notion, slides | warm paper or white, sans; title, reading key and conditions inside the image (reads cleanly on both light and dark hosts) |
+| `dark` | dark decks, dark dashboards, paired dark exports | `#141413` charcoal, sans, lifted CVD/APCA-verified dark tokens |
 | `paper` | papers, benchmark reports, "like a paper figure" | white, serif, two tones; numbered caption on the page, only data and labels in the image |
 | `explorer` | systems, pipelines, agent or request runs | HTML working at phone width (390 px); overview first, recorded values on demand |
 
 The request decides, then the host document's convention, then these tables.
 
-## 3. Compare three encodings
+## 3. Compare encodings when form affects reading
 
-For a figure carrying a finding, sketch three versions from the real rows on one sheet at reading width. Versions differ only when one mark stands for something else or position means something else; sorting, recoloring and rotating do not count. A bar chart may be one of the three. Write what each version hides, pick one, and keep the sheet and reasons in `figure-choices.md`. [Idioms](references/idioms.md) are starting points; draw at least one version not listed there. Skip the sheet when an accepted figure in this document already answers the same kind of question; for a set, settle one figure per kind of question before drawing the rest.
+For a finding where encoding choice materially changes comprehension, compare up to three genuinely different encodings from the real rows at reading width (changing what one mark stands for or what position means; sorting, recoloring, and rotating do not count). Record `"route": "finding"` (or `"lookup"` / `"system"`) and `"candidates"` inside `.figure.json` instead of adding separate choice files to the repository. [Idioms](references/idioms.md) are starting points; skip comparison when an accepted figure in this document already answers the same kind of question or for routine metric lookups.
 
 ## 4. Draw
 

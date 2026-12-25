@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import math
+import textwrap
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
@@ -37,6 +38,8 @@ _STATE: dict[str, Any] = {
     "width": "notion",
     "width_cfg": audit_figure.resolve_width("notion"),
     "colors": {},
+    "extra_colors": {},
+    "palette": None,
     "accent": ACCENT["mark"],
 }
 
@@ -80,23 +83,28 @@ def use(
     width: str = "notion",
     colors: dict[str, str] | None = None,
     canvas: str | None = None,
-    hangul: bool = True,
+    hangul: bool | str = "auto",
 ) -> dict[str, Any]:
-    """Configure Matplotlib fonts, canvas, and sizes directly from tokens.json."""
+    """Configure Matplotlib fonts, canvas, and sizes directly from tokens.json.
+
+    hangul="auto" prefers Hangul-capable fonts when installed without crashing on
+    Latin-only hosts (audit_figure.live still catches any actual missing Hangul glyph).
+    Pass hangul=True to require a Hangul font upfront, or hangul=False for Latin-first math glyphs.
+    """
     m = audit_figure.resolve_mode(mode)
     w = audit_figure.resolve_width(width)
     font_kind = m["font"]
     installed = {f.name for f in fm.fontManager.ttflist}
     stack = [name for name in TOKENS["font"][font_kind] if name in installed]
-    if hangul and not any(_covers(name, "가") for name in stack):
+    if hangul is not False and not any(_covers(name, "가") for name in stack):
         # Fallback to sans stack if serif Hangul font is missing on Linux/macOS.
         alt_stack = [name for name in TOKENS["font"]["sans"] if name in installed]
         stack = stack + [n for n in alt_stack if n not in stack]
-        if not any(_covers(name, "가") for name in stack):
+        if hangul is True and not any(_covers(name, "가") for name in stack):
             raise RuntimeError(
                 "no installed font covers Hangul; install Pretendard or Noto Sans CJK KR"
             )
-    if not hangul:
+    if hangul is False:
         # Prefer fonts covering Unicode minus (U+2212) first for Latin-only figures.
         minus_ok = [n for n in stack if _covers(n, "\u2212")]
         minus_missing = [n for n in stack if n not in minus_ok]
@@ -145,6 +153,8 @@ def use(
         width=width,
         width_cfg=w,
         colors=resolved_colors,
+        extra_colors={},
+        palette=None,
         canvas=bg,
         accent=_resolve_color_spec("accent", "mark", m),
     )
@@ -161,7 +171,10 @@ def color(subject: str, part: str = "mark") -> str:
 
 def color_map() -> dict[str, str]:
     """Return concrete {subject: hex} mapping for the figure record."""
-    return {subj: _resolve_color_spec(spec, "mark") for subj, spec in _STATE["colors"].items()}
+    merged = {subj: _resolve_color_spec(spec, "mark") for subj, spec in _STATE["colors"].items()}
+    for subj, hex_c in _STATE.get("extra_colors", {}).items():
+        merged.setdefault(subj, hex_c)
+    return merged
 
 
 def figure(
@@ -176,6 +189,17 @@ def figure(
     return plt.subplots(nrows, ncols, figsize=size, layout="constrained", **kw)
 
 
+def _wrap_for_px(text: str, max_px: float, font_px: float) -> str:
+    if "\n" in text or not text.strip():
+        return text
+    has_cjk = any(ord(ch) >= 0x1100 for ch in text)
+    avg_char_px = font_px * (0.95 if has_cjk else 0.58)
+    cols = max(14, int(max_px / max(avg_char_px, 1.0)))
+    if len(text) <= cols:
+        return text
+    return textwrap.fill(text, width=cols, break_long_words=False, break_on_hyphens=False)
+
+
 def frame(fig: Figure, title: str, key: str = "", conditions: str = "") -> None:
     """Place editorial title, 1-line reading key, and condition footer (no-op in paper mode)."""
     m = _STATE["mode_cfg"]
@@ -183,45 +207,55 @@ def frame(fig: Figure, title: str, key: str = "", conditions: str = "") -> None:
         return
     w = _STATE["width_cfg"]
     scale = float(m.get("screen_scale", 1.0))
+    fig_w_px = max(float(fig.get_size_inches()[0] * 96.0), 120.0)
     fig_h_px = max(float(fig.get_size_inches()[1] * 96.0), 100.0)
     top_y = 1.0 - (6.0 / fig_h_px)
     title_px = float(w["title"]) * scale
     note_px = float(w["note"]) * scale
+    usable_px = fig_w_px * 0.94
+
+    wrapped_title = _wrap_for_px(title, usable_px, title_px)
+    title_lines = wrapped_title.count("\n") + 1
     fig.text(
         0.02,
         top_y,
-        title,
+        wrapped_title,
         ha="left",
         va="top",
         fontsize=_px_to_pt(w["title"], scale),
         fontweight="bold",
         color=m["ink"],
     )
-    header_px = title_px + 14.0
+    title_block_px = title_lines * title_px * 1.25
+    header_px = title_block_px + 10.0
     if key:
-        key_y = top_y - ((title_px + 8.0) / fig_h_px)
+        wrapped_key = _wrap_for_px(key, usable_px, note_px)
+        key_lines = wrapped_key.count("\n") + 1
+        key_y = top_y - ((title_block_px + 4.0) / fig_h_px)
         fig.text(
             0.02,
             key_y,
-            key,
+            wrapped_key,
             ha="left",
             va="top",
             fontsize=_px_to_pt(w["note"], scale),
             color=m["mute"],
         )
-        header_px += note_px + 10.0
+        header_px += key_lines * note_px * 1.25 + 8.0
     footer_px = 8.0
     if conditions:
+        wrapped_cond = _wrap_for_px(conditions, usable_px, note_px)
+        cond_lines = wrapped_cond.count("\n") + 1
         fig.text(
             0.02,
             6.0 / fig_h_px,
-            conditions,
+            wrapped_cond,
             ha="left",
             va="bottom",
             fontsize=_px_to_pt(w["note"], scale),
             color=m["mute"],
         )
-        footer_px += note_px + 10.0
+        footer_px += cond_lines * note_px * 1.25 + 8.0
     engine = fig.get_layout_engine()
     if engine is not None and hasattr(engine, "set"):
         engine.set(rect=(0.0, footer_px / fig_h_px, 1.0, max(0.2, 1.0 - (header_px + footer_px) / fig_h_px)))
@@ -274,6 +308,7 @@ def _tone(label: str, accent: str | None) -> tuple[str, str]:
     if label in _STATE["colors"]:
         return (color(label, "mark"), "bold" if label == accent else "normal")
     if accent is not None and label == accent:
+        _STATE["extra_colors"][label] = _STATE["accent"]
         return (_STATE["accent"], "bold")
     return (_STATE["mode_cfg"]["neutral"], "normal")
 
@@ -382,8 +417,10 @@ def run_dots(
     m = _STATE["mode_cfg"]
     for y, (label, values) in enumerate(rows):
         c, _ = _tone(label, accent)
+        n_vals = len(values)
+        step = min(0.12, 0.72 / max(n_vals - 1, 1))
         for i, value in enumerate(values):
-            offset = (i - (len(values) - 1) / 2.0) * 0.12
+            offset = (i - (n_vals - 1) / 2.0) * step
             ax.plot(value, y + offset, "o", color=c, ms=6.5, mec=m["canvas"], mew=0.8)
     _rows(ax, [r[0] for r in rows], accent)
     if log:
@@ -426,8 +463,9 @@ def count_grid(
     col_names: Sequence[str],
     vmax: float,
 ) -> None:
-    """Monochrome sequential heatmap with white gutters."""
+    """Monochrome sequential heatmap with canvas gutters and polarity-independent cell contrast."""
     m = _STATE["mode_cfg"]
+    _STATE["palette"] = "sequential"
     data = np.ma.masked_invalid([[math.nan if v is None else float(v) for v in row] for row in values])
     cmap = mpl.colors.LinearSegmentedColormap.from_list("gigio", TOKENS["sequential"])
     ax.pcolormesh(data, cmap=cmap, vmin=0, vmax=vmax, edgecolors=m["canvas"], linewidth=1.8)
@@ -442,7 +480,8 @@ def count_grid(
             if v is None or data.size <= 40:
                 norm_v = 0.0 if vmax == 0 else min(1.0, max(0.0, (v or 0.0) / vmax))
                 face = m["canvas"] if v is None else mpl.colors.to_hex(cmap(norm_v))
-                ink = max((m["ink"], "#FFFFFF"), key=lambda t: contrast(t, face))
+                # Always pick between dark and light ink independently of canvas polarity.
+                ink = max(("#141413", "#FFFFFF"), key=lambda t: contrast(t, face))
                 ax.text(c + 0.5, r + 0.5, "–" if v is None else f"{v:g}", ha="center", va="center", color=ink)
 
 
@@ -534,6 +573,7 @@ def delta_bars(
             tag = f" {total:.{digits}f}{unit} (+{delta:.{digits}f})"
             ax.text(total, y, tag, va="center", color=m["ink"], fontweight=weight)
         elif delta < 0:
+            _STATE["extra_colors"][label] = _STATE["accent"]
             ax.barh(y, abs(delta), left=total, height=0.52, color=_STATE["accent"], alpha=0.35, edgecolor=_STATE["accent"], lw=1.0)
             tag = f" {total:.{digits}f}{unit} ({delta:.{digits}f})"
             ax.text(base, y, tag, va="center", color=_resolve_color_spec("accent", "text", m), fontweight="bold")
@@ -554,7 +594,11 @@ def quantile_dotplot(
     threshold_label: str = "",
     xlabel: str = "",
 ) -> None:
-    """Frequency-framed quantile dotplot (Kay et al., CHI 2016): each dot is 1/n_dots probability mass."""
+    """Frequency-framed quantile dotplot (Kay et al., CHI 2016): each dot is 1/n_dots probability mass.
+
+    Classifies original quantiles against threshold BEFORE binning (never moving a point across the
+    decision line) and scales vertical stack spacing to row height so all n_dots remain visible.
+    """
     m = _STATE["mode_cfg"]
     all_vals = [float(v) for _, vals in rows for v in vals]
     if not all_vals:
@@ -563,6 +607,7 @@ def quantile_dotplot(
     span = max(vmax - vmin, 1e-6)
     bin_w = span / 18.0
     probs = (np.arange(n_dots) + 0.5) / float(n_dots)
+    any_breach = False
 
     for y, (label, vals) in enumerate(rows):
         arr = np.asarray(list(vals), dtype=float)
@@ -570,19 +615,44 @@ def quantile_dotplot(
             continue
         qs = np.quantile(arr, probs)
         c, _ = _tone(label, accent)
-        # Stack dots cleanly in vertical columns within each bin.
-        buckets: dict[int, list[float]] = {}
-        for q in qs:
-            b = int(round((float(q) - vmin) / bin_w))
-            buckets.setdefault(b, []).append(float(q))
-        for b, bvals in buckets.items():
-            x_pos = vmin + b * bin_w
-            for stack_idx, _ in enumerate(bvals):
-                y_pos = y + 0.28 - stack_idx * 0.13
-                dot_c = _STATE["accent"] if (threshold is not None and x_pos >= threshold) else c
-                ax.plot(x_pos, y_pos, "o", color=dot_c, ms=5.5, mec=m["canvas"], mew=0.6)
+        # Partition bins strictly by threshold side so no bin crosses the decision boundary.
+        buckets: dict[tuple[bool, int], list[float]] = {}
+        for q_raw in qs:
+            q = float(q_raw)
+            breach = threshold is not None and q >= threshold
+            if breach:
+                any_breach = True
+            if threshold is not None:
+                offset = q - threshold
+                b = int(math.floor(offset / bin_w)) if breach else int(math.floor(offset / bin_w))
+            else:
+                b = int(round((q - vmin) / bin_w))
+            buckets.setdefault((breach, b), []).append(q)
+        max_stack = max((len(v) for v in buckets.values()), default=1)
+        y_step = min(0.13, 0.70 / max(max_stack - 1, 1))
+        ms = 5.5 if max_stack <= 6 else max(3.4, 5.5 * (6.0 / max_stack) ** 0.5)
+        y_bottom = y + 0.35
+        for (breach, b), bvals in sorted(buckets.items()):
+            if threshold is not None:
+                # Place bin center strictly on its true side of the threshold.
+                x_pos = threshold + (b + 0.5) * bin_w
+                if breach and x_pos < threshold:
+                    x_pos = threshold + 0.25 * bin_w
+                elif not breach and x_pos >= threshold:
+                    x_pos = threshold - 0.25 * bin_w
+            else:
+                x_pos = vmin + b * bin_w
+            dot_c = _STATE["accent"] if breach else c
+            for stack_idx in range(len(bvals)):
+                y_pos = y_bottom - stack_idx * y_step
+                ax.plot(x_pos, y_pos, "o", color=dot_c, ms=ms, mec=m["canvas"], mew=0.5)
+    if any_breach and threshold_label:
+        _STATE["extra_colors"].setdefault(threshold_label, _STATE["accent"])
     _rows(ax, [r[0] for r in rows], accent)
-    ax.set_xlim(vmin - span * 0.08, vmax + span * 0.12)
+    x_lo = min(vmin, threshold if threshold is not None else vmin)
+    x_hi = max(vmax, threshold if threshold is not None else vmax)
+    x_span = max(x_hi - x_lo, 1e-6)
+    ax.set_xlim(x_lo - x_span * 0.08, x_hi + x_span * 0.12)
     if threshold is not None:
         _threshold(ax, threshold, threshold_label)
     ax.grid(axis="x", color=m["rule"], lw=0.8)
@@ -605,10 +675,16 @@ def check(
     full_record = dict(record)
     full_record.setdefault("mode", mode)
     full_record.setdefault("width", width)
-    full_record.setdefault("colors", color_map())
+    merged_colors = color_map()
+    if isinstance(full_record.get("colors"), dict):
+        merged_colors.update(full_record["colors"])
+    full_record["colors"] = merged_colors
+    if _STATE.get("palette") and not full_record.get("palette"):
+        full_record["palette"] = _STATE["palette"]
     full_record.setdefault("tokens", TOKENS["version"])
     full_record.setdefault("note_answers", {})
     full_record.setdefault("look", None)
+    full_record["audited"] = True
 
     findings = audit_figure.live(fig, mode=mode, width=width, record=full_record)
     full_record["findings"] = findings

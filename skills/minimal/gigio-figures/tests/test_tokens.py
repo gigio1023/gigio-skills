@@ -248,13 +248,30 @@ class RenderDomContractTests(unittest.TestCase):
         self.assertIn("text_card_wall", ed_errs)
 
         # In explorer mode at 390 px, cards stay a note, while horizontal overflow is an error.
-        fake_cards["record"] = {"mode": "explorer"}
+        fake_cards["record"] = {"mode": "explorer", "width": "phone", "claim": "c", "mark_means": "m", "source": "s"}
         ov_errs = {f.get("code") for f in render.evaluate_dom_report(fake_cards, "exp.html", 390) if f["level"] == "error"}
         self.assertIn("horizontal_overflow", ov_errs)
 
         fake_cards["width"] = 390
         exp_errs = [f for f in render.evaluate_dom_report(fake_cards, "exp.html", 390) if f["level"] == "error"]
         self.assertEqual(exp_errs, [])
+
+        # Missing #figure-record blocks HTML delivery, and valid A4 11.3 px notes pass under a4 floor (10.7 px).
+        no_rec = dict(fake_cards, card_boxes=[], record=None)
+        self.assertIn("missing_record", {f.get("code") for f in render.evaluate_dom_report(no_rec, "x.html", 720) if f["level"] == "error"})
+        a4_rep = {
+            "width": 605,
+            "height": 300,
+            "console_errors": [],
+            "font_issues": [],
+            "texts": [{"kind": "html", "s": "Footnote", "size": 11.3, "bold": False, "fg": "#1A1A1A", "bg": "#FFFFFF", "l": 10, "t": 10, "r": 90, "b": 24, "bl": 0, "bt": 0, "br": 605, "bb": 300}],
+            "card_boxes": [],
+            "fills": [],
+            "pattern_count": 0,
+            "mark_count": 0,
+            "record": {"mode": "paper", "width": "a4", "claim": "c", "mark_means": "m", "source": "s"},
+        }
+        self.assertEqual([f for f in render.evaluate_dom_report(a4_rep, "a4.html", 605) if f["level"] == "error"], [])
 
     def test_figkit_record_script_and_dark_mode_helpers(self) -> None:
         html_doc = figkit.page(
@@ -321,6 +338,104 @@ class RenderDomContractTests(unittest.TestCase):
             # Entire mixed editorial + dark + paper batch passes cross-figure deliver().
             deliver_errs = audit_figure.deliver(rec_paths)
             self.assertEqual(deliver_errs, [], f"deliver failed across starters: {deliver_errs}")
+
+    def test_quantile_dotplot_run_dots_dark_heatmap_and_schema_regressions(self) -> None:
+        import viz_theme as vt
+
+        # 1. Quantile dotplot: exact breach counts (12/20 on Starter #5, 2/20 on [0]+[4.99]*8+[10]) and zero clipping on 20 identical points.
+        vt.use(mode="paper", width="notion", colors={"A": "green"}, hangul=False)
+        fig, ax = vt.figure(height_px=220)
+        vt.quantile_dotplot(ax, [("A", [2.4, 2.8, 3.1, 3.5, 3.9, 4.1, 4.4, 4.8, 5.2, 5.7, 6.1, 6.8])], n_dots=20, threshold=4.0, threshold_label="4s SLA")
+        breach_dots = [ln for ln in ax.lines if ln.get_marker() == "o" and ln.get_color() == vt._STATE["accent"]]
+        non_breach_dots = [ln for ln in ax.lines if ln.get_marker() == "o" and ln.get_color() != vt._STATE["accent"]]
+        self.assertEqual(len(breach_dots), 12)
+        self.assertEqual(len(non_breach_dots), 8)
+        vt.plt.close(fig)
+
+        fig, ax = vt.figure(height_px=220)
+        vt.quantile_dotplot(ax, [("A", [0.0] + [4.99] * 8 + [10.0])], n_dots=20, threshold=5.0, threshold_label="5s")
+        breach_dots = [ln for ln in ax.lines if ln.get_marker() == "o" and ln.get_color() == vt._STATE["accent"]]
+        self.assertEqual(len(breach_dots), 2)
+        vt.plt.close(fig)
+
+        fig, ax = vt.figure(height_px=220)
+        vt.quantile_dotplot(ax, [("A", [3.0] * 20)], n_dots=20, threshold=4.0, threshold_label="4s")
+        dot_ys = [float(ln.get_ydata()[0]) for ln in ax.lines if ln.get_marker() == "o"]
+        self.assertEqual(len(dot_ys), 20)
+        self.assertTrue(all(-0.45 <= y <= 0.45 for y in dot_ys), f"dots clipped outside row bounds: {dot_ys}")
+        vt.plt.close(fig)
+
+        # 2. run_dots with 12 repeats stays strictly inside row bounds.
+        fig, ax = vt.figure(height_px=200)
+        vt.run_dots(ax, [("A", [1.0 + i * 0.1 for i in range(12)])], log=False)
+        run_ys = [float(ln.get_ydata()[0]) for ln in ax.lines if ln.get_marker() == "o"]
+        self.assertEqual(len(run_ys), 12)
+        self.assertTrue(all(-0.45 <= y <= 0.45 for y in run_ys), f"run_dots clipped: {run_ys}")
+        vt.plt.close(fig)
+
+        # 3. Dark-mode count_grid chooses high-contrast dark ink on pale cells and passes live audit cleanly.
+        vt.use(mode="dark", width="notion", hangul=False)
+        fig, ax = vt.figure(height_px=220)
+        vt.count_grid(ax, [[0, 5], [10, 20]], ["R1", "R2"], ["C1", "C2"], vmax=20)
+        with tempfile.TemporaryDirectory() as tmp:
+            _, findings = vt.check(
+                fig,
+                Path(tmp) / "dark_heat",
+                {"claim": "Cell counts rise bottom-right.", "mark_means": "One cell is count.", "source": "s.csv", "route": "lookup"},
+            )
+            self.assertEqual([f for f in findings if f["level"] == "error"], [], f"dark count_grid failed: {findings}")
+
+        # 4. Empty stub record, contradictory Wilson independent=True, top-level JSON array, and multi-slot failed render all fail deliver().
+        with tempfile.TemporaryDirectory() as tmp:
+            t = Path(tmp)
+            stub = t / "stub.figure.json"
+            stub.write_text(json.dumps({"look": {k: "x" for k in audit_figure.LOOK_FIELDS}}), encoding="utf-8")
+            stub_codes = {e.get("code") for e in audit_figure.deliver(stub)}
+            self.assertIn("missing_claim", stub_codes)
+            self.assertIn("missing_source", stub_codes)
+
+            arr = t / "arr.figure.json"
+            arr.write_text("[]", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                audit_figure.deliver(arr)
+
+            contra = t / "contra.figure.json"
+            contra.write_text(
+                json.dumps(
+                    {
+                        "mode": "editorial",
+                        "width": "notion",
+                        "claim": "c",
+                        "mark_means": "m",
+                        "source": "s",
+                        "interval": {"method": "Wilson 95%", "sampling_unit": "3 repeated runs on shared items", "independent": True, "decision": "rank"},
+                        "look": {k: "x" for k in audit_figure.LOOK_FIELDS},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            self.assertIn("invalid_wilson", {e.get("code") for e in audit_figure.deliver(contra)})
+
+            multislot = t / "multi.figure.json"
+            multislot.write_text(
+                json.dumps(
+                    {
+                        "mode": "explorer",
+                        "width": "phone",
+                        "claim": "c",
+                        "mark_means": "m",
+                        "source": "s",
+                        "findings": [],
+                        "renders": {
+                            "390w:#trace": {"findings": [{"level": "error", "where": "x", "what": "overflow", "code": "horizontal_overflow"}]},
+                            "720w:#time": {"findings": []},
+                        },
+                        "look": {k: "x" for k in audit_figure.LOOK_FIELDS},
+                    }
+                ),
+                encoding="utf-8",
+            )
+            self.assertIn("horizontal_overflow", {e.get("code") for e in audit_figure.deliver(multislot)})
 
 
 if __name__ == "__main__":
