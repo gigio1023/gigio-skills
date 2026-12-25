@@ -2,19 +2,17 @@
 
 Collected 2026-12-02. Read this when re-examining a rule in SKILL.md. "Opened" means the claim was checked against the page; "abstract only" means the full text was not read.
 
-## Maintainer requests behind the skill
+## Needs behind the skill
 
-Four weeks of the maintainer's own Claude Code and Codex requests (2026-11-04 to 2026-12-02, about 3,050 messages) held about 185 status requests, the largest group with no skill. The follow-ups after them set the rules:
-
-| Rule | What the follow-ups asked for |
+| Rule | Need |
 | --- | --- |
-| Goal before state | A check of whether the work is heading to a contest submission, beyond a list of what ran; how far each method is from the submission rules |
-| Per-track blocked stage and cause | Where each track is blocked; per target, what was tried and what failed, in the field's standard terms |
+| Goal before state | Whether the work is heading to its goal, beyond a list of what ran |
+| Per-track blocked stage and cause | Where each track is blocked, what was tried and what failed, in the field's standard terms |
 | Direction | Whether the direction is still right |
-| Time left | When it finishes; how many hours remain to the deadline |
-| Spend on dead tracks | Whether a running evaluation should stop because its track can no longer pay off |
+| Time left | When it finishes and how long remains to the deadline |
+| Spend on dead tracks | Whether a running job should stop because its track can no longer pay off |
 | Model from the run's record | Whether the run really uses the model and provider it was meant to; the models and permissions of nested sessions |
-| Report form | Shorter; bullets; detail folded below; a chart, then a table |
+| Report form | Short, with detail folded below; a chart, then a table |
 | Checked sources, no repeats | Do not redo what was already done; next steps that differ from past attempts |
 
 ## Practice

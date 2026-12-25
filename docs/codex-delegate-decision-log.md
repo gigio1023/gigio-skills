@@ -143,9 +143,9 @@ The actual GNU branch was also exercised in the locally available Linux containe
 
 The local Codex 0.147.0 model registry lists `priority` as Fast for both Sol and Terra and lists `xhigh` for both models. The test machine's Codex configuration set `service_tier = "default"`, so the launcher passes `default` explicitly to prevent a global Fast preference from leaking into a delegation.
 
-An audit of the maintainer's retained Codex sessions found internal `spawn_agent` calls in roughly half of the `codex_exec` sessions. Only a small number of native threads could be joined unambiguously to retained host launch output, from both main-host and host-subagent traces, so that split is evidence of both patterns rather than a population ratio.
+Both patterns occur in practice: a root run that calls `spawn_agent` internally, and several root runs started from the main host or from a host subagent.
 
-Retained run artifacts from one personal project give a narrower complete sample: every result file ends in `exit=0 handoff=ready`, and the runs mix Sol and Terra, several efforts, and both service tiers. The strongest main-host trace successfully managed groups of three and four plus an explicit resume. The strongest host-side launcher trace started three five-run campaigns whose 15 roots all completed, but the launcher-subagent transcripts ended before the roots and did not receive a reliable completion handoff. A broader directory pass found one Sonnet launcher that started a production-like Sol run and one Sonnet synthetic end-to-end success. In the production-like case, Codex finished ready but the launcher transcript ended while waiting. The main host recovered the run later.
+A main host managed several parallel roots plus an explicit resume. A host-side launcher subagent also started groups whose roots all completed, but the launcher ended before the roots and did not receive a reliable completion handoff. One Sonnet launcher succeeded in a synthetic end-to-end run. In a production-like run, Codex finished ready but the launcher ended while waiting, and the main host recovered the run later.
 
 ### Follow-up
 
@@ -206,4 +206,4 @@ Launcher-first remains an operational default. Direct-main batches also worked w
 
 ### Reason
 
-The sandbox chosen per launch overrode the Codex config's own default. The maintainer's config already sets `sandbox_mode = "danger-full-access"` and `approval_policy = "never"`. The user asked for full access as the default and a sandbox only for work that needs a restriction.
+The sandbox chosen per launch overrode the Codex config's own default. Full access is now the default, and a sandbox is chosen only for work that needs a restriction.
