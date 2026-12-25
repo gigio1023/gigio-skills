@@ -2,6 +2,7 @@
 name: gpu-rental
 description: >
   Reconcile GPU rental costs, ownership, host availability and API spend, or plan resource changes. Use only on request, such as "how much have I spent on GPUs", "내 GPU 자원 정리해줘", "하루에 얼마 나가", "어디서 돌릴까". NOT for evaluation restart control (spot-gpu-evaluation).
+disable-model-invocation: true
 ---
 
 # GPU Rental

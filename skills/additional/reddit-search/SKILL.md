@@ -2,6 +2,7 @@
 name: reddit-search
 description: >
   Trace a specific Reddit comment or compare discussions across threads with dated permalinks when asked to "check this reply", "compare these Reddit threads", "이 레딧 댓글 확인해줘" or "스레드별 반응 비교해줘", NOT for general web search, internal-source-research or literature-research.
+disable-model-invocation: true
 ---
 
 # Reddit search

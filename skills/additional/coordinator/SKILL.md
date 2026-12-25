@@ -2,6 +2,7 @@
 name: coordinator
 description: >
   Make the current session a standing coordinator for the rest of the session: route work to child sessions and subagents, keep a session ledger, judge child questions, verify results, archive finished sessions and report to the user. Use only on request, such as "/coordinator", "act as the coordinator for this session", "coordinate the child sessions from here", "이 세션은 coordinator야", "coordinator로 일해줘", "이 세션은 조율만 해줘". NOT for a one-off split of independent work (orchestrate-subagents), a handoff to a successor (session-handoff) or a Codex run (codex-delegate, when installed).
+disable-model-invocation: true
 ---
 
 # Coordinator

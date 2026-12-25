@@ -2,6 +2,7 @@
 name: prompting-guide
 description: >
   Write, diagnose or migrate a model prompt, repository instruction or goal across hosts for "rewrite this prompt", "translate my goal", "프롬프트 고쳐줘" or "목표 지시문 옮겨줘", NOT for skill packaging with skill-builder, general clear-writing editing or executing a work-plan.
+disable-model-invocation: true
 ---
 
 # Prompting guide

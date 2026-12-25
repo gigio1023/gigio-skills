@@ -12,7 +12,7 @@ description: >
 
 # Design Exploration
 
-Lead with the decision and the observation that makes it difficult. Keep a supplied intuition in play and say what it predicts. If the user already explained the problem, move directly to alternatives. A request for open questions can end with the consequential unknowns and a way to resolve each.
+Lead with the decision and the observation that makes it difficult. Keep a supplied intuition in play and say what it predicts. If the user already explained the problem, move directly to alternatives. When cause-and-effect or evaluation criteria are still unknown (discovery regime), favor a cheap discriminating probe over locking an upfront architecture spec. A request for open questions can end with the consequential unknowns and a way to resolve each.
 
 ## Technical direction
 

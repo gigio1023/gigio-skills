@@ -2,6 +2,7 @@
 name: install-skill-pack
 description: >
   Review, install or refresh named skills from a selected repository and verify installed files per agent for "install this skill pack", "refresh my skills", "스킬 설치해줘" or "스킬 업데이트해줘". NOT for skill authoring (skill-builder) or a read-only catalog search.
+disable-model-invocation: true
 ---
 
 # Install Skill Pack

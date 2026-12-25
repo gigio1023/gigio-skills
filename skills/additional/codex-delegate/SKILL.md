@@ -5,6 +5,7 @@ description: >
   to Codex CLI as a durable detached run, then watch, verify, resume, recover,
   or cancel it. Use when the user names codex-delegate or asks for work to run
   in Codex, such as "review this with Codex" or "Codex로 돌려줘".
+disable-model-invocation: true
 ---
 
 # Codex Delegate

@@ -32,6 +32,12 @@ For an authorized fix, address the cause the evidence supports, then rerun on th
 
 Pause speculative edits when repeated fixes leave the same symptom or merely move it. Record what each run ruled out and which assumption the attempts share. Recheck ownership, event order, operating conditions or the relevant contract. Continue with a discriminating observation when available. Escalate a decision only the user can make, with the evidence and remaining alternatives.
 
+## Security, boundary, and variant diagnosis
+
+When the symptom involves a trust-boundary failure, parser discrepancy, exploitability claim, or sibling defects after a patch, read [security and variant audit](references/security-and-variant-audit.md) (context-first tracing, differential review, 4-step variant analysis, refuting verifier, and negative-space logging).
+
 ## Finish
 
 Remove only temporary probes and harnesses created for this investigation. Restore prior configuration. Report the cause, evidence, confidence, any fix, the verification command and output, and remaining uncertainty.
+
+Read [sources](references/sources.md) when maintaining this package.

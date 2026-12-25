@@ -2,6 +2,7 @@
 name: skill-builder
 description: >
   Create, revise or audit agent skill packages and their invocation settings for Claude Code, the Claude API and Codex. Use for "make this a skill", "audit my skills", "fix skill discovery", "이거 스킬로 만들어줘", "스킬 점검해줘", "스킬이 안 불려". NOT for installing packages (install-skill-pack) or editing a standalone prompt (prompting-guide).
+disable-model-invocation: true
 ---
 
 # Skill Builder

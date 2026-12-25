@@ -2,6 +2,7 @@
 name: git-worktree-setup
 description: >
   Check or create an isolated Git worktree at the requested starting commit. Use only on request, such as "set up a worktree", "워크트리 만들어줘", "이미 분리된 작업 폴더야?". NOT for preparing a pull request (draft-pr) or cleaning up checkouts.
+disable-model-invocation: true
 ---
 
 # Git Worktree Setup
