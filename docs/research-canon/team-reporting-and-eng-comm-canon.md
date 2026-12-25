@@ -314,7 +314,7 @@
 ## Quick Synthesis: Minimal High-Rigor Team Report Checklist
 
 For any shared technical or research report aiming to combine these gold standards, verify these 7 gates before publishing:
-1. **Header Contract (Stripe / DACI / Review Modes):** Status, Review Mode (`FYI / Open Review / Targeted Sign-off`), Maturity (`30/60/90`), Type 1 vs. Type 2 reversibility, single Decision Owner, deadline.
+1. **Header Contract (Stripe / DACI / Review Modes):** Use `30/60/90` maturity and `Type 1 / Type 2` reversibility as internal framing tools, and render the shared header in plain stakeholder language matched to the review mode (`FYI`: finding + consequence only; `Feedback`: proposal + trade-off; `Sign-off`: authorized approver, deadline, rollback guardrail when operational, default = wait unless pre-authorized).
 2. **Completed Staff Work & VoI:** Leads with a 3-line executive delta + single recommendation; every included chart/experiment actually informs the decision.
 3. **Zero Weasel Words & Calibrated Uncertainty (Amazon / Sherman Kent):** Every magnitude claim carries exact numbers, units, and denominators; forecasts use explicit probability bands rather than hedges.
 4. **Ceteris Paribus, Reference Class & Operational Definitions (Kohavi / Flyvbjerg / Deming):** Compares apples-to-apples against a named null baseline and historical reference class, with unambiguous metric definitions and pinned instrument/judge versions.

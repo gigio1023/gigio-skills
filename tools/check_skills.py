@@ -13,6 +13,7 @@ Exit 0 on pass, 1 on any violation.
 
 from __future__ import annotations
 
+import argparse
 import re
 import sys
 from pathlib import Path
@@ -41,13 +42,20 @@ LEAK_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("internal channel", re.compile(r"(?:^|\s)#(?:internal|private|confidential)-[a-z0-9-]+", re.IGNORECASE)),
     ("experiment arm alias", re.compile(r"\bArm\s*\d+\+?\b")),
     ("Korean option alias", re.compile(r"\([A-Z1-9]안\)")),
+    ("internal model codename", re.compile(r"\bGemini\s+(?:Carbon|Neon|Helium|Hydrogen)\b", re.IGNORECASE)),
     ("macOS personal home path", re.compile(r"/Users/(?!<|alice|bob|user|example|your)[a-z0-9._-]+/", re.IGNORECASE)),
     ("Linux personal home path", re.compile(r"/home/(?!<|alice|bob|user|example|your)[a-z0-9._-]+/", re.IGNORECASE)),
 )
 
-# Files allowed to mention a regex that detects internal patterns (the linter itself).
-LEAK_SKIP_SUFFIXES: tuple[str, ...] = (
-    "skills/minimal/clear-writing/scripts/check_draft.py",
+# Linter files that legitimately define regexes matching leak patterns.
+LINTER_REGEX_FILES: frozenset[str] = frozenset(
+    {
+        "skills/minimal/clear-writing/scripts/check_draft.py",
+        "tools/check_skills.py",
+    }
+)
+SCAN_SUFFIXES: frozenset[str] = frozenset(
+    {".md", ".py", ".sh", ".json", ".yaml", ".yml", ".mplstyle", ".html", ".css", ".js", ".mjs", ".toml", ".txt"}
 )
 
 LINK_RE = re.compile(r"\]\(([^)#\s]+)")
@@ -105,7 +113,41 @@ def check_reachability(skill_rel: str) -> list[str]:
     return errors
 
 
-def main() -> int:
+def _iter_scan_files() -> list[Path]:
+    files: list[Path] = []
+    for base in (ROOT / "skills", ROOT / "docs", ROOT / "tools"):
+        if not base.exists():
+            continue
+        for path in sorted(base.rglob("*")):
+            if "__pycache__" in path.parts or not path.is_file():
+                continue
+            if path.suffix.lower() in SCAN_SUFFIXES:
+                files.append(path)
+    for top in (ROOT / "README.md", ROOT / "AGENTS.md"):
+        if top.is_file():
+            files.append(top)
+    return files
+
+
+def _load_extra_terms(path: Path) -> list[tuple[str, re.Pattern[str]]]:
+    patterns: list[tuple[str, re.Pattern[str]]] = []
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        term = raw.strip()
+        if not term or term.startswith("#"):
+            continue
+        patterns.append((f"private term ({term})", re.compile(re.escape(term), re.IGNORECASE)))
+    return patterns
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Repository-level consistency checks for gigio-skills.")
+    parser.add_argument(
+        "--private-terms-file",
+        type=Path,
+        default=None,
+        help="Optional local file (outside the repo) listing private terms to reject, one per line.",
+    )
+    args = parser.parse_args(argv)
     errors: list[str] = []
 
     # 1. Frontmatter name & description limit across all skills.
@@ -141,16 +183,18 @@ def main() -> int:
         elif a_path.read_bytes() != b_path.read_bytes():
             errors.append(f"parity mismatch: {a_rel} != {b_rel}")
 
-    # 5. Private/internal leak scan across skills/.
-    for path in sorted(SKILLS_DIR.rglob("*")):
-        if not path.is_file() or path.suffix not in (".md", ".py", ".sh", ".json", ".yaml", ".yml", ".mplstyle"):
-            continue
+    # 5. Private/internal leak scan across skills/, docs/, tools/, README.md, and AGENTS.md.
+    active_patterns = list(LEAK_PATTERNS)
+    if args.private_terms_file is not None:
+        active_patterns.extend(_load_extra_terms(args.private_terms_file))
+
+    for path in _iter_scan_files():
         rel = str(path.relative_to(ROOT))
-        if rel in LEAK_SKIP_SUFFIXES:
-            continue
         text = path.read_text(encoding="utf-8", errors="ignore")
         for line_no, line in enumerate(text.splitlines(), start=1):
-            for label, pattern in LEAK_PATTERNS:
+            if rel in LINTER_REGEX_FILES and ("r\"" in line or "r'" in line or "re.compile(" in line):
+                continue
+            for label, pattern in active_patterns:
                 if pattern.search(line):
                     errors.append(f"{rel}:{line_no}: leaked {label}: {line.strip()[:80]}")
 

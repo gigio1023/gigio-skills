@@ -49,9 +49,8 @@ Direct pixel inspection of 12 captured public pages and graphics (`1280×2600` h
 - **Color & edge clarity:** Pure monochrome white nodes (`Client`, `Firewall and Initial Routing`, `Vercel Functions router`, `Instance 1 / 2 / 3`) inside one subtle dashed outer boundary; **only one chromatic accent** (soft mint pills `request`, `connections` sitting directly on orthogonal hairline connectors).
 - **Actionable rule:** In system diagrams, keep components monochrome white/light-gray and reserve the single chromatic accent for the active data flow or bottleneck edge.
 
-### 1.8 Linear — Dark Surface Token Check (`linear.app` dark canvas)
-- **Observation (404 dark surface):** While the archived Part 2 URL returned Linear's 404 state, the rendered dark-mode surface confirms Linear's core dark-mode restraint: near-black charcoal `#08090A` (not harsh `#000000` with neon accents), muted silver navigation chrome, single crisp high-contrast pill CTA (`Sign up`), and low-glare neutral gray secondary copy.
-- **Actionable rule:** Dark-mode figures must use deep charcoal (`#141413`) with lifted low-chroma marks and APCA `|Lc| >= 45` text rather than pure `#000000` + neon strokes.
+### 1.8 Linear — Dark Surface Capture Note (`linear.app` 404 page)
+- **Sampled observation (404 dark surface only):** The archived Part 2 URL returned Linear's 404 state (`#08090A` near-black canvas, muted silver chrome, single high-contrast CTA pill). A 404 screen cannot establish Linear's chart house style by itself, so treat this strictly as a limited dark-surface observation; our `dark` mode token (`#141413`) and APCA `|Lc| >= 45` targets are derived from perceptual color math (`colormath.py`) rather than this capture.
 
 ### 1.9 Datawrapper — *What to Consider When Choosing Colors for Data Visualization* (`datawrapper.de/blog/colors`)
 - **Visual pedagogy mechanics:** Uses direct side-by-side **`NOT IDEAL` vs `BETTER`** paired comparison cards on quiet `#F7F7F7` tiles directly below each bolded single-sentence principle:
@@ -83,7 +82,7 @@ Direct pixel inspection of 12 captured public pages and graphics (`1280×2600` h
 4. **Concrete payloads replace prose boxes in system diagrams.** Anthropic Evals shows real prompt strings and `pytest` calls; Distill shows real neuron IDs and feature patches; Vercel shows concrete node names (`Firewall`, `Functions router`, `Instance 1–3`) with zero prose paragraphs inside boxes.
 5. **Cross-figure subject identity stays invariant.** Datawrapper's explicit `NOT IDEAL / BETTER` demonstration matches our `audit_figure.py deliver` cross-figure hue check: once a subject takes a hue, sibling charts must keep it.
 6. **Chart form follows the analytical relationship, not a single default template.** FT Visual Vocabulary's 9-column map and Datawrapper's comparisons reinforce choosing bespoke encodings (segmented strips, unit fields, quantile dotplots, delta bars) whenever bars hide the real structure.
-7. **Dark mode requires perceptual lightness lifting and APCA verification.** Linear's dark surface and Stripe's perceptual color system confirm that dark-canvas graphics cannot reuse dark light-mode inks; marks and text require lifted charcoal-safe tokens verified under WCAG, APCA `|Lc|`, and CVD separation.
+7. **Dark mode requires perceptual lightness lifting and contrast verification.** Stripe's perceptual color system and perceptual contrast science (APCA / OKLCH / CVD separation) show that dark-canvas graphics cannot reuse dark light-mode inks; marks and text require lifted charcoal-safe tokens verified mathematically.
 
 ---
 
