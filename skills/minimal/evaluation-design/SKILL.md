@@ -16,7 +16,7 @@ Start from the decision or the uncertainty that prompted the request. When peopl
 ## Discovery from cases
 
 - Read authorized, de-identified inputs alongside actual outputs and relevant context. Mix ordinary samples with disputed, surprising and apparently successful cases. Include comparable cases that went well. A targeted sample reveals possibilities but cannot estimate frequency.
-- Hide model identity and automated judgments where practical. Collect independent human observations before showing suggested labels. Record what the user needed, what happened and which consequence matters. When only model observations are available, label them as hypotheses and leave human agreement unknown.
+- Hide model identity and automated judgments from human and model graders. When an output gives its system away, record that. Collect independent human observations before showing suggested labels. Record what the user needed, what happened and which consequence matters. When only model observations are available, label them as hypotheses and leave human agreement unknown.
 - Preserve the original ratings. For a disputed case, ask each reviewer to mark the specific passage, judge each relevant dimension and separately decide whether the answer passes overall. They may agree on facts and tone but disagree on whether tone changes the verdict. Use the available cases before proposing a new matched comparison.
 - Group observations after the first read. Look for counterexamples. Distinguish missing context, a disputed objective, a system failure and an evaluator mistake. Keep conflicting interpretations and identify the smallest new observation that would separate them.
 - Record which case changed a criterion, its earlier and revised wording and why the distinction matters. Reserve fresh cases from separate sources for testing the revision. If actual outputs are unavailable, propose a pilot and keep synthetic examples explicitly provisional.
@@ -36,7 +36,7 @@ Stop at a useful discovery if the criterion remains open. A concise account of t
 
 ## Implementation and evidence
 
-When building, reuse the project's runner and schemas. Exercise the actual scoring path with clearly valid, invalid, borderline and missing responses. For a well-defined task include a known-good solution and a trivial baseline. For interpretive work check whether variations that should be equally acceptable receive consistent treatment. A mock exercises the scoring path only.
+When building, reuse the project's runner and schemas. Exercise the actual scoring path with clearly valid, invalid, borderline and missing responses. For a well-defined task include a known-good solution and a trivial baseline. For interpretive work check whether variations that should be equally acceptable receive consistent treatment. A mock exercises the scoring path only. Before a run that spends money or accelerator time, or before widening a pilot to the full matrix, fill in the [run gate](references/run-gate.md). Any triggered stop condition holds the launch.
 
 Return the proposed comparison, remaining uncertainty and any implementation evidence at the depth the decision warrants. Keep case notes, a versioned rubric, a scoring example or a run command where they help a later reader reproduce the work. Retain sensitive material only in approved project storage. A consequential readiness decision calls for an independent check of the original evidence. The designer records the limits of the proposal and the probes that ran.
 

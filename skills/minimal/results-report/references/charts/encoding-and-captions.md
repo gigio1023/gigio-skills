@@ -17,10 +17,10 @@ Read when drawing any chart that carries an estimate, an interval, a distributio
 - Dashed lines mean a threshold or a projection, nothing else. Derived values are hollow marks or a dashed region with its label.
 - A threshold line carries its value and the percentile it applies to.
 
-## Captions, no titles
+## Framing and captions
 
-- The chart carries no title. The finding goes in the sentence above the chart, such as "Config B stayed under 2 s p95 in every run"; inside the image only names, values, units, and axis names remain.
-- The caption is one line of text under the chart, outside the image: what one mark is (a run, an item mean, a step), the interval or band by name, and n and K, such as "p95 per run, 3 runs of 300 requests each". An exclusion and its count go in the evidence line.
+- Follow the figure mode. A figure that stands alone carries its title, reading key and conditions inside the image. A paper-style figure carries a numbered caption. Say each thing once.
+- When a caption sits under the chart outside the image, keep it to one line: what one mark is (a run, an item mean, a step), the interval or band by name when drawn, and n and K, such as "p95 per run, 3 runs of 300 requests each". An exclusion and its count go in the evidence line.
 - Counts go in heatmap cells up to about 40 cells; beyond that they go in the table.
 
 ## Render and look

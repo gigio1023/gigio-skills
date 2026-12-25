@@ -21,7 +21,7 @@ Run before delivery, against the working notes and the rendered output. Record t
 
 ## Headline
 
-- The first screen holds only the answer, the deciding condition, and the strength word. Count test names, p-values, bracketed intervals, and trap tables in it; the count is zero.
+- The first screen holds only the answer, its cause or a statement that the cause is unknown, the deciding condition, and the strength word. Count test names, p-values, bracketed intervals, and trap tables in it; the count is zero.
 - Quoted alone, the headline is still true.
 
 ## Render

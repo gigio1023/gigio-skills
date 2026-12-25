@@ -23,6 +23,20 @@ Reader intent sets block density, not a single universal prose-or-bullet rule.
 | Long explanations | Cut or link to the full source; keep only decision-relevant points | Allowed inside 1-level toggles below each summary bullet |
 | Secondary evidence | 1-level toggles or links beside the claim; no standalone Evidence/Limitations dump | 1-level toggles for worked examples, proofs, or source excerpts |
 
+### Compact review and decision header (shared pages)
+
+Match the optional one-line header above the opening `<callout>` to the actual review mode in **plain stakeholder words** (use maturity `30/60/90` and `Type 1/Type 2` reversibility internally to choose the framing, never leaking opaque jargon or inventing rollout deadlines on an FYI readout):
+
+- **FYI:** `**FYI:** <finding and consequence; no action needed>`
+- **Feedback:** `**Feedback requested:** <proposal and unresolved trade-off>`
+- **Sign-off (only when proposing an operational action or formal decision):** `**Review:** Sign-off requested (<owner> · <deadline>) · **Rollback:** <reversibility and concrete guardrail, if operational> · **Default:** Wait for explicit approval (unless pre-authorized)`
+
+On shared team pages:
+- Keep the opening `<callout>` to 2–4 crisp lines (never a single 200-character sentence), naming the headline finding or proposal, causal mechanism, key delta, and any decision-changing gap or discrepancy upfront.
+- Avoid `- **Label:**` bold openers on every bullet, bold parenthetical taxonomy tags like `(**측정됨**)`, and code backticks around plain numbers or counts (`3건`, `$4.80`). Reserve bold for at most 2–3 focal phrases or metrics per section (excluding the one-line header).
+- When comparing 2–3 systems across 4+ metrics, put **metrics as rows** (`<= 5` columns) so Notion's reading column stays clean without horizontal squeezing.
+- State exact seeds, commit hashes, and filenames once inside a collapsed `<toggle>` rather than repeating them across three sections.
+
 ## 1. Meeting notes
 
 When `meeting-notes` is installed, run transcript repair, sensitive-content filtering, and draft approval there first, then publish with this Notion layout.
@@ -54,7 +68,7 @@ When `literature-research` or `internal-source-research` is installed, synthesiz
 When `design-doc` is installed, let it own the architectural decisions, interfaces, and verification contracts; use this blueprint for Notion structure.
 
 - **Placement:** Row in the team's design or docs database with Status (`Proposed`, `Accepted`, `Superseded`), Owner, and Area properties.
-- **First screen:** One `<callout>` naming the problem, chosen approach, current status, and time or scope constraint (appetite), followed immediately by a clean system-context or data-flow diagram.
+- **First screen:** One `<callout>` naming the problem, chosen approach, current status, and time or scope constraint (appetite), followed immediately by one figure of a recorded run, or of one record before and after.
 - **Visible sections:**
   - `## Goals and non-goals` (short parallel bullets; non-goals state plausible features explicitly excluded, not negated truisms like "should not crash").
   - `## Proposed design` (short bullets per component plus brief 1–2 sentence causal notes on key invariants and failure handling; link to live code or specs instead of pasting full schemas or long code listings).
@@ -78,10 +92,10 @@ When `work-status` is installed, verify live status against the goal there first
 
 ## 5. Evaluation results
 
-When `results-report` is installed, let it own denominators, traps, intervals, and claim strength words; when `gigio-figures` is installed, let it own chart styling.
+When `results-report` is installed, let it own denominators, traps, intervals, and claim strength words; when `gigio-figures` is installed, let it own encoding, drawing, and figure checks.
 
 - **Placement:** Row in the team's evaluation or docs database with Subject, Dataset or Benchmark, and Date properties.
-- **First screen:** One `<callout>` stating the verdict, the decision condition it depends on, and the claim strength (such as "observed in one run" or "held across 3 runs"), followed by the headline comparison chart (conclusion sentence above, one-line caption with `n` below) and a compact headline score table.
+- **First screen:** One `<callout>` stating the headline finding/answer, what produced it, the condition it depends on, and the claim strength (such as "observed in one run" or "held across 3 runs"; reserve launch/hold verdicts for `evaluation-audit`), followed by the headline comparison chart and two lines on how the test was built: the data, the base setup, and what changed.
 - **Visible sections:**
   - `## Key takeaways` (3–5 concise bullets explaining what moved, why, and any caveat that changes interpretation folded directly into the claim line).
   - `## Comparison table` (full published model or configuration names in column 1—never internal aliases or truncated sizes—with comparable metrics side by side and explicit units).

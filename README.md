@@ -2,7 +2,7 @@
 
 [![skills.sh](https://skills.sh/b/gigio1023/gigio-skills)](https://skills.sh/gigio1023/gigio-skills)
 
-52 [Agent Skills](https://agentskills.io/) for software engineering, AI research, evaluation, and writing. Choose the skills that help with the decision at hand. Each package has its own `SKILL.md` and can load supporting material as needed.
+53 [Agent Skills](https://agentskills.io/) for software engineering, AI research, evaluation, writing, and figures. Choose the skills that help with the decision at hand. Each package has its own `SKILL.md` and can load supporting material as needed.
 
 [Install sets](#install-sets) · [Install](#install) · [Where to start](#where-to-start) · [Skill catalog](#skill-catalog) · [Migration](docs/migration.md) · [Related repositories](#related-repositories) · [Development](#development)
 
@@ -10,7 +10,7 @@
 
 | Install set | Skills | Scope |
 | --- | ---: | --- |
-| [Minimal](skills/minimal/) | 12 | Eight general skills and four for AI engineering and research |
+| [Minimal](skills/minimal/) | 13 | Nine general skills and four for AI engineering and research |
 | [Additional](skills/additional/) | 40 | Optional methods, publishing workflows, and integrations |
 
 The recommended default is the minimal set. Either group within it also works independently. Installation makes a skill available. Its description, invocation settings, and the request determine when it runs.
@@ -19,14 +19,14 @@ The recommended default is the minimal set. Either group within it also works in
 
 The examples use the [Skills CLI](https://github.com/vercel-labs/skills) with Node.js 22.20 or newer. Replace the names after `--agent` with your target agents. Omit `--global` for a project install. For an existing installation, check the [migration notes](docs/migration.md) before changing sources or removing older copies.
 
-### General skills only (8)
+### General skills only (9)
 
 ```bash
 npx --yes skills@1.10.1 add 'gigio1023/gigio-skills#main' \
   --agent claude-code codex cursor --global --yes \
   --skill coding-standards bug-diagnosis orchestrate-subagents \
     internal-source-research read-agent-sessions session-handoff \
-    clear-writing results-report
+    clear-writing gigio-figures results-report
 ```
 
 ### AI skills only (4)
@@ -37,14 +37,14 @@ npx --yes skills@1.10.1 add 'gigio1023/gigio-skills#main' \
   --skill design-exploration literature-research evaluation-design ml-experiment
 ```
 
-### Full minimal set (12)
+### Full minimal set (13)
 
 ```bash
 npx --yes skills@1.10.1 add 'gigio1023/gigio-skills#main' \
   --agent claude-code codex cursor --global --yes \
   --skill coding-standards bug-diagnosis orchestrate-subagents \
     internal-source-research read-agent-sessions session-handoff \
-    clear-writing results-report \
+    clear-writing gigio-figures results-report \
     design-exploration literature-research evaluation-design ml-experiment
 ```
 
@@ -80,7 +80,8 @@ For an in-place update of a tracked skill, use its name, for example `npx --yes 
 | [internal-source-research](skills/minimal/internal-source-research/) | minimal | Trace a claim through the original records, attachments, and linked sources |
 | [read-agent-sessions](skills/minimal/read-agent-sessions/) | minimal | Recover a prior decision or its evidence from stored conversations on request |
 | [session-handoff](skills/minimal/session-handoff/) | minimal | Give a successor the current state, open questions, and next actions |
-| [clear-writing](skills/minimal/clear-writing/) | minimal | Plan a document's first screen and information order for its reader, write or revise sentences in Korean or English, and explain English prompt edits |
+| [clear-writing](skills/minimal/clear-writing/) | minimal | Diagnose documents through five lenses, shape short messages, reports, and long-form prose in Korean and English, and check drafts cold |
+| [gigio-figures](skills/minimal/gigio-figures/) | minimal | Apply a nine-question design language, compare encodings, and render/audit editorial, dark, paper, and interactive explorer figures |
 | [results-report](skills/minimal/results-report/) | minimal | Explain measured differences, denominators, uncertainty, and limits on the claims |
 
 ### AI engineering and research
@@ -173,7 +174,6 @@ These repositories are versioned on their own and are not installed with this pa
 
 | Repository | Skills | Adds |
 | --- | --- | --- |
-| [Gigio Figures](https://github.com/gigio1023/gigio-figures) | `gigio-figures` | Figure design and rendering for reports, documents, and interactive artifacts |
 | [Game Studio](https://github.com/gigio1023/game-studio) | `game-direction`, `game-production`, `game-review` | Direction, production, and review across a game's lifecycle |
 | [Godot Best Practice](https://github.com/gigio1023/godot-best-practice) | `godot-best-practice` | Godot implementation and review grounded in the project's engine version |
 | [Unity Game Development](https://github.com/gigio1023/unity-game-dev-skill) | `unity-game-dev` | Unity gameplay implementation and review |
@@ -191,7 +191,7 @@ Inspect a checkout without creating a tracked install:
 npx --yes skills@1.10.1 add . --list
 ```
 
-Before publishing, check that each `SKILL.md` name matches its folder, every referenced path exists, the catalog points to the right skill, and the listing finds 52 unique names.
+Before publishing, check that each `SKILL.md` name matches its folder, every referenced path exists, the catalog points to the right skill, `python3 tools/check_skills.py` passes, and the listing finds 53 unique names.
 
 | Topic | Document |
 | --- | --- |
@@ -201,6 +201,7 @@ Before publishing, check that each `SKILL.md` name matches its folder, every ref
 | Delegation and host model settings | [docs/routing-skills.md](docs/routing-skills.md) |
 | Why `codex-delegate` is designed as it is | [docs/codex-delegate-decision-log.md](docs/codex-delegate-decision-log.md) |
 | Writing skill composition and migration | [docs/writing-skills.md](docs/writing-skills.md) |
+| Visualization, writing, and team-reporting research canon (40 lab references + 100+ concepts) | [docs/research-canon/README.md](docs/research-canon/README.md) |
 
 ## License
 

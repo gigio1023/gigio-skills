@@ -21,10 +21,10 @@ Synthetic borderline case: 2 of 70 requests over the threshold is 2.9%, within t
 
 | Element | Place |
 | --- | --- |
-| Answer, deciding condition, strength word | Headline, one or two sentences |
+| Answer, its cause, deciding condition, strength word | Headline, two or three sentences |
 | One number per claim, with its unit | Headline |
-| n, K, interval, method name | Evidence line under the headline, or the evidence table |
-| Test names, p-values, alternative estimates | Methods section |
+| n, K, exclusions | Evidence line under the headline, or the evidence table |
+| Interval and test names, p-values, alternative estimates | Methods section |
 | Meaning of marks and intervals | Chart caption |
 | Decisions the reader must make | Open questions |
 

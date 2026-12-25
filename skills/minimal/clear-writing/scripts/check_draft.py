@@ -6,9 +6,10 @@ accuracy, useful content, semantic fidelity, or clear reasoning. Every hit is a 
 A condition that changes how a number should be read (a caveat, a scope
 limit, a unit note) is legitimate even when it matches status_plan -- the
 pattern only says "look here," not "cut this." Categories: self_description,
-status_plan, order_narration, negation_definition, session_leak, long_cell,
-opening_prose. session_leak marks text that points at the drafting conversation
-or a session-only path (a temp directory, a scratchpad, a harness home) that the
+status_plan, order_narration, negation_definition, polarity_trap, session_leak,
+long_cell, opening_prose. session_leak marks text that points at the drafting
+conversation, an internal option alias, or a session-only path (a temp directory,
+a scratchpad, a harness home, or a bare working Markdown filename) that the
 reader cannot open; references inside the document, such as "the table above,"
 are not session_leak.
 """
@@ -25,7 +26,7 @@ MAX_TEXT_LEN = 120  # trim point for reported sentences/cells
 OPENING_LINE_WINDOW = 12  # how many non-empty lines after the title count as the opening
 CATEGORY_ORDER = [
     "self_description", "status_plan", "order_narration",
-    "negation_definition", "long_cell", "opening_prose", "session_leak",
+    "negation_definition", "polarity_trap", "long_cell", "opening_prose", "bold_overuse", "session_leak",
 ]
 # "대신하지 못한다" states a real limit, not a negation-of-identity claim -- never flag it.
 NEGATION_SAFE_PHRASE = "대신하지 못한다"
@@ -60,9 +61,13 @@ NEGATION_DEFINITION = [
     r"does not mean", r"is not a",
     r"should not be (?:read|interpreted) as", r"cannot be treated as",
 ]
-# Each pattern names the conversation, its participants' requests, or a path that exists only on the
-# drafting machine. A reference that a reader can resolve inside the document ("위 표", "the table
-# above", "앞 절") is deliberately absent.
+POLARITY_TRAP = [
+    r"(?<!\d)0(?:/\d+|\s*(?:개|건|편))\s*(?:누락|수정|오류)",
+    r"\b0(?:/\d+)?\s+(?:missing|omitted|dropped|modified)\b",
+]
+# Each pattern names the conversation, its participants' requests, an internal draft option alias,
+# or a path that exists only on the drafting machine. A reference that a reader can resolve inside
+# the document ("위 표", "the table above", "앞 절") is deliberately absent.
 SESSION_LEAK = [
     # Flag local Markdown targets in a draft for colleagues, including home paths.
     r"(?:\]\(|\[[^\]\n]+\]:)\s*<?(?:file://|~/|/(?:Users|home|private/var)/|[a-z]:[\\/])",
@@ -76,6 +81,12 @@ SESSION_LEAK = [
     r"앞서\s*(?:논의|이야기|얘기)(?:한|했던|하신)",
     r"(?<![\w.])/(?:private/)?tmp/", r"\bscratchpad\b",
     r"(?:~|/Users/[^/\s]+|/home/[^/\s]+)/\.(?:claude|codex)/",
+    # Unexplained internal option labels, opaque IDs, raw commit hashes, or bare working Markdown file names outside links.
+    r"\([A-Z1-9]안\)",
+    r"\bArm\s*\d+\+?\b",
+    r"(?-i:\b(?:RQ|J|D)\d{1,2}(?![A-Za-z0-9_]|\.js\b))",
+    r"(?-i:\bcommit\s+[0-9a-f]{7,40}\b)",
+    r"(?<![\w/(.])[\w-]+\.md\b(?![)\]])",
 ]
 # IGNORECASE is harmless on the Korean patterns and needed for the English ones, so one compile covers both.
 CATEGORY_PATTERNS = {
@@ -83,6 +94,7 @@ CATEGORY_PATTERNS = {
     "status_plan": [re.compile(p, re.IGNORECASE) for p in STATUS_PLAN],
     "order_narration": [re.compile(p, re.IGNORECASE) for p in ORDER_NARRATION],
     "negation_definition": [re.compile(p, re.IGNORECASE) for p in NEGATION_DEFINITION],
+    "polarity_trap": [re.compile(p, re.IGNORECASE) for p in POLARITY_TRAP],
     "session_leak": [re.compile(p, re.IGNORECASE) for p in SESSION_LEAK],
 }
 
@@ -184,20 +196,55 @@ def split_sentences(block: Block) -> list[tuple[int, int, str]]:
 def trim(text: str) -> str:
     return text if len(text) <= MAX_TEXT_LEN else text[:MAX_TEXT_LEN]
 
-def check_sentence_categories(blocks: list[Block]) -> list[Finding]:
+MD_LINK_LABEL_RE = re.compile(r"\[([^\]]+)\]\((https?://[^)\s]+)\)")
+TOGGLE_OPEN_RE = re.compile(r"^\s*<(?:details|toggle)\b", re.IGNORECASE)
+TOGGLE_CLOSE_RE = re.compile(r"^\s*</(?:details|toggle)>", re.IGNORECASE)
+COMMIT_HASH_RE = re.compile(r"(?-i:\bcommit\s+[0-9a-f]{7,40}\b)")
+REVIEW_HEADER_RE = re.compile(r"^\*\*(?:Review|Status|Rollback|Default|검토|상태|롤백|기본)[^*\n]*\*\*")
+
+
+def _strip_public_md_links(text: str) -> str:
+    return MD_LINK_LABEL_RE.sub(r"(\2)", text)
+
+
+def _toggle_line_numbers(lines: list[str]) -> set[int]:
+    inside: set[int] = set()
+    depth = 0
+    for idx, line in enumerate(lines, start=1):
+        if TOGGLE_OPEN_RE.search(line):
+            depth += 1
+        if depth > 0:
+            inside.add(idx)
+        if TOGGLE_CLOSE_RE.search(line) and depth > 0:
+            depth -= 1
+    return inside
+
+
+def check_sentence_categories(blocks: list[Block], toggle_lines: set[int] | None = None) -> list[Finding]:
     findings: list[Finding] = []
+    tlines = toggle_lines or set()
     for block in blocks:
         if block.kind == "table":
             # A source linked from a table must be as accessible as one linked in prose.
             for line_no, line in block.lines:
-                if any(pattern.search(line) for pattern in CATEGORY_PATTERNS["session_leak"]):
+                cleaned = _strip_public_md_links(line)
+                if any(
+                    pattern.search(cleaned)
+                    for pattern in CATEGORY_PATTERNS["session_leak"]
+                    if not (line_no in tlines and pattern.pattern == COMMIT_HASH_RE.pattern)
+                ):
                     findings.append(Finding(line_no, 1, "session_leak", trim(line)))
             continue
         for line_no, col, sentence in split_sentences(block):
             for category, patterns in CATEGORY_PATTERNS.items():
                 if category == "negation_definition" and NEGATION_SAFE_PHRASE in sentence:
                     continue  # a real limit stated as "cannot replace X" is not a negated definition
-                if any(p.search(sentence) for p in patterns):
+                target = _strip_public_md_links(sentence) if category == "session_leak" else sentence
+                if any(
+                    p.search(target)
+                    for p in patterns
+                    if not (category == "session_leak" and line_no in tlines and p.pattern == COMMIT_HASH_RE.pattern)
+                ):
                     findings.append(Finding(line_no, col, category, trim(sentence)))
     return findings
 
@@ -240,10 +287,46 @@ def check_opening_prose(lines: list[str]) -> list[Finding]:
             return [Finding(block.start_line, 1, "opening_prose", trim(block.lines[0][1].strip()))]
     return []
 
+BOLD_SPAN_RE = re.compile(r"\*\*[^*\n]+\*\*")
+MAX_BOLD_PER_SECTION = 3
+
+
+def check_bold_overuse(lines: list[str]) -> list[Finding]:
+    """Flag sections where heavy bolding flattens visual hierarchy (>3 bold spans in one section)."""
+    findings: list[Finding] = []
+    section_line = 1
+    section_title = "(opening)"
+    section_count = 0
+    for line_no, line in scannable_lines(lines):
+        if HEADING_RE.match(line):
+            if section_count > MAX_BOLD_PER_SECTION:
+                findings.append(
+                    Finding(section_line, 1, "bold_overuse", trim(f"{section_title} ({section_count} bold spans)"))
+                )
+            section_line = line_no
+            section_title = line.strip()
+            section_count = 0
+            continue
+        if REVIEW_HEADER_RE.match(line.strip()):
+            continue  # one-line review/decision header carries structured field labels
+        section_count += len(BOLD_SPAN_RE.findall(line))
+    if section_count > MAX_BOLD_PER_SECTION:
+        findings.append(
+            Finding(section_line, 1, "bold_overuse", trim(f"{section_title} ({section_count} bold spans)"))
+        )
+    return findings
+
+
 def analyze(text: str, max_cell: int) -> list[Finding]:
     lines = text.splitlines()
+    toggle_lines = _toggle_line_numbers(lines)
     blocks = group_blocks(scannable_lines(lines))
-    findings = check_sentence_categories(blocks) + check_long_cells(lines, max_cell) + check_opening_prose(lines)
+    findings = (
+        check_sentence_categories(blocks, toggle_lines=toggle_lines)
+        + check_long_cells(lines, max_cell)
+        + check_opening_prose(lines)
+        + check_bold_overuse(lines)
+    )
     findings.sort(key=lambda f: (f.line, f.col))
     return findings
 

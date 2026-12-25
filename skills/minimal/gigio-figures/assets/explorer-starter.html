@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Recorded Agent Run Explorer</title>
+  <style>
+    :root {
+      --canvas: #FAF9F5;
+      --surface: #FFFFFF;
+      --band: #EFEADC;
+      --rule: #DEDBD0;
+      --ink: #1B1B18;
+      --mute: #5F5D56;
+      --blue: #235796;
+      --blue-tint: #9DBCE0;
+      --green: #2D8A68;
+      --green-text: #277A5C;
+      --accent: #B4532A;
+      --accent-wash: #F6E2D8;
+      --font: 'Pretendard', 'Noto Sans CJK KR', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    header h1 {
+      margin: 0 0 4px 0;
+      font-size: 20px;
+      line-height: 1.25;
+      font-weight: 700;
+    }
+    .sub {
+      margin: 0 0 12px 0;
+      font-size: 14px;
+      color: var(--mute);
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+    .tab {
+      appearance: none;
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .tab[aria-selected="true"] {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #FFFFFF;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.45; cursor: default; }
+    .scrubber {
+      flex: 1 1 120px;
+      min-width: 110px;
+      accent-color: var(--blue);
+    }
+    .step-badge {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--blue);
+      font-variant-numeric: tabular-nums;
+    }
+    .map-row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .node {
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      border-radius: 5px;
+      padding: 6px 4px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--mute);
+    }
+    .node.active {
+      border-color: var(--accent);
+      background: var(--accent-wash);
+      color: var(--ink);
+    }
+    .detail {
+      border-top: 2px solid var(--blue);
+      padding-top: 10px;
+    }
+    .detail-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .detail-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .ts {
+      font-size: 13px;
+      color: var(--mute);
+      font-variant-numeric: tabular-nums;
+    }
+    .summary { margin: 0 0 8px 0; font-size: 14px; }
+    pre.excerpt {
+      margin: 0 0 10px 0;
+      padding: 8px 10px;
+      background: var(--band);
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--ink);
+    }
+    .kv-list {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+    .kv-list th {
+      text-align: left;
+      color: var(--mute);
+      font-weight: 600;
+      padding: 4px 6px 4px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .kv-list td {
+      padding: 4px 0;
+      border-bottom: 1px solid var(--rule);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .term-note {
+      margin: 0;
+      font-size: 13px;
+      color: var(--mute);
+    }
+    .lane-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .lane-btn {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      border-radius: 5px;
+      padding: 8px;
+      cursor: pointer;
+      font: inherit;
+    }
+    .lane-btn.selected {
+      border-color: var(--accent);
+      background: var(--accent-wash);
+    }
+    .lane-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .track {
+      position: relative;
+      height: 12px;
+      background: var(--band);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .bar {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-radius: 4px;
+    }
+    .strata-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    .strata-table th {
+      text-align: left;
+      font-size: 13px;
+      color: var(--mute);
+      padding: 6px 4px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .strata-table td {
+      padding: 7px 4px;
+      border-bottom: 1px solid var(--rule);
+      font-variant-numeric: tabular-nums;
+    }
+    .strata-table td.num, .strata-table th.num { text-align: right; }
+    .strata-row { cursor: pointer; }
+    .strata-row.selected { background: var(--accent-wash); }
+    .zero-tag { color: var(--accent); font-weight: 700; }
+    footer {
+      margin-top: 14px;
+      padding-top: 8px;
+      border-top: 1px solid var(--rule);
+      font-size: 13px;
+      color: var(--mute);
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <h1>Cache miss triggers 64% of run latency in recorded request #408</h1>
+      <p class="sub">Recorded synthetic agent run (2.42 s total). Inspect one step, the full timeline, or layer call counts.</p>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Explorer views">
+      <button class="tab" role="tab" id="tab-trace" data-view="trace" aria-selected="true">Trace</button>
+      <button class="tab" role="tab" id="tab-time" data-view="time" aria-selected="false">Timeline</button>
+      <button class="tab" role="tab" id="tab-layers" data-view="layers" aria-selected="false">Layers</button>
+    </nav>
+
+    <section id="view-trace" class="view active" aria-labelledby="tab-trace">
+      <div class="controls">
+        <button class="btn" id="prev-btn" type="button">Prev</button>
+        <input class="scrubber" id="step-range" type="range" min="1" max="5" value="1" aria-label="Step scrubber" />
+        <button class="btn" id="next-btn" type="button">Next</button>
+        <span class="step-badge" id="step-badge">1 / 5</span>
+      </div>
+
+      <div class="map-row" aria-label="Active component map">
+        <div class="node" data-node="Gateway">Gateway</div>
+        <div class="node" data-node="Planner">Planner</div>
+        <div class="node" data-node="Cache">Cache</div>
+        <div class="node" data-node="Verifier">Verifier</div>
+      </div>
+
+      <div class="detail">
+        <div class="detail-head">
+          <h2 class="detail-title" id="step-title"></h2>
+          <span class="ts" id="step-ts"></span>
+        </div>
+        <p class="summary" id="step-summary"></p>
+        <pre class="excerpt" id="step-excerpt"></pre>
+        <table class="kv-list">
+          <tbody id="step-metrics"></tbody>
+        </table>
+        <p class="term-note" id="step-term"></p>
+      </div>
+    </section>
+
+    <section id="view-time" class="view" aria-labelledby="tab-time">
+      <div class="lane-list" id="lane-list"></div>
+      <div class="detail">
+        <h2 class="detail-title" id="lane-title"></h2>
+        <p class="summary" id="lane-detail"></p>
+      </div>
+    </section>
+
+    <section id="view-layers" class="view" aria-labelledby="tab-layers">
+      <table class="strata-table">
+        <thead>
+          <tr>
+            <th>Layer</th>
+            <th class="num">Calls</th>
+            <th class="num">Bytes</th>
+            <th class="num">Time</th>
+          </tr>
+        </thead>
+        <tbody id="strata-body"></tbody>
+      </table>
+      <div class="detail" style="margin-top:10px;">
+        <h2 class="detail-title" id="layer-title"></h2>
+        <p class="summary" id="layer-detail"></p>
+      </div>
+    </section>
+
+    <footer>
+      Recorded run #408 (synthetic starter). Blue = active path, Green = verified check, Terracotta = bottleneck or zero-call path.
+    </footer>
+  </main>
+
+  <script>
+    const STEPS = [
+      {
+        id: 1, node: "Gateway", ts: "0.00 s", title: "Request accepted and schema validated",
+        summary: "Gateway parses the prompt payload and assigns trace id #408.",
+        excerpt: "{\"trace_id\": 408, \"task\": \"summarize_diff\", \"files\": 4}",
+        state: "trace_state = INTAKE",
+        metrics: [["Duration", "40 ms"], ["Payload", "1.8 KB"], ["Retries", "0"]],
+        term: "Trace id: unique key linking every tool call across layers."
+      },
+      {
+        id: 2, node: "Planner", ts: "0.04 s", title: "Planner selects two read tools",
+        summary: "Planner skips search fallback and schedules a cached diff lookup.",
+        excerpt: "plan = [cache.get('diff:9f2a'), verifier.check_citations()]",
+        state: "queue_depth: 0 -> 2",
+        metrics: [["Duration", "310 ms"], ["Tokens out", "148"], ["Tools queued", "2"]],
+        term: "Queue depth: number of tool calls scheduled but not yet started."
+      },
+      {
+        id: 3, node: "Cache", ts: "0.35 s", title: "Cold cache miss triggers full recompute",
+        summary: "Key diff:9f2a expired 12 minutes earlier, causing a 1,550 ms rebuild.",
+        excerpt: "MISS key=diff:9f2a ttl_expired_ago=720s -> rebuild_ms=1550",
+        state: "cache_hit = false; elapsed = 1.90 s",
+        metrics: [["Duration", "1,550 ms"], ["Read size", "42.6 KB"], ["Share of run", "64%"]],
+        term: "Cold miss: requested key absent or expired, forcing upstream recompute."
+      },
+      {
+        id: 4, node: "Verifier", ts: "1.90 s", title: "Citation verifier checks 4 file spans",
+        summary: "All 4 file line references match disk hashes on the first pass.",
+        excerpt: "verified=4/4 mismatched=0",
+        state: "verdict = PASS",
+        metrics: [["Duration", "410 ms"], ["Spans checked", "4"], ["Mismatches", "0"]],
+        term: "Span hash: digest confirming cited lines still match the source file."
+      },
+      {
+        id: 5, node: "Gateway", ts: "2.31 s", title: "Response streamed to caller",
+        summary: "Gateway flushes the verified summary and records total run metrics.",
+        excerpt: "status=200 total_ms=2420 cache_miss=1",
+        state: "trace_state = DONE",
+        metrics: [["Flush time", "110 ms"], ["Total time", "2,420 ms"], ["Errors", "0"]],
+        term: "Total time: wall-clock elapsed duration from intake to final byte."
+      }
+    ];
+
+    const LANES = [
+      { id: "gw", name: "Gateway intake & flush", segments: [[0, 40], [2310, 2420]], dur: 150, color: "#235796", detail: "Two non-contiguous spans derived from trace: 40 ms intake at 0.00 s + 110 ms response flush at 2.31 s." },
+      { id: "pl", name: "Planner dispatch", segments: [[40, 350]], dur: 310, color: "#235796", detail: "Single planning pass (0.04 s to 0.35 s); zero replan loops." },
+      { id: "ca", name: "Cache rebuild (bottleneck)", segments: [[350, 1900]], dur: 1550, color: "#B4532A", detail: "Expired key forced full upstream diff rebuild (0.35 s to 1.90 s; 64% of wall clock)." },
+      { id: "vf", name: "Verifier pass", segments: [[1900, 2310]], dur: 410, color: "#2D8A68", detail: "Verified all 4 file spans cleanly (1.90 s to 2.31 s); zero retries." }
+    ];
+
+    const LAYERS = [
+      { name: "Gateway", calls: 2, bytes: "4.1 KB", time: "150 ms", detail: "1 intake + 1 flush. Zero auth retries." },
+      { name: "Planner", calls: 1, bytes: "2.3 KB", time: "310 ms", detail: "Generated 2-step plan on first pass." },
+      { name: "Cache", calls: 1, bytes: "42.6 KB", time: "1,550 ms", detail: "1 miss triggered full rebuild; 0 warm hits." },
+      { name: "Verifier", calls: 4, bytes: "6.4 KB", time: "410 ms", detail: "Checked 4 file spans; 4/4 matched." },
+      { name: "Web Fallback", calls: 0, bytes: "0 KB", time: "0 ms", detail: "Unused in this run (0 calls). Listed explicitly so dead paths stay visible." }
+    ];
+
+    let curStep = 1;
+    let curLane = "ca";
+    let curLayer = 2;
+
+    function renderStep(n) {
+      curStep = Math.max(1, Math.min(STEPS.length, n));
+      const s = STEPS[curStep - 1];
+      document.getElementById("step-range").value = String(curStep);
+      document.getElementById("step-badge").textContent = `${curStep} / ${STEPS.length}`;
+      document.getElementById("prev-btn").disabled = curStep === 1;
+      document.getElementById("next-btn").disabled = curStep === STEPS.length;
+      document.getElementById("step-title").textContent = s.title;
+      document.getElementById("step-ts").textContent = s.ts;
+      document.getElementById("step-summary").textContent = `${s.summary} (${s.state})`;
+      document.getElementById("step-excerpt").textContent = s.excerpt;
+      document.getElementById("step-term").textContent = s.term;
+      document.getElementById("step-metrics").innerHTML = s.metrics
+        .map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("");
+      for (const el of document.querySelectorAll(".node")) {
+        el.classList.toggle("active", el.dataset.node === s.node);
+      }
+    }
+
+    function renderLanes() {
+      const total = 2420;
+      const list = document.getElementById("lane-list");
+      list.innerHTML = LANES.map(l => {
+        const cls = l.id === curLane ? "lane-btn selected" : "lane-btn";
+        const bars = l.segments.map(([s, e]) => {
+          const left = (s / total * 100).toFixed(1);
+          const w = Math.max(2, (e - s) / total * 100).toFixed(1);
+          return `<div class="bar" style="left:${left}%;width:${w}%;background:${l.color}"></div>`;
+        }).join("");
+        return `<button type="button" class="${cls}" data-lane="${l.id}">
+          <div class="lane-top"><span>${l.name}</span><span class="ts">${l.dur} ms</span></div>
+          <div class="track">${bars}</div>
+        </button>`;
+      }).join("");
+      const active = LANES.find(l => l.id === curLane) || LANES[0];
+      document.getElementById("lane-title").textContent = active.name;
+      document.getElementById("lane-detail").textContent = active.detail;
+      for (const btn of list.querySelectorAll("[data-lane]")) {
+        btn.addEventListener("click", () => { curLane = btn.dataset.lane; renderLanes(); });
+      }
+    }
+
+    function renderLayers() {
+      const body = document.getElementById("strata-body");
+      body.innerHTML = LAYERS.map((ly, idx) => {
+        const sel = idx === curLayer ? "strata-row selected" : "strata-row";
+        const cTag = ly.calls === 0 ? `<span class="zero-tag">0</span>` : String(ly.calls);
+        return `<tr class="${sel}" data-layer="${idx}">
+          <td>${ly.name}</td><td class="num">${cTag}</td><td class="num">${ly.bytes}</td><td class="num">${ly.time}</td>
+        </tr>`;
+      }).join("");
+      const active = LAYERS[curLayer] || LAYERS[0];
+      document.getElementById("layer-title").textContent = `${active.name} (${active.calls} ${active.calls === 1 ? "call" : "calls"})`;
+      document.getElementById("layer-detail").textContent = active.detail;
+      for (const row of body.querySelectorAll("[data-layer]")) {
+        row.addEventListener("click", () => { curLayer = Number(row.dataset.layer); renderLayers(); });
+      }
+    }
+
+    function showView(name) {
+      for (const tab of document.querySelectorAll(".tab")) {
+        tab.setAttribute("aria-selected", String(tab.dataset.view === name));
+      }
+      for (const v of document.querySelectorAll(".view")) {
+        v.classList.toggle("active", v.id === `view-${name}`);
+      }
+    }
+
+    function applyHash() {
+      const h = (location.hash || "#trace").replace(/^#/, "");
+      if (h.startsWith("step-")) {
+        showView("trace");
+        renderStep(Number(h.slice(5)) || 1);
+      } else if (h === "time" || h === "layers" || h === "trace") {
+        showView(h);
+      } else {
+        showView("trace");
+      }
+    }
+
+    document.getElementById("prev-btn").addEventListener("click", () => {
+      renderStep(curStep - 1);
+      history.replaceState(null, "", `#step-${curStep}`);
+    });
+    document.getElementById("next-btn").addEventListener("click", () => {
+      renderStep(curStep + 1);
+      history.replaceState(null, "", `#step-${curStep}`);
+    });
+    document.getElementById("step-range").addEventListener("input", e => {
+      renderStep(Number(e.target.value));
+      history.replaceState(null, "", `#step-${curStep}`);
+    });
+    for (const tab of document.querySelectorAll(".tab")) {
+      tab.addEventListener("click", () => {
+        showView(tab.dataset.view);
+        history.replaceState(null, "", `#${tab.dataset.view}`);
+      });
+    }
+    window.addEventListener("hashchange", applyHash);
+
+    renderStep(1);
+    renderLanes();
+    renderLayers();
+    applyHash();
+  </script>
+
+  <script type="application/json" id="figure-record">
+  {
+    "mode": "explorer",
+    "width": "phone",
+    "claim": "Cache miss triggers 64% of run latency in recorded request #408.",
+    "mark_means": "One step, lane bar, or layer row represents recorded events from run #408.",
+    "source": "synthetic:explorer-starter.html",
+    "colors": {
+      "Active path": "#235796",
+      "Verified": "#2D8A68",
+      "Bottleneck": "#B4532A"
+    },
+    "candidates": ["three-view-explorer"],
+    "interval": null,
+    "findings": [],
+    "note_answers": {},
+    "look": {
+      "claim_read": "Cache rebuild took 1,550 ms (64% of the 2,420 ms run).",
+      "mark_means": "Steps, timeline bars, and layer counts show recorded execution.",
+      "first_mark": "The active Cache bottleneck bar and step controls.",
+      "removable": "None."
+    }
+  }
+  </script>
+</body>
+</html>

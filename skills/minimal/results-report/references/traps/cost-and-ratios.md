@@ -18,6 +18,6 @@ If the computed number shows the trap does not apply, write nothing about it.
 
 ## Chart
 
-Score against cost on a log cost axis, with intervals on both axes where computable, and the Pareto frontier marked. [Kapoor et al.]
+Score against cost on a log cost axis, with the Pareto frontier marked. [Kapoor et al.]
 
 See [sources](../sources.md).
