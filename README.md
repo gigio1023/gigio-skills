@@ -2,7 +2,7 @@
 
 [![skills.sh](https://skills.sh/b/gigio1023/gigio-skills)](https://skills.sh/gigio1023/gigio-skills)
 
-53 [Agent Skills](https://agentskills.io/) for software engineering, AI research, evaluation, writing, and figures. Choose the skills that help with the decision at hand. Each package has its own `SKILL.md` and can load supporting material as needed.
+54 [Agent Skills](https://agentskills.io/) for software engineering, AI research, evaluation, writing, and figures. Choose the skills that help with the decision at hand. Each package has its own `SKILL.md` and can load supporting material as needed.
 
 [Install sets](#install-sets) · [Install](#install) · [Where to start](#where-to-start) · [Skill catalog](#skill-catalog) · [Migration](docs/migration.md) · [Related repositories](#related-repositories) · [Development](#development)
 
@@ -10,7 +10,7 @@
 
 | Install set | Skills | Scope |
 | --- | ---: | --- |
-| [Minimal](skills/minimal/) | 13 | Nine general skills and four for AI engineering and research |
+| [Minimal](skills/minimal/) | 14 | Nine general skills and five for AI engineering and research |
 | [Additional](skills/additional/) | 40 | Optional methods, publishing workflows, and integrations |
 
 The recommended default is the minimal set. Either group within it also works independently. Installation makes a skill available. Its description, invocation settings, and the request determine when it runs.
@@ -29,23 +29,23 @@ npx --yes skills@1.10.1 add 'gigio1023/gigio-skills#main' \
     clear-writing gigio-figures results-report
 ```
 
-### AI skills only (4)
+### AI skills only (5)
 
 ```bash
-npx --yes skills@1.10.1 add 'gigio1023/gigio-skills#main' \
+npx --yes skills@1.12.2 add 'gigio1023/gigio-skills#main' \
   --agent claude-code codex cursor --global --yes \
-  --skill design-exploration literature-research evaluation-design ml-experiment
+  --skill design-exploration literature-research research-patterns evaluation-design ml-experiment
 ```
 
-### Full minimal set (13)
+### Full minimal set (14)
 
 ```bash
-npx --yes skills@1.10.1 add 'gigio1023/gigio-skills#main' \
+npx --yes skills@1.12.2 add 'gigio1023/gigio-skills#main' \
   --agent claude-code codex cursor --global --yes \
   --skill coding-standards bug-diagnosis orchestrate-subagents \
     internal-source-research read-agent-sessions session-handoff \
     clear-writing gigio-figures results-report \
-    design-exploration literature-research evaluation-design ml-experiment
+    design-exploration literature-research research-patterns evaluation-design ml-experiment
 ```
 
 ### Optional skills and inventory
@@ -90,6 +90,7 @@ For an in-place update of a tracked skill, use its name, for example `npx --yes 
 | --- | --- | --- |
 | [design-exploration](skills/minimal/design-exploration/) | minimal | Compare technical approaches and identify evidence that could change the choice |
 | [literature-research](skills/minimal/literature-research/) | minimal | Trace a mechanism across papers and implementations and identify gaps in prior work |
+| [research-patterns](skills/minimal/research-patterns/) | minimal | Check research goals, data construction, and eval methods against 200-300+ accepted neighbor papers |
 | [evaluation-design](skills/minimal/evaluation-design/) | minimal | Design cases, criteria, and comparisons that expose meaningful differences and disagreement |
 | [ml-experiment](skills/minimal/ml-experiment/) | minimal | Design, run, or interpret training, adaptation, serving, and reproduction experiments |
 

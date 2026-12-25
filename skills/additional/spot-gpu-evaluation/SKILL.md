@@ -2,6 +2,7 @@
 name: spot-gpu-evaluation
 description: >
   Plan, run or resume model and agent evaluations on spot, reserved or on-demand GPUs and measure interruption bias. Use only on request, such as "run the eval on the GPU node", "스팟 GPU로 평가 돌려줘", "선점돼도 이어서 돌게 해줘". NOT for account-wide spend (gpu-rental) or status alone (work-status).
+disable-model-invocation: true
 ---
 
 # Spot GPU Evaluation

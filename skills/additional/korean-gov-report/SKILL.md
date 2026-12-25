@@ -8,6 +8,7 @@ description: >
   "개조식 보고서 PDF로 만들어줘", "공문서 스타일로 정리해줘", "write this up as a Korean
   government-style report". NOT for interpreting measurements (results-report), prose
   editing alone (clear-writing) or a Notion page (write-notion).
+disable-model-invocation: true
 ---
 
 # Korean Government-Style Report

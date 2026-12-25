@@ -24,6 +24,7 @@ SKILLS_DIR = ROOT / "skills"
 LINE_CAPS: dict[str, int] = {
     "skills/minimal/clear-writing/SKILL.md": 70,
     "skills/minimal/gigio-figures/SKILL.md": 75,
+    "skills/minimal/research-patterns/SKILL.md": 80,
 }
 
 PARITY_PAIRS: tuple[tuple[str, str], ...] = (
@@ -36,6 +37,7 @@ PARITY_PAIRS: tuple[tuple[str, str], ...] = (
 REACHABILITY_SKILLS: tuple[str, ...] = (
     "skills/minimal/clear-writing",
     "skills/minimal/gigio-figures",
+    "skills/minimal/research-patterns",
 )
 
 LEAK_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
@@ -150,7 +152,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     errors: list[str] = []
 
-    # 1. Frontmatter name & description limit across all skills.
+    # 1. Frontmatter name, description limit, and Claude/Codex manual-invocation parity across all skills.
     for skill_md in sorted(SKILLS_DIR.glob("*/*/SKILL.md")):
         rel = str(skill_md.relative_to(ROOT))
         name, desc = parse_frontmatter(skill_md)
@@ -160,6 +162,20 @@ def main(argv: list[str] | None = None) -> int:
             errors.append(f"{rel}: empty description")
         elif len(desc) > 1024:
             errors.append(f"{rel}: description length {len(desc)} > 1024")
+        raw_txt = skill_md.read_text(encoding="utf-8")
+        fm_end = raw_txt.find("\n---\n", 4) if raw_txt.startswith("---\n") else -1
+        fm_txt = raw_txt[4:fm_end] if fm_end != -1 else ""
+        claude_manual = bool(re.search(r"^disable-model-invocation:\s*true\s*$", fm_txt, re.MULTILINE | re.IGNORECASE))
+        openai_yaml = skill_md.parent / "agents" / "openai.yaml"
+        codex_manual = False
+        if openai_yaml.is_file():
+            ytxt = openai_yaml.read_text(encoding="utf-8")
+            codex_manual = bool(re.search(r"allow_implicit_invocation:\s*false\b", ytxt, re.IGNORECASE))
+        if claude_manual != codex_manual:
+            errors.append(
+                f"{rel}: manual-invocation parity mismatch (SKILL.md disable-model-invocation={claude_manual}, "
+                f"agents/openai.yaml allow_implicit_invocation=false is {codex_manual})"
+            )
 
     # 2. Line caps.
     for rel, cap in LINE_CAPS.items():

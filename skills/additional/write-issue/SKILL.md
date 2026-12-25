@@ -2,6 +2,7 @@
 name: write-issue
 description: >
   Recommend what to track, draft, file or consolidate issues for "is this worth a ticket?", "draft a ticket", "file a bug", "이슈로 남길까?", "이슈 초안 써줘" or "하위 이슈로 나눠줘". NOT for publishing code (draft-pr), maintaining a plan (work-plan) or wording alone (clear-writing).
+disable-model-invocation: true
 ---
 
 # Write Issue

@@ -2,6 +2,7 @@
 name: zcode-cli
 description: >
   Run a task with the official ZCode Agent CLI or resume its exact session, verify the selected model and check the result for "use ZCode", "resume my ZCode session", "ZCode로 실행해줘" or "같은 ZCode 세션에서 이어서 해줘", NOT for reading another agent's history with read-agent-sessions or choosing a delegate with orchestrate-subagents.
+disable-model-invocation: true
 ---
 
 # ZCode CLI

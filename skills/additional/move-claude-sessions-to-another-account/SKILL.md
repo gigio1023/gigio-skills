@@ -2,6 +2,7 @@
 name: move-claude-sessions-to-another-account
 description: >
   Move running Claude Code background sessions and tmux conversations on a Linux host to another account the user is signed in to, resume each one from its latest conversation with its name, model and Remote Control, and check that nothing was lost or started twice. Use only on request, such as "move my Claude sessions to the other account", "record the sessions before I switch accounts", "계정 바꿔서 세션 다 이어줘", "다른 계정으로 세션 옮겨줘", "전환 전에 세션 상태 정리해줘". NOT for a handoff about one task (session-handoff) or finding an old conversation (read-agent-sessions).
+disable-model-invocation: true
 ---
 
 # Move Claude Sessions To Another Account

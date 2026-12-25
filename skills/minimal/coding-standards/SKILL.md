@@ -10,6 +10,10 @@ The current request comes first, then the repository's written rules and consist
 
 A change request includes its relevant local checks and nothing more: no repository-wide migration, cleanup, restructuring, or publication. A pre-existing problem met on the way is a follow-up in the summary. A review or diagnosis returns findings without edits.
 
+## Exploratory probes vs. hardened code
+
+Distinguish disposable **Speed-1 exploratory probes** (data or target inspection scripts, single-day ablations, throwaway spikes) from **Speed-2 hardened code** (production systems, shared libraries, and measurement, evaluation, or sandbox harnesses). On Speed-1 probes, keep scripts flat and copy-on-write: skip premature DRY abstractions, class hierarchies, and unit tests over volatile logic, while still preserving epistemic invariants (pinned inputs and seeds, leakage checks, explicit output paths). Apply full structural, typing, and contract rigor to the evaluation harness and to components promoted after surviving exploration.
+
 ## Code navigation
 
 Start with the entry point and relevant callers. For a fast symbol map or a bounded list of changed files, see [code navigation](references/navigation.md). Trace the actual configuration and run the path before claiming a caller is reachable or a change is safe.
