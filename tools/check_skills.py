@@ -24,7 +24,8 @@ SKILLS_DIR = ROOT / "skills"
 LINE_CAPS: dict[str, int] = {
     "skills/minimal/clear-writing/SKILL.md": 70,
     "skills/minimal/gigio-figures/SKILL.md": 75,
-    "skills/minimal/research-patterns/SKILL.md": 80,
+    "skills/minimal/research-framing/SKILL.md": 75,
+    "skills/minimal/literature-research/SKILL.md": 70,
 }
 
 PARITY_PAIRS: tuple[tuple[str, str], ...] = (
@@ -37,7 +38,9 @@ PARITY_PAIRS: tuple[tuple[str, str], ...] = (
 REACHABILITY_SKILLS: tuple[str, ...] = (
     "skills/minimal/clear-writing",
     "skills/minimal/gigio-figures",
-    "skills/minimal/research-patterns",
+    "skills/minimal/research-framing",
+    "skills/minimal/literature-research",
+    "skills/minimal/bug-diagnosis",
 )
 
 LEAK_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (

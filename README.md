@@ -34,7 +34,7 @@ npx --yes skills@1.10.1 add 'gigio1023/gigio-skills#main' \
 ```bash
 npx --yes skills@1.12.2 add 'gigio1023/gigio-skills#main' \
   --agent claude-code codex cursor --global --yes \
-  --skill design-exploration literature-research research-patterns evaluation-design ml-experiment
+  --skill research-framing design-exploration literature-research evaluation-design ml-experiment
 ```
 
 ### Full minimal set (14)
@@ -45,7 +45,7 @@ npx --yes skills@1.12.2 add 'gigio1023/gigio-skills#main' \
   --skill coding-standards bug-diagnosis orchestrate-subagents \
     internal-source-research read-agent-sessions session-handoff \
     clear-writing gigio-figures results-report \
-    design-exploration literature-research research-patterns evaluation-design ml-experiment
+    research-framing design-exploration literature-research evaluation-design ml-experiment
 ```
 
 ### Optional skills and inventory
@@ -89,10 +89,10 @@ For an in-place update of a tracked skill, use its name, for example `npx --yes 
 | Skill | Install set | Purpose |
 | --- | --- | --- |
 | [design-exploration](skills/minimal/design-exploration/) | minimal | Compare technical approaches and identify evidence that could change the choice |
-| [literature-research](skills/minimal/literature-research/) | minimal | Trace a mechanism across papers and implementations and identify gaps in prior work |
-| [research-patterns](skills/minimal/research-patterns/) | minimal | Check research goals, data construction, and eval methods against 200-300+ accepted neighbor papers |
-| [evaluation-design](skills/minimal/evaluation-design/) | minimal | Design cases, criteria, and comparisons that expose meaningful differences and disagreement |
-| [ml-experiment](skills/minimal/ml-experiment/) | minimal | Design, run, or interpret training, adaptation, serving, and reproduction experiments |
+| [research-framing](skills/minimal/research-framing/) | minimal | Frame AI or security problems with Heilmeier, 6-element threat models, Steinhardt de-risking probes, and a 10-flag research-theater audit |
+| [literature-research](skills/minimal/literature-research/) | minimal | Run targeted Keshav 3-pass reading, concept-centric matrices, code forensics, and scoop checks without brute-force paper scraping |
+| [evaluation-design](skills/minimal/evaluation-design/) | minimal | Design cases, criteria, adaptive security evaluations, confounder audits, and refuting-verifier gates |
+| [ml-experiment](skills/minimal/ml-experiment/) | minimal | Run Explore/Understand/Confirm experiments with defensive sanity checks, immutable evaluators, error taxonomies, and Lakatos checks |
 
 ### Design and evaluation
 
