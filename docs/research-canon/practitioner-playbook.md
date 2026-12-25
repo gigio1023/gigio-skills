@@ -46,17 +46,17 @@ Drop these compact briefs straight into a coding or writing session before the a
 
 ## 3. Automated Verification Commands
 
-Run these deterministic checks before shipping any figure, essay, or team readout:
+Run these deterministic checks before shipping any figure, essay, or team readout (prefer `uv run --no-project`; fall back to system `python3` when `uv` is unavailable):
 
 | Artifact Type | Command | What It Enforces |
 | --- | --- | --- |
-| Matplotlib script (static) | `python3 skills/minimal/gigio-figures/scripts/audit_figure.py static fig.py` | Dual axes, 3D projections, rainbow colormaps, hatch alerts |
-| HTML/SVG/Explorer render | `python3 skills/minimal/gigio-figures/scripts/render.py page.html --width 390 --state '#trace'` | Console errors, 390 px overflow, text floor, WCAG + APCA contrast, HTML+SVG card-wall check, `tabular-nums` |
-| Whole figure batch | `python3 skills/minimal/gigio-figures/scripts/audit_figure.py deliver out/*.figure.json` | 0 unresolved errors, answered notes, filled `look` visual inspection, invalid Wilson CI block, cross-figure subject hue consistency |
-| Golden bespoke starters | `python3 skills/minimal/gigio-figures/scripts/starters.py out_dir` | Generates 5 tested editorial/dark/paper+PDF starters |
-| Draft prose audit | `python3 skills/minimal/clear-writing/scripts/check_draft.py draft.md` | Padding, dense table cells, option aliases, opaque IDs, bold overuse |
-| AI slop scan | `python3 skills/minimal/clear-writing/scripts/check_slop.py draft.md` | Repeated syntactic templates, Korean connective commas, contrast tics |
-| Report ↔ Figure consistency | `python3 skills/minimal/results-report/scripts/check_report_figures.py report.md out/*.figure.json` | Delivery errors, cross-figure color swaps, single-run claim-strength inflation, unanchored weasel words, verbatim editorial title echoes |
+| Matplotlib script (static) | `uv run --no-project python skills/minimal/gigio-figures/scripts/audit_figure.py static fig.py` | Dual axes, 3D projections, rainbow colormaps, hatch alerts |
+| HTML/SVG/Explorer render | `uv run --no-project python skills/minimal/gigio-figures/scripts/render.py page.html --width 390 --state '#trace'` | Console errors, 390 px overflow, text floor, WCAG + APCA contrast, HTML+SVG card-wall check, `tabular-nums` |
+| Whole figure batch | `uv run --no-project python skills/minimal/gigio-figures/scripts/audit_figure.py deliver out/*.figure.json` | 0 unresolved errors, answered notes, filled `look` visual inspection, invalid Wilson CI block, cross-figure subject hue consistency |
+| Golden bespoke starters | `uv run --no-project skills/minimal/gigio-figures/scripts/starters.py out_dir` | Generates 5 tested editorial/dark/paper+PDF starters |
+| Draft prose audit | `uv run --no-project python skills/minimal/clear-writing/scripts/check_draft.py draft.md` | Padding, dense table cells, option aliases, opaque IDs, bold overuse |
+| AI slop scan | `uv run --no-project python skills/minimal/clear-writing/scripts/check_slop.py draft.md` | Repeated syntactic templates, Korean connective commas, contrast tics |
+| Report ↔ Figure consistency | `uv run --no-project python skills/minimal/results-report/scripts/check_report_figures.py report.md out/*.figure.json` | Delivery errors, cross-figure color swaps, single-run claim-strength inflation, unanchored weasel words, verbatim editorial title echoes |
 
 ---
 

@@ -63,12 +63,12 @@ Never explain a system with paragraphs in boxes joined by arrows. A box may hold
 
 ## 6. Check
 
-Every figure writes a `.figure.json` record with its sentence, what one mark means, its source and the name of each color (`viz_theme.check` for Matplotlib; `<script type="application/json" id="figure-record">` read by `render.py` for SVG/HTML).
+Every figure writes a `.figure.json` record with its sentence, what one mark means, its source and the name of each color (`viz_theme.check` for Matplotlib; `<script type="application/json" id="figure-record">` read by `render.py` for SVG/HTML). Run with `uv run --no-project python` (fallback: system `python3`):
 
 ```bash
-python3 scripts/render.py figure.html --width 720           # SVG/HTML; repeat --width 390 for phones
-python3 scripts/audit_figure.py static make_figs.py         # Matplotlib source
-python3 scripts/audit_figure.py deliver out/*.figure.json   # whole set (checks cross-figure colors too)
+uv run --no-project python scripts/render.py figure.html --width 720           # SVG/HTML; repeat --width 390 for phones
+uv run --no-project python scripts/audit_figure.py static make_figs.py         # Matplotlib source
+uv run --no-project python scripts/audit_figure.py deliver out/*.figure.json   # whole set (checks cross-figure colors too)
 ```
 
 An error is a reader-facing defect and blocks delivery. A note is a question: change the figure or answer it in `note_answers`. Open the PNG at reading width and fill `look` (`claim_read`, `mark_means`, `first_mark`, `removable`), ideally with a fresh reader who only sees the images. Redraw when `claim_read` differs from question 2; walk every explorer state at 390 px. Literature and maintenance rules live in [sources](references/sources.md).

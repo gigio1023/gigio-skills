@@ -23,7 +23,7 @@ Separate two kinds of evaluation input. A missed selection needs the original ta
 
 ## Verification and publication
 
-Run the following from this skill's directory with Python 3.10+ and PyYAML. The [validation contract](references/validation.md) covers the default portable check and the optional `--target claude-code`, `--target claude-api` and `--target codex` profiles.
+Run the following from this skill's directory (the wrapper prefers `uv` with `PyYAML==6.0.3` and falls back to system `python3` 3.10+ with PyYAML when `uv` is unavailable). The [validation contract](references/validation.md) covers the default portable check and the optional `--target claude-code`, `--target claude-api` and `--target codex` profiles.
 
 ```bash
 bash scripts/validate_skill.sh <path-to-target-package>

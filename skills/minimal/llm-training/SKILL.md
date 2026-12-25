@@ -15,11 +15,11 @@ Use for hands-on weight-update engineering: data masking and packing, SFT/LoRA/V
 
 ## Preflight before expensive runs
 
-Run the bundled static preflight first from this skill directory (Python 3.10+ stdlib; GPU probes stay opt-in and return `NOT_RUN` when `torch` is absent—never `PASS`):
+Run the bundled static preflight first from this skill directory using `uv run --no-project python` (fall back to system `python3` when `uv` is unavailable; for opt-in PyTorch/GPU probes, use the active training environment via `uv run python` or its `python3`, and note that GPU probes return `NOT_RUN` when `torch` is absent—never `PASS`):
 
 ```bash
-python3 scripts/preflight_train.py check-node --checkpoint-dir <dir>
-python3 scripts/preflight_train.py check-data --train <train.jsonl> --eval <eval.jsonl>
+uv run --no-project python scripts/preflight_train.py check-node --checkpoint-dir <dir>
+uv run --no-project python scripts/preflight_train.py check-data --train <train.jsonl> --eval <eval.jsonl>
 ```
 
 Before launching a multi-GPU or RLVR run, confirm all six mechanical invariants:

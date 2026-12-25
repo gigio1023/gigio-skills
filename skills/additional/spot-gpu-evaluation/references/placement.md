@@ -111,6 +111,7 @@ Synthetic campaign: 2,000 agent episodes, 2-hour wall limit, 70% of episodes nee
 - Decision: scored runs on non-preemptible capacity; pilots and harness debugging on spot, labeled exploratory.
 
 ```bash
-python3 -I scripts/spot_math.py episode --duration-min 30 120 --weights 0.7 0.3 --lifetime-h 2
-python3 -I scripts/spot_math.py restart --startup-min 20 --lifetime-h 2 --wait-min 10 --productive-min 60
+# Prefer uv; fall back to system python3 -I when uv is unavailable
+uv run --no-project python -I scripts/spot_math.py episode --duration-min 30 120 --weights 0.7 0.3 --lifetime-h 2
+uv run --no-project python -I scripts/spot_math.py restart --startup-min 20 --lifetime-h 2 --wait-min 10 --productive-min 60
 ```

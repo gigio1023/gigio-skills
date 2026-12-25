@@ -29,6 +29,14 @@ tree_id() (
   git write-tree
 )
 
+run_py() {
+  if command -v uv >/dev/null 2>&1; then
+    uv run --no-project python "$@"
+  else
+    python3 "$@"
+  fi
+}
+
 while IFS=$'\t' read -r name want; do
   if [[ ! -d "$SKILLS_ROOT/$name" ]]; then
     echo "missing   $name"
@@ -40,7 +48,7 @@ while IFS=$'\t' read -r name want; do
       status=1
     fi
   fi
-done < <(python3 - "$LOCK_FILE" <<'PY'
+done < <(run_py - "$LOCK_FILE" <<'PY'
 import json, sys
 data = json.load(open(sys.argv[1], encoding="utf-8"))
 for k, v in sorted(data.get("skills", {}).items()):
@@ -52,7 +60,7 @@ PY
 
 while IFS= read -r name; do
   [[ -z "$name" ]] && continue
-  if ! python3 - "$LOCK_FILE" "$name" <<'PY'
+  if ! run_py - "$LOCK_FILE" "$name" <<'PY'
 import json, sys
 data = json.load(open(sys.argv[1], encoding="utf-8"))
 sys.exit(0 if sys.argv[2] in data.get("skills", {}) else 1)

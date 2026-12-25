@@ -27,7 +27,8 @@ When a name collides, ask the user which side takes a prefix and which prefix to
 Run the script from this skill's directory against the reviewed checkout, with the selection by upstream names and a new output directory:
 
 ```bash
-python3 scripts/rename_skills.py "$review_dir/repo" \
+# Prefer uv; fall back to system python3 when uv is unavailable
+uv run --no-project python scripts/rename_skills.py "$review_dir/repo" \
   --source "$source_repo" \
   --out "$review_dir/renamed" \
   --skill <upstream-name> --skill <upstream-name>

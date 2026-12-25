@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pymupdf"]
+# ///
 """Countable checks on a rendered release-note PDF, plus page images for the visual read.
 
 Usage:
-    uv run --with pymupdf python scripts/check_pdf.py note.pdf --html note.html \\
+    uv run --no-project --with pymupdf python scripts/check_pdf.py note.pdf --html note.html \\
         [--expected-pages N] [--png-dir pages/] [--dpi 100]
 
 Reads the PDF with PyMuPDF and the source HTML for its headings, figure

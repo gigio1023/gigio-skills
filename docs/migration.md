@@ -25,7 +25,7 @@ The catalog now holds 56 packages (15 minimal, 41 additional) after a five-pilla
 
 The general writer `copydesk` is now [clear-writing](../skills/minimal/clear-writing/). The old name described an editing desk; the package now first decides what kind of document the reader needs and what its first screen answers, then edits sentences. The source path moved from `skills/minimal/copydesk/` to `skills/minimal/clear-writing/`, and the scripts, the writing profile, and the license notices moved with it. Other skills, the README catalog, and the instruction templates now name `clear-writing`; records of earlier decisions keep the name in use at the time.
 
-The Skills CLI tracks the old name and path, so `skills update` does not follow the rename. During a separately requested refresh, install `clear-writing` by name, verify it in each harness, change the Claude Code import to `@~/.agents/skills/clear-writing/references/writing-profile.md`, refresh the Codex copy with `python3 ~/.agents/skills/clear-writing/scripts/sync_profile.py ~/.codex/AGENTS.md`, and only then remove `copydesk`.
+The Skills CLI tracks the old name and path, so `skills update` does not follow the rename. During a separately requested refresh, install `clear-writing` by name, verify it in each harness, change the Claude Code import to `@~/.agents/skills/clear-writing/references/writing-profile.md`, refresh the Codex copy with `uv run --no-project python ~/.agents/skills/clear-writing/scripts/sync_profile.py ~/.codex/AGENTS.md` (fallback: `python3`), and only then remove `copydesk`.
 
 ## ZCode CLI on 2026-12-16
 
@@ -50,7 +50,7 @@ The [catalog](../README.md#skill-catalog) now has 50 packages. The recommended m
 | `english-prompt-review` | [clear-writing](../skills/minimal/clear-writing/) | Revise an English prompt and explain wording choices |
 | `model-routing` | [Host configuration](routing-skills.md) | Keep explicit choices and inherit unspecified settings |
 | `frontend-design` | Project conventions | Choose a design system or external skill for the project |
-| `pdf-page-count` | [Standalone script](../tools/count_pdf_pages.py) | Run `python3 tools/count_pdf_pages.py --help` from a checkout |
+| `pdf-page-count` | [Standalone script](../tools/count_pdf_pages.py) | Run `uv run --no-project python tools/count_pdf_pages.py --help` (fallback: `python3`) from a checkout |
 
 ### Source path changes
 

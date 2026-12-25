@@ -48,9 +48,9 @@ Do not brute-force code 200-300 papers to discover a topic or validate taste. Ch
 
 ## 5. Living state & deterministic check
 
-Keep one <=1-screen `STATE.md` per active track (overwritten in place, separating verified findings from `[UNVERIFIED]` agent outputs) and run the bundled check script on `STATE.md` or paper drafts before scaling:
+Keep one <=1-screen `STATE.md` per active track (overwritten in place, separating verified findings from `[UNVERIFIED]` agent outputs) and run the bundled check script with `uv run --no-project python` (fallback: system `python3`) on `STATE.md` or paper drafts before scaling:
 
 ```bash
-python3 <skill-dir>/scripts/check_research_state.py STATE.md
-python3 <skill-dir>/scripts/check_research_state.py --draft paper-draft.md
+uv run --no-project python <skill-dir>/scripts/check_research_state.py STATE.md
+uv run --no-project python <skill-dir>/scripts/check_research_state.py --draft paper-draft.md
 ```

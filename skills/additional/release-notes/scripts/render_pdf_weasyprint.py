@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["weasyprint"]
+# ///
 """Print a release-note HTML file to PDF with WeasyPrint, for machines where Chromium cannot run.
 
 Usage:
-    uv run --with weasyprint python scripts/render_pdf_weasyprint.py note.html note.pdf
+    uv run --no-project --with weasyprint python scripts/render_pdf_weasyprint.py note.html note.pdf
 
 Renders the same HTML as ``render_pdf.mjs`` with one substitution: the font
 stack becomes Noto Sans CJK KR alone, because WeasyPrint 70 dropped the hyphen

@@ -195,7 +195,7 @@ Inspect a checkout without creating a tracked install:
 npx --yes skills@1.10.1 add . --list
 ```
 
-Before publishing, check that each `SKILL.md` name matches its folder, every referenced path exists, the catalog points to the right skill, `python3 tools/check_skills.py` passes, and the listing finds 57 unique names.
+Before publishing, check that each `SKILL.md` name matches its folder, every referenced path exists, the catalog points to the right skill, `uv run --no-project python tools/check_skills.py` (or system `python3 tools/check_skills.py` when `uv` is unavailable) passes, and the listing finds 57 unique names.
 
 | Topic | Document |
 | --- | --- |

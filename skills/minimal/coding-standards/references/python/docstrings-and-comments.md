@@ -307,7 +307,7 @@ Scope and verification:
 For Git-backed doc-only edits, run from the repository being edited, resolving the script path from this skill's directory:
 
 ```bash
-python3 <skill-dir>/scripts/verify_doc_only_diff.py --base HEAD -- path/to/file.py
+uv run --no-project python <skill-dir>/scripts/verify_doc_only_diff.py --base HEAD -- path/to/file.py   # fallback: python3
 ```
 
 The guard removes standard runtime docstrings, compares the executable AST, and rejects changed semantic-directive text or counts. It fails closed on invalid or missing files. Attribute docstrings (a bare string after an assignment) remain AST changes, so a guard failure on one is expected and must be reviewed by hand. Inspect the diff for directive placement and prose correctness even after a pass. `scripts/smoke_test.sh` exercises the guard's positive and negative fixtures when maintaining this skill.

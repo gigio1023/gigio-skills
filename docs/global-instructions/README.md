@@ -21,7 +21,7 @@ Run from the repository root of a clone that stays in place. As observed on 2026
 The profile's single source is `skills/minimal/clear-writing/references/writing-profile.md`. After it changes and the skill is reinstalled, refresh the Codex copy and commit:
 
 ```bash
-python3 ~/.agents/skills/clear-writing/scripts/sync_profile.py docs/global-instructions/AGENTS.md
+uv run --no-project python ~/.agents/skills/clear-writing/scripts/sync_profile.py docs/global-instructions/AGENTS.md   # fallback: python3
 ```
 
 `--check` reports drift without writing. The Claude Code file needs no refresh because it imports the installed file.

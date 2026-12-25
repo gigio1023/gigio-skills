@@ -15,9 +15,10 @@ Scope: a paper or preprint headed to a peer-reviewed venue, artifact evaluation,
 From this skill directory (Python 3.10+, standard library only):
 
 ```bash
-python3 scripts/check_tex.py path/to/main.tex --log path/to/main.log --bib path/to/refs.bib
-python3 scripts/check_tex.py path/to/main.tex --blind --author "Author Name" --forbid "InternalProject"
-python3 scripts/check_tex.py path/to/main.tex --pdf path/to/main.pdf
+# Prefer uv; fall back to system python3 when uv is unavailable
+uv run --no-project python scripts/check_tex.py path/to/main.tex --log path/to/main.log --bib path/to/refs.bib
+uv run --no-project python scripts/check_tex.py path/to/main.tex --blind --author "Author Name" --forbid "InternalProject"
+uv run --no-project python scripts/check_tex.py path/to/main.tex --pdf path/to/main.pdf
 ```
 
 The script follows `\input` and `\include`, strips `%` comments, and emits `severity<TAB>file:line<TAB>message` plus a summary. Exit `1` means at least one error finding; `2` means invalid usage. It checks:

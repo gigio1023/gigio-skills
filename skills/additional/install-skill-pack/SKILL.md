@@ -17,7 +17,7 @@ Before writing, reconcile any local `~/.agents/skill-pack-excludes.json` with th
 
 ## Prerequisites and CLI
 
-Node with npm and npx at the version the resolved Skills CLI release declares in `engines.node`, `git`, `python3` for the rename script, and network access to the repository host and the npm registry. If a tool is missing or too old, stop and report it rather than installing it.
+Node with npm and npx at the version the resolved Skills CLI release declares in `engines.node`, `git`, `uv` (or system `python3` 3.10+ fallback) for helper scripts, and network access to the repository host and the npm registry. If a tool is missing or too old, stop and report it rather than installing it.
 
 Resolve npm's stable `skills@latest` once per operation and reuse that exact version for every command; check its `--version` and live `--help` as in the CLI-usage reference, and stop rather than adapting an unknown interface from memory. An npm `min-release-age` policy can refuse a young release with an `ETARGET / No matching version found` error that reads like a missing version; step down to the newest release the policy allows instead of bypassing it. Running the CLI executes the npm publisher's code; reviewing skill packages does not cover that.
 
@@ -55,7 +55,7 @@ npx --yes "skills@$skills_cli_version" add \
 
 Omit `--copy`; the normal path is one canonical copy plus agent symlinks, and the CLI switches to copy mode on its own when every target shares one skills directory. With renamed packages, run the command twice: once from `install_source` for the `unchanged` packages and once from the script's output directory for the `written` ones, by their new names.
 
-From this package, run `python3 scripts/compare_packages.py <reviewed-directory> <installed-directory>` with Python 3.10+ for each selected package before replacing an existing copy and again after installation. Use the previous recorded revision for the first comparison and the new reviewed revision for the second. Compare renamed packages against the reviewed transformed directory. The tool checks hidden files, SHA-256, executable bits and link destinations. Exit 1 reports differences and 2 signals an incomplete check. Inspect each difference, including generated caches. Verify the source and revision in the lock separately.
+From this package, run `uv run --no-project python scripts/compare_packages.py <reviewed-directory> <installed-directory>` (or system `python3` 3.10+ if `uv` is unavailable) for each selected package before replacing an existing copy and again after installation. Use the previous recorded revision for the first comparison and the new reviewed revision for the second. Compare renamed packages against the reviewed transformed directory. The tool checks hidden files, SHA-256, executable bits and link destinations. Exit 1 reports differences and 2 signals an incomplete check. Inspect each difference, including generated caches. Verify the source and revision in the lock separately.
 
 For each target run `skills list --global --agent <id> --json`. Inspect the matching agent tag, package path, actual content and links. When available, cross-check the host’s own read-only skill list for rejected metadata, visibility and name collisions. Distinguish installation, discovery and invocation. Report unobserved states. Keep review files until the results are resolved.
 

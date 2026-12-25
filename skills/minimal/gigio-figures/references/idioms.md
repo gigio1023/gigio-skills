@@ -20,7 +20,7 @@ Use these idioms as starting points when comparing three encodings for a finding
 
 ## Runnable golden starters
 
-Five tested bespoke starters live in [starters.py](../scripts/starters.py) (`segmented_strip`, `unit_field`, `grouped_repeat_matrix` in dark mode, `lane_timeline`, and a two-panel `paper_grid` combining `delta_bars` and `quantile_dotplot` with vector PDF export). Run `python3 scripts/starters.py out_dir` to inspect working code and zero-error `.figure.json` records before adapting a form to real data.
+Five tested bespoke starters live in [starters.py](../scripts/starters.py) (`segmented_strip`, `unit_field`, `grouped_repeat_matrix` in dark mode, `lane_timeline`, and a two-panel `paper_grid` combining `delta_bars` and `quantile_dotplot` with vector PDF export). Run `uv run --no-project scripts/starters.py out_dir` (or system `python3 scripts/starters.py out_dir` when `uv` is unavailable) to inspect working code and zero-error `.figure.json` records before adapting a form to real data.
 
 ## Writing `figure-choices.md`
 

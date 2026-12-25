@@ -40,10 +40,10 @@ Compare the rendered result with the original at affected widths. Exercise keybo
 
 Explain what the code cannot show: a function's contract (units, ordering, ownership, failures, side effects), a reason, a workaround, or a rejected alternative. A public name without documentation is a defect. Do not narrate statements or invent rationale.
 
-A documentation-only request authorizes no executable change. For Python, check it after the edit, from inside the edited repository, with the script in this skill's directory:
+A documentation-only request authorizes no executable change. For Python, check it after the edit, from inside the edited repository, with `uv run --no-project python` (or system `python3` if `uv` is unavailable):
 
 ```bash
-python3 <skill-dir>/scripts/verify_doc_only_diff.py --base HEAD -- path/to/file.py
+uv run --no-project python <skill-dir>/scripts/verify_doc_only_diff.py --base HEAD -- path/to/file.py
 ```
 
 The guard compares executable syntax and directive text. Also check where directives apply. Moving the same suppression to another statement can change lint results without changing either comparison. Run the repository’s configured check on affected files and check runtime consumers of edited docstrings. For another language, inspect the diff by hand and say so.

@@ -6,7 +6,7 @@ Read when preparing a machine to render, when a render fails, or when delivering
 
 | Need | For | Check | Setup, with the user's grant |
 | --- | --- | --- | --- |
-| Python 3.11+ | `version_diff.py`, `build_note.py`, `check_numbers.py` without a PDF | `python3 --version` | Any CPython 3.11 or newer |
+| `uv` or Python 3.11+ | `version_diff.py`, `build_note.py`, `check_numbers.py` without a PDF | `uv --version` or `python3 --version` | Prefer `uv run --no-project python`; fall back to system `python3` 3.11+ |
 | Node.js 20+ and `playwright` or `playwright-core` | `render_pdf.mjs`, `check_design.mjs` | `node --version`; the script reports a missing module | `npm install playwright-core` in a working directory, or point `RELEASE_NOTES_NODE_MODULES` at a `node_modules` that has it |
 | A Chromium build that matches Playwright | Same | The script reports a browser that cannot start | `npx playwright install chromium`; `npx playwright install-deps chromium` needs root on Linux |
 | `uv` | PyMuPDF for `check_pdf.py`, pypdf for `check_numbers.py --pdf`, WeasyPrint for the fallback | `uv --version` | `uv run --with pymupdf ...` downloads into uv's cache |
@@ -17,7 +17,7 @@ Installing a package, browser, or font changes the machine; do it only with the 
 ## Commands
 
 ```bash
-python3 scripts/build_note.py --note note.json --diff diff.json --out-dir out [--stem name]
+uv run --no-project python scripts/build_note.py --note note.json --diff diff.json --out-dir out [--stem name]
 RELEASE_NOTES_NODE_MODULES=<node_modules> node scripts/render_pdf.mjs out/note.html out/note.pdf
 ```
 
@@ -52,7 +52,7 @@ Neither check sees ink that lies outside an element's layout box, such as an out
 Use it only when no Chromium can run, such as in a locked-down CI image:
 
 ```bash
-uv run --with weasyprint python scripts/render_pdf_weasyprint.py out/note.html out/note.pdf
+uv run --no-project --with weasyprint python scripts/render_pdf_weasyprint.py out/note.html out/note.pdf
 ```
 
 It renders the same HTML with one substitution: the font stack becomes Noto Sans CJK KR alone. On 2026-11-01, WeasyPrint 70 drew Pretendard's OTF files without hyphens, plus signs, and some letters while text extraction still returned the missing characters, and the cause was not isolated. The builder writes the font stack verbatim in the stylesheet, the page margin boxes, and every chart's `font-family` attribute, so one replacement covers the whole note. Charts carry their paint as SVG attributes because WeasyPrint does not apply document CSS inside inline SVG. The script checks with `fc-match` that Noto Sans CJK KR is installed before rendering, and requests PDF/UA-1 output, which WeasyPrint documents as not guaranteed valid. Read every page image after a fallback render; this route is where text extraction passed while glyphs were missing.

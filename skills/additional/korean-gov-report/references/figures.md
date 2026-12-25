@@ -53,7 +53,7 @@ Put real values from the report's own example in the boxes when the figure expla
 Write the data to a JSON file and run the script; paste its output inside a `div.fig`, under the caption and unit.
 
 ```bash
-python3 scripts/make_chart.py chart.json > chart.svg
+uv run --no-project python scripts/make_chart.py chart.json > chart.svg   # fallback: python3
 ```
 
 ```json
