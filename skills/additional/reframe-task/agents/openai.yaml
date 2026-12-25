@@ -1,5 +1,5 @@
 interface:
-  display_name: "Domain Lens"
+  display_name: "Reframe Task"
   short_description: "Map threshold concepts, cross-field analogies, raw inputs, and external oracles before starting"
 
 policy:
