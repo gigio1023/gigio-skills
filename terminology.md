@@ -23,6 +23,10 @@ Use the English names and contextual meanings recorded here in the pack's skills
 | coordinator, child session | A lead session in a standing role that routes work to separate child sessions and subagents and checks their results. A child session is a separate session the user can open and steer; a subagent returns within the lead's turn. | [R013](docs/terminology/references.md#r013), [R022](docs/terminology/references.md#r022) |
 | item, sample | In eval result analysis, an item is one scored case and a sample is one graded answer to it. Inspect calls the item a `Sample` and repetitions epochs; this pack's design and audit skills say case and repetition. | [R018](docs/terminology/references.md#r018), [R019](docs/terminology/references.md#r019), [R020](docs/terminology/references.md#r020) |
 
+## Scope of reframing
+
+[Reframing](skills/additional/reframe-task/) uses field concepts to express a clearer question, following [pstack's usage](https://github.com/cursor/plugins/blob/3f7f415a493a0d5d42c8a178469f0146e8e7f6a1/pstack/skills/reframe/SKILL.md). The [terminology skill](skills/additional/terminology/) resolves which names a project adopts. A field guide can explain competing terms while the project leaves its preferred name open.
+
 ## Index
 
 - [Detailed terms](docs/terminology/terms.md)

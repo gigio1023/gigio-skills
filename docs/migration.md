@@ -1,5 +1,9 @@
 # Package ownership and source migration
 
+## Reframe Task
+
+[reframe-task](../skills/additional/reframe-task/) grew out of the former `domain-lens`. It keeps implicit invocation and field mapping, restores a reusable restatement, and separates open goals from competing explanations. Project naming, prior art, research proposals, and evaluation protocols retain their existing owners. A request for conceptual orientation alone does not authorize creating a project record.
+
 ## Five-pillar research, training, evaluation, and paper suite upgrade on 2026-12-25
 
 The catalog now holds 56 packages (15 minimal, 41 additional) after a five-pillar consolidation reviewed across three model families:

@@ -1,6 +1,6 @@
 interface:
   display_name: "Reframe Task"
-  short_description: "Map a field's sub-branches, core concepts, theories, and optional lateral disciplines before or during work"
+  short_description: "Use field concepts to turn rough goals into sharper questions"
 
 policy:
   allow_implicit_invocation: true
