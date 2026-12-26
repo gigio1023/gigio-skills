@@ -1,152 +1,162 @@
 # Protocol Reference, Worked Examples, and Durable Brief Template
 
-Use this reference to calibrate density across both technical/research tasks and creative/interactive tasks, distinguish real threshold concepts from glossary fluff, and structure persistent domain briefs when a multi-session topic warrants saving.
+Use this reference to calibrate depth across both primary-field-only tasks and tasks where a genuine lateral discipline unlocks a hidden dimension, and to structure persistent domain briefs cleanly.
 
 ## Contents
 
 - [Quality bar for every section](#quality-bar-for-every-section)
-- [Worked example 1 — Engineering / ML](#worked-example-1--engineering--ml)
-- [Worked example 2 — 3D / Interactive Craft](#worked-example-2--3d--interactive-craft)
+- [Worked example 1 — Primary-field sub-branch depth (lateral fields omitted)](#worked-example-1--primary-field-sub-branch-depth-lateral-fields-omitted)
+- [Worked example 2 — Primary field + genuine lateral discipline (3D / interactive craft)](#worked-example-2--primary-field--genuine-lateral-discipline-3d--interactive-craft)
 - [Durable domain brief template](#durable-domain-brief-template)
 
 ## Quality bar for every section
 
 | Section | Pass bar | Fail sign |
 | --- | --- | --- |
-| **0. Local KB + problem split** | Checks existing repo guides/rejections first; splits genuinely different problem classes with an observable sign | Re-recommends already-rejected options, splits wording trivia, or skips split on a multi-way symptom |
-| **1. Threshold concepts** | 4–6 decision-changing concepts, each tied to a concrete failure mode, verified anchor, trade-offs, and agent ask | 12+ textbook definitions with no mapping to the user's artifact or unverified links |
-| **2. Cross-field analogies** | Maps relational structure *and* states where the analogy breaks | Decorative metaphors ("like an orchestra") with no failure boundary |
-| **3. Top-practitioner lens** | Names rawest unfiltered artifact, separates settled vs. contested, gives an executable or controlled-observation check | Cites summaries, presents heuristics as law, or leaves "does it look good?" as the only check |
-| **4. Blind spots** | 2–3 silent confounders or constraints missing from the prompt | Generic reminders ("don't forget edge cases") |
-| **5. Handoff** | Actionable rewritten prompt separating reversible prototypes from irreversible decisions + one immediate first probe | Open-ended reading list that invites endless vocabulary loops |
+| **0. Local KB + problem split** | Checks existing repo guides/rejections first (preserving on-disk casing); splits genuinely multi-way symptoms with observable signs | Re-recommends discarded options, assumes hardcoded `docs/`, or skips split on ambiguous input |
+| **1. Primary field map** | Maps internal sub-branches/schools first, then unpacks load-bearing concepts, theories, failure modes, and verified anchors at proportional depth | Flat glossary dump with no branch map, unverified links, or artificially cramped/bloated fixed counts |
+| **2. Lateral fields (optional)** | **Omitted when unnecessary**; when a genuine hidden dimension exists, mines real theories/terms deeply and marks where the transfer breaks | Mandatory forced metaphors ("like an orchestra") when primary-field depth already answers the task |
+| **3. Top-practitioner lens** | Names rawest unfiltered artifact, separates settled vs. contested, gives an executable or controlled-observation check + concrete blind spots | Cites summaries, presents heuristics as law, or leaves "looks good" as the only check |
+| **4. Handoff & persistence** | Matches flow (stops with probe on framing-only; carries forward when embedded in a larger ask); mirrors exact repo hierarchy/casing/index rules | Refuses to proceed when user asked to frame-and-run, or creates `docs/` beside `Docs/` |
 
 ---
 
-## Worked example 1 — Engineering / ML
+## Worked example 1 — Primary-field sub-branch depth (lateral fields omitted)
 
-**User input:** *"I want a monitor that warns us when our search ranking gets worse after a model update, without spamming Slack with false alarms."*
-
-### 0. Problem split
-
-1. **Online change-point detection** (post-deploy silent degradation on live traffic) — *sign:* regressions appear after rollout or due to query drift, not just offline swaps.
-2. **Offline interleaving / counterfactual evaluation** (pre-deploy ranking gate) — *sign:* you want to block bad models before traffic ever sees them.
-3. **Alert fatigue / false-discovery control** (statistical threshold on noisy daily metrics) — *sign:* the metric already exists, but repeated peeking triggers false alarms.
-
-**Selected frame:** #1 + #3 (**sequential online regression detection for ranking**) because the request asks for a live post-update monitor with false-alarm control. Redirect if you want a pre-deploy gate (#2).
-
-### 1. Threshold concepts (ranked by decision leverage)
-
-1. **Always-valid p-values / sequential testing** — Hypothesis tests whose false-positive rate stays bounded even under continuous dashboard peeking rather than a fixed sample size.
-   - *Maps to:* "warns us after an update without spamming false alarms."
-   - *Failure mode without it:* Running a fixed-horizon t-test hourly inflates a nominal 5% false-alarm rate above 30% (*peeking problem*).
-   - *Anchor:* Johari et al., *Always Valid Inference* (Operations Research, 2022) — confirm URL in live runs.
-   - *Levers & ask:* Trade detection speed against false-alarm rate; ask an agent to "implement a mixture sequential probability ratio test (mSPRT) or group-sequential boundary instead of a rolling z-test."
-2. **Sample Ratio Mismatch (SRM)** — A chi-square check verifying traffic split ratios match the configured allocation before inspecting any quality metric.
-   - *Maps to:* comparing old vs. new ranker behavior after rollout.
-   - *Failure mode without it:* A logging bug or bot filter drops 2% of new-model traffic and fabricates a phantom regression.
-   - *Anchor:* Fabijan et al., *Diagnosing Sample Ratio Mismatch in Online Controlled Experiments* (KDD, 2019).
-   - *Levers & ask:* "Add a hard SRM chi-square gate (`p < 1e-4`) that halts quality alerts and flags instrumentation drift first."
-3. **Position bias & click-model debiasing** — Users click top slots because of rank position, not pure relevance; raw CTR conflates relevance with layout.
-   - *Maps to:* measuring whether "search ranking gets worse" from live clicks.
-   - *Failure mode without it:* A UI snippet change shifts clicks down one slot and triggers a fake model-regression alert.
-   - *Anchor:* Joachims et al., *Unbiased Learning-to-Rank with Biased Feedback* (WSDM, 2017).
-   - *Levers & ask:* "Track inverse-propensity-weighted (IPW) NDCG or query-reformulation / abandonment rate alongside raw top-3 click share."
-4. **CUSUM / EWMA control charts** — Cumulative-sum or exponentially weighted detectors that catch small, persistent shifts faster than single-window thresholds.
-   - *Maps to:* catching a subtle 1–2% drop without reacting to single-hour traffic spikes.
-   - *Failure mode without it:* Point-in-time z-score alerts either miss steady drift or fire on transient noise bursts.
-   - *Anchor:* E. S. Page, *Continuous Inspection Schemes* (Biometrika, 1954).
-   - *Levers & ask:* "Replay 30 days of historical logs to calibrate drift `k` and threshold `h` to at most one false alarm per quarter."
-
-*Secondary terms:* `Team Draft interleaving`, `CUPED variance reduction`, `zero-result rate`, `guardrail vs. OEC metric`, `seasonality decomposition`.
-
-### 2. Cross-field analogies
-
-- **Statistical Process Control (manufacturing QA)** — *Carries over:* separating common-cause noise from special-cause shift via CUSUM/EWMA and calibrating Average Run Length (`ARL0`). *Where it breaks:* factory parts are roughly stationary and i.i.d.; search traffic has sharp diurnal/weekly seasonality and correlated user sessions. *Borrow back:* `ARL0`, `ARL1`, `control limits`.
-- **Radar / Signal Detection Theory (electrical engineering)** — *Carries over:* choosing an explicit operating point on a precision-delay-false-alarm frontier rather than defaulting to `p < 0.05`. *Where it breaks:* search lacks an instantaneous ground-truth label; delayed clicks and query-mix shifts distort the noise floor. *Borrow back:* `constant false-alarm rate (CFAR)`, `operating point`, `detection delay`.
-
-### 3. Top-practitioner lens
-
-- **Rawest starting material:** Raw per-query impression + click + timestamp logs for 30+ days (including past regressions or synthetic injections), not pre-aggregated daily CTR charts.
-- **Settled vs. contested:** *Settled:* fixed-horizon tests fail under continuous peeking; SRM runs before metric alerts. *Contested:* whether click surrogates beat LLM-judged offline query panels for long-tail relevance drift.
-- **External oracle:** Inject synthetic rank swaps (e.g., swapping positions 1↔3 on 5% of queries) into historical logs and measure real detection delay (`ARL1`) alongside historical false-alarm rate (`ARL0`).
-
-### 4. Unmentioned blind spots
-
-1. **Query-mix shift vs. ranker regression**: Breaking news shifts query mix without any model bug; stratify head/torso/tail queries.
-2. **Logging / pipeline latency**: Late-arriving click events look like a sudden CTR crash at the trailing edge of a live window.
-3. **Unit of randomization**: Clicks inside one session are correlated; per-click variance understates noise and spikes false alarms.
-
-### 5. Rewritten prompt + first probe
-
-> **Rewritten prompt:**
-> Inspect 30 days of raw search impression/click logs (grouped by user session, excluding incomplete trailing latency windows). Add an SRM health check and slice head vs. tail query mix. Prototype two reversible detector candidates—(a) session-clustered CUSUM on abandonment + top-3 IPW click share and (b) seasonality-adjusted EWMA—and benchmark both against 1%/3%/5% synthetic position 1↔3 swaps and clean historical days. Report measured `ARL0` and `ARL1`; leave the tolerable alert cadence and Slack routing policy for me to choose.
->
-> **Immediate first probe:** Pull 14 days of raw session-level logs, plot hourly session volume and click-completeness lag, and check whether past deploys show SRM or trailing-window artifacts.
-
----
-
-## Worked example 2 — 3D / Interactive Craft
-
-**User input:** *"Our 3D workshop interior has high-resolution textures and dozens of props, yet screenshots still look like a sterile plastic movie set instead of a lived-in room."*
+**User input (casual mid-project ask):** *"I want to audit this open-source network daemon for real security bugs, not lint warnings. Before I start grepping, lay out the branches and concepts I should actually think through."*
 
 ### 0. Local KB check + problem split
 
-*(First check any existing project art direction / field guide / rejected lookdev studies.)* This felt symptom splits into three distinct causes:
+*(First check existing repo threat models, security policies, or prior audit notes.)* This ask could aim at two distinct scopes:
 
-1. **Material / lighting response failure** (everything looks plasticky) — *sign:* wood, metal, and ceramic share similar highlight widths even in close-up still frames.
-2. **Spatial & compositional sterility** (props feel placed rather than used) — *sign:* materials look believable up close, but wide shots feel staged or toy-like.
-3. **Scale & camera distortion** (room reads as a miniature diorama) — *sign:* furniture proportions or focal length compress depth until life-size objects look tiny.
+1. **Vulnerability discovery & root-cause auditing** (finding exploitable flaws across trust boundaries) — *sign:* you want novel bugs and variant classes in the daemon itself.
+2. **Hardening & compliance review** (checking flags, TLS ciphers, and dependency CVEs) — *sign:* you want baseline deployment hygiene rather than logic/memory bugs.
 
-**Selected frame:** #1 + #2 combined (**material specular differentiation + lived-in environmental storytelling**) because high-res textures are already present while the room still reads as "plastic movie set." Redirect if the miniature look dominates in wide shots (#3).
+**Selected frame:** #1 (**trust-boundary vulnerability discovery**), since the user explicitly ruled out shallow lint/hygiene checks.
 
-### 1. Threshold concepts (ranked by decision leverage)
+### 1. Primary field map — Vulnerability Research sub-branches
 
-1. **Roughness contrast & specular response** — Different real materials scatter light at sharply different highlight widths (bare metal, oiled wood, matte plaster, dusty glass), and wear alters roughness more visibly than color.
-   - *Maps to:* "looks like a plastic movie set even with high-res textures."
-   - *Failure mode without it:* Uniform mid-range roughness (`0.4–0.6`) across assets makes stone, painted wood, and fabric all read as coated plastic.
-   - *Anchor:* Physically Based Rendering (Pharr, Jakob & Humphreys, *PBR Book*) / Disney Principled BRDF notes (Burley, SIGGRAPH 2012) — verify link in live runs.
-   - *Levers & ask:* Adjust roughness-map dynamic range vs. adding more geometry; ask an agent to "inspect the roughness buffer in grayscale across wood, metal, and plaster in the same shot and widen material contrast before touching albedo."
-2. **Behavioral residue** — Physical traces of ongoing human activity (open tools, clearance space where hands actually reach, half-finished tasks) rather than decorative clutter.
-   - *Maps to:* "dozens of props, yet still feels sterile."
-   - *Failure mode without it:* Evenly spaced, aligned props ("museum shelf placement") make a crowded room feel more artificial, not more lived-in.
-   - *Anchor:* Sam Gosling, *Snoop* (environmental psychology) / GDC environment-art talks on lived-in spaces — verify exact talk URL in live runs.
-   - *Levers & ask:* Cluster props around 2–3 specific tasks with working clearance vs. scattering props across every flat surface.
-3. **Primary / secondary / tertiary detail hierarchy (and rest areas)** — Organizing visual density from silhouette (primary), functional parts (secondary), to fasteners/wear (tertiary), while preserving empty surfaces so detail can read.
-   - *Maps to:* cluttered-yet-flat wide screenshots.
-   - *Failure mode without it:* High-frequency texture noise everywhere removes eye rest and flattens depth hierarchy.
-   - *Anchor:* Level-art composition guides (e.g., *Principles of Form and Design*, Wucius Wong; game-studio environment composition standards).
-   - *Levers & ask:* "Keep 30–40% of wall/table area visually quiet and concentrate tertiary wear only at contact zones (handles, edges, floor scuffs)."
-4. **Local exposure & contact shadows** — How bright windows balance against indoor bounce light, and how small ambient occlusion shadows anchor objects to the surfaces supporting them.
-   - *Maps to:* props looking "pasted on" or flatly lit.
-   - *Failure mode without it:* Missing contact shadows or flat ambient fill makes resting objects appear to float a few millimeters above tables.
-   - *Anchor:* Real-time rendering & cinematography lighting fundamentals (e.g., *Real-Time Rendering*, Akenine-Möller et al.).
-   - *Levers & ask:* "Compare contact-shadow grounding at table-surface eye level and check whether window blow-out vs. interior fill compresses mid-tones."
+| Sub-branch inside Security / VR | Role here | Core focus |
+| --- | --- | --- |
+| **Attack-surface & trust-boundary modeling** | **Central (start here)** | Untrusted input entry points, privilege transitions, parser boundaries |
+| **Dynamic fuzzing & coverage-guided mutation** | **Central** | Feeding malformed protocol/state sequences to crash or violate invariants |
+| **Program analysis & taint tracking** | **Central** | Tracing untrusted bytes from network read to dangerous sinks (memory, exec, auth) |
+| **Variant analysis & root-cause classes** | **Often overlooked** | Turning one historical CVE or parser bug into a repo-wide structural query |
+| **Exploit primitives & weird machines** | **Later (after bug found)** | Proving reachability/impact beyond a DoS crash |
+| **Supply-chain / SBOM / config compliance** | **Defer** | Out of scope for deep daemon logic bugs |
 
-*Secondary terms:* `texel density`, `beveled edges (no razor 90-degree corners)`, `shearing layers`, `scale cues`, `ambient occlusion (SSAO/GTAO)`.
+**Load-bearing concepts & theories (grouped by priority):**
 
-### 2. Cross-field analogies
+1. **Trust boundary & attacker-controlled surface** — Every point where bytes cross from a lower-privilege external actor into privileged parsing or state mutation.
+   - *Maps to:* deciding where to audit instead of randomly grepping the whole repo.
+   - *Failure mode without it:* Spending days auditing internal helper functions that only receive trusted config while missing pre-auth packet parsers.
+   - *Anchor:* Adam Shostack, *Threat Modeling: Designing for Security* (2014).
+   - *Levers:* Enumerate unauthenticated network/IPC entry points first; rank by privilege level and parser complexity.
+2. **Parser differentials & state-machine desynchronization** — Security checks and downstream handlers disagreeing on how the same input is parsed (framing, encoding, canonicalization, auth state transitions).
+   - *Maps to:* real protocol/logic bugs that static linters never catch.
+   - *Failure mode without it:* Checking individual functions in isolation misses multi-step protocol bugs (e.g., post-auth command accepted during handshake).
+   - *Anchor:* LangSec (Bratus et al., *Language-Theoretic Security*) — verify link in live runs.
+   - *Levers:* Map the protocol's state transitions explicitly and test out-of-order, duplicated, and half-closed frames.
+3. **Structure-aware & stateful fuzzing** — Mutating inputs according to protocol grammar and session state with sanitizers enabled (ASan/UBSan/MSan), rather than random byte flips.
+   - *Maps to:* finding deep bugs past checksum/header gates.
+   - *Failure mode without it:* Naive fuzzers stall at the first length/magic-byte check and report "0 crashes" on buggy parsers.
+   - *Anchor:* libFuzzer / AFL++ structure-aware fuzzing docs — verify link in live runs.
+   - *Levers:* Build one thin harness directly around the frame decoder + state dispatcher with sanitizers on.
+4. **Variant analysis (root-cause class hunting)** — Studying past CVEs and security commits in this daemon (and sibling daemons) to extract the recurring mistake pattern and search for unfixed twins.
+   - *Maps to:* highest signal-to-effort way to find real bugs in mature codebases.
+   - *Failure mode without it:* Starting blind misses the exact coding patterns and historical blind spots that already produced vulnerabilities here.
+   - *Anchor:* Project Zero / Trail of Bits root-cause & variant-analysis writeups.
+   - *Levers:* Pull the last 20 security-related commits/advisories, classify each root cause, and sweep all sibling handlers.
 
-- **Cinematography & set dressing (film production design)** — *Carries over:* dressing a room for a specific character's *last 10 minutes* (behavioral residue) and checking specular highlight separation under key light rather than uniform work lighting. *Where it breaks:* film cheats geometry for one fixed camera angle; interactive 3D must hold up when the player walks around, looks behind props, and opens drawers. *Borrow back:* `practical lights`, `dressing for action`, `edge light`.
-- **Architecture & building archaeology** — *Carries over:* reading wear and modifications along real circulation paths, reach envelopes, and construction joints (*shearing layers*). *Where it breaks:* historical authenticity alone can create visual noise that hides interactive gameplay affordances. *Borrow back:* `circulation path`, `reach envelope`, `built-in joinery`.
+*Secondary terms:* `TOCTOU`, `integer truncation / sign extension`, `negative-space audit coverage`, `oracle / sanitizer invariant`, `delta debugging (PoC minimization)`.
 
-### 3. Top-practitioner lens
+### 2. Lateral fields
 
-- **Rawest starting material:** Unprocessed engine viewport captures (color + grayscale roughness + lighting-only buffer) from **three fixed cameras** (doorway entry, close-up workbench surface, low-angle contact check) side-by-side with 3–5 real photographs of working rooms under similar daylight—not stylized concept art.
-- **Settled vs. contested:** *Settled:* uniform roughness and missing contact shadows immediately trigger the "plastic/floating" cue; razor-sharp 90° edges betray CG meshes. *Contested:* how much photographic clutter helps immersion before it hurts interactive object readability and frame budget.
-- **Controlled observational check (external oracle):** Lock 3 fixed cameras and render **before vs. after** with identical lighting and FOV; inspect both static stills and a 10-second walk-through clip, checking (a) grayscale roughness separation, (b) contact grounding at close range, and (c) whether a fresh viewer can identify interactive objects without UI prompts.
+*Omitted — the primary security/VR sub-branches already cover the full technical problem space; importing an outside analogy here would add noise rather than insight.*
 
-### 4. Unmentioned blind spots
+### 3. Top-practitioner lens & blind spots
 
-1. **Sharp CG edges**: Real wood and metal catch micro-highlights on slightly worn chamfers; mathematically sharp 90° box edges read as synthetic regardless of texture resolution.
-2. **Real-world scale consistency**: A mug 1.3× too large next to a standard table height subconsciously flips the scene into "toy scale."
-3. **Interactive affordance vs. realism**: Over-weathering or crowding interactive items makes players stop trying to touch anything.
+- **Rawest starting material:** Pre-auth socket/IPC read loops, protocol parser source, and `git log` of past security fixes—not the architecture diagram in `README.md`.
+- **Settled vs. contested:** *Settled:* sanitizers + structure-aware fuzzing beat unguided code reading on complex parsers; historical fix diffs are prime variant seeds. *Contested:* how much symbolic execution pays off relative to targeted fuzzing + manual state-machine review on stateful network daemons.
+- **Verification check / oracle:** A minimal deterministic reproducer (packet script or fuzz corpus seed) triggering an invariant violation or sanitizer crash against the unmodified daemon binary.
+- **Blind spots:** (1) Auth/session reset paths after error returns, (2) non-default compile flags or optional protocol extensions, (3) logging/metrics paths that touch untrusted bytes without bounds checks.
 
-### 5. Rewritten prompt + first probe
+### 4. Handoff & immediate first probe
 
-> **Rewritten prompt:**
-> Capture our workshop scene from three locked cameras (entryway wide shot, workbench close-up, and surface-contact angle) in both lit color and grayscale roughness buffer. Check physical dimensions against real-world reference heights and flag uniform-roughness surfaces, razor-sharp edges, or missing contact shadows. Prototype reversible lookdev and set-dressing adjustments on **one workbench corner only**—widening roughness contrast across wood/metal/plaster, anchoring contact shadows, and regrouping props into one unfinished task with clear working space—and show locked-camera before/after comparisons. Leave overall aesthetic mood (clean vs. heavily weathered) and core lighting time-of-day decisions for me.
+> **Sharpened brief:** Map all unauthenticated network/IPC entry points and the last 20 security-relevant commits in this daemon first. Rank parser and state-transition handlers by attack surface, then build one minimal sanitizer-instrumented harness around the highest-risk pre-auth parser while sweeping sibling handlers for historical bug variants. Leave disclosure/filing scope decisions to me.
 >
-> **Immediate first probe:** Dump the grayscale roughness buffer and lighting-only view for the workbench close-up camera alongside one real reference photo to see whether the "plastic" look comes from flat roughness, missing contact shadows, or lighting ratio before re-authoring any assets.
+> **Immediate first probe:** List every socket/IPC read call and pre-auth handler entry point alongside `git log --grep='fix\|vuln\|overflow\|auth\|crash' -n 30` to pick the single highest-leverage target module before reading any other code.
+
+---
+
+## Worked example 2 — Primary field + genuine lateral discipline (3D / interactive craft)
+
+**User input:** *"Our 3D workshop interior has high-res textures and dozens of props, yet screenshots still look like a sterile plastic movie set instead of a lived-in room."*
+
+### 0. Local KB check + problem split
+
+*(First check existing art guides, concept docs, or previously rejected lookdev studies.)* This felt symptom splits into:
+
+1. **Material / lighting response failure** — *sign:* wood, metal, and ceramic share uniform highlight widths even in close-up stills.
+2. **Spatial & compositional sterility** — *sign:* materials hold up close, but wide shots feel staged or museum-like.
+3. **Scale & camera distortion** — *sign:* furniture proportions or FOV make life-size objects read as miniatures.
+
+**Selected frame:** #1 + #2 combined (**material specular differentiation + lived-in spatial storytelling**).
+
+### 1. Primary field map — Real-Time 3D Environment Art sub-branches
+
+| Sub-branch inside 3D Environment Art | Role here | Core focus |
+| --- | --- | --- |
+| **Lookdev & PBR material response** | **Central** | Roughness dynamic range, specular contrast, micro-bevels |
+| **Lighting & exposure balance** | **Central** | Contact shadows (AO), key-to-fill ratio, local exposure |
+| **Level composition & detail hierarchy** | **Central** | Primary/secondary/tertiary forms, visual rest areas |
+| **Asset optimization / LOD / performance** | **Defer** | Keep frame budget visible, but diagnose realism first |
+
+**Core concepts & failure modes:**
+
+1. **Roughness contrast & specular response** — Real materials scatter light at sharply different highlight widths (oiled wood, bare metal, matte plaster), and wear changes roughness more visibly than color.
+   - *Maps to:* "plastic movie set even with high-res textures."
+   - *Failure mode without it:* Uniform mid-range roughness (`0.4–0.6`) makes every surface look like coated plastic.
+   - *Anchor:* Pharr, Jakob & Humphreys, *PBR Book*; Burley (SIGGRAPH 2012, Disney Principled BRDF).
+   - *Levers:* Inspect the grayscale roughness buffer across adjacent materials before editing albedo.
+2. **Primary / secondary / tertiary hierarchy & rest areas** — Balancing silhouette (primary), functional parts (secondary), and contact wear (tertiary) while keeping 30–40% of surfaces visually quiet.
+   - *Maps to:* cluttered-yet-flat wide shots.
+   - *Failure mode without it:* High-frequency detail everywhere kills depth readability.
+   - *Anchor:* Environment-art composition references (e.g., Wucius Wong, *Principles of Form and Design*).
+   - *Levers:* Concentrate wear at contact zones (handles, edges, floor scuffs) and clear visual noise from background planes.
+3. **Local exposure & contact shadows** — Balancing window daylight against indoor bounce and grounding resting objects with tight ambient occlusion.
+   - *Maps to:* props looking "pasted on" or floating.
+   - *Failure mode without it:* Flat fill light detaches props from tables by a few millimeters visually.
+   - *Anchor:* Akenine-Möller et al., *Real-Time Rendering*.
+   - *Levers:* Check table-surface contact grounding at close camera height before adding more light sources.
+
+*Secondary terms:* `texel density`, `chamfered/beveled edges (avoiding razor 90° CG corners)`, `scale cues`, `SSAO/GTAO`.
+
+### 2. Lateral fields (genuine hidden dimension: human habitation & visual perception)
+
+Because a "lived-in room" is ultimately read by a human observer interpreting **traces of human activity and architectural age**—not just shaders—two adjacent disciplines unlock concepts pure 3D shader work misses:
+
+- **Environmental psychology & cinematography set dressing**
+  - *Why it connects:* Both study how humans infer recent human presence in seconds without explicit narration.
+  - *Core concepts & theories:* **Behavioral residue** (Sam Gosling, *Snoop* — physical traces of ongoing tasks, working clearance where hands actually reach, half-finished actions rather than evenly spaced shelf clutter); **dressing for action** and **practical lighting** (film production design — lighting motivated by real fixtures and staging a room for the occupant's last 10 minutes).
+  - *Where the transfer breaks:* Film cheats geometry and lights for a single fixed camera; an interactive 3D space must hold up from 360° player movement, close inspection, and interactive drawer/door states.
+- **Architecture & building archaeology**
+  - *Why it connects:* Real rooms accumulate modifications over time along circulation paths and structural joints.
+  - *Core concepts & theories:* **Shearing layers** (Stewart Brand / Frank Duffy — structure, surfaces, fixtures, and loose objects age at different speeds), **reach envelopes & circulation paths**, **built-in joinery** (purpose-built storage fitting architectural recesses rather than freestanding boxes).
+  - *Where the transfer breaks:* Pure historical realism can create visual clutter that hides gameplay affordances and confuses players about which objects are interactive.
+
+### 3. Top-practitioner lens & blind spots
+
+- **Rawest starting material:** Unprocessed viewport captures (lit color + grayscale roughness + lighting-only buffer) from **3 locked cameras** (doorway entry, workbench close-up, low contact angle) beside 3–5 real photographs of working rooms under similar daylight—not stylized concept art.
+- **Settled vs. contested:** *Settled:* flat roughness, missing contact shadows, and razor-sharp 90° edges immediately read as CG plastic. *Contested:* how much photographic clutter aids immersion before hurting interactive readability and frame cost.
+- **Controlled observational check (oracle):** Locked-camera before/after renders under identical lighting and FOV + a 10-second walk-through clip verifying (a) grayscale roughness separation, (b) contact grounding, and (c) unprompted identification of interactive objects without UI labels.
+- **Blind spots:** (1) Razor-sharp 90° mesh edges, (2) inconsistent real-world object scale flipping the room into "miniature" perception, (3) over-cluttering interactive targets.
+
+### 4. Handoff & immediate first probe
+
+> **Sharpened brief:** Capture three locked cameras (entry, workbench close-up, contact angle) in lit color and grayscale roughness buffer, check physical dimensions against real reference heights, and prototype reversible lookdev + behavioral-residue changes on **one workbench corner only** before touching the rest of the room. Leave overall mood and time-of-day lighting direction to me.
+>
+> **Immediate first probe:** Dump the grayscale roughness buffer and lighting-only view for the workbench close-up camera alongside one real reference photo to isolate whether the plastic read comes from flat roughness, missing contact shadows, or lighting ratio before re-authoring any asset.
 
 ---
 
@@ -169,20 +179,20 @@ When no existing repository template applies, use this compact one-page layout (
 
 - **Date:** YYYY-MM-DD
 - **Local KB checked:** <Existing guides / previously rejected options, or "none">
-- **Selected problem frame:** <Term + 1-line rationale; rejected candidate frames>
+- **Selected frame:** <Term + 1-line rationale; rejected candidates>
 - **Rawest starting material:** <Exact artifact / log / capture / reference>
 - **Verification check / oracle:** <Executable test or controlled observational check>
 
-## Threshold Concepts
+## Primary Field Branches & Core Concepts
 
-| Concept | Plain Meaning | Failure Mode Without It | Primary Anchor | Levers & Agent Ask |
+| Sub-branch | Core Concept / Theory | Plain Meaning | Failure Mode Without It | Anchor & Levers |
 | --- | --- | --- | --- | --- |
 
 *Secondary index:* `term-1`, `term-2`, `term-3`
 
-## Cross-Field Map
+## Lateral Fields (include only when genuinely illuminating)
 
-| Neighboring Field | Carries Over | Where Analogy Breaks | Borrowed Terms |
+| Connected Field | Why It Connects | Transferred Concepts / Theories | Where Transfer Breaks |
 | --- | --- | --- | --- |
 
 ## Settled vs. Contested
@@ -193,6 +203,6 @@ When no existing repository template applies, use this compact one-page layout (
 ## Blind Spots, Reversibility & First Probe
 
 - **Blind spots:** ...
-- **Reversible defaults vs. irreversible choices:** ...
+- **Reversible defaults vs. hard-to-reverse choices:** ...
 - **Immediate first probe:** ...
 ```

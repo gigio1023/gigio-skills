@@ -15,6 +15,6 @@ This skill adapts ideas from open engineering workflows and cognitive/epistemolo
 
 ## Maintenance rules
 
-- Keep `disable-model-invocation: true` in `SKILL.md` and `policy.allow_implicit_invocation: false` in `agents/openai.yaml` so `/reframe-task` stays at zero L1 context cost across unrelated sessions.
-- Keep `SKILL.md` crisp and focused on procedure; put worked examples and templates in `references/protocol-and-rubric.md`.
+- Keep implicit invocation enabled (`allow_implicit_invocation: true` in `agents/openai.yaml`, no `disable-model-invocation: true` in `SKILL.md`) with a tight, bounded description (<= 380 chars) and explicit exclusions (`terminology`, `literature-research`, `research-framing`) so `/reframe-task` triggers naturally from casual requests without shadowing routine coding or lookup tasks.
+- Keep `SKILL.md` crisp and focused on adaptive procedure; put worked examples and templates in `references/protocol-and-rubric.md`.
 - Do not copy proprietary or private project examples into this public package; keep all worked examples synthetic.
