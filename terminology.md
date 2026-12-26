@@ -25,7 +25,7 @@ Use the English names and contextual meanings recorded here in the pack's skills
 
 ## Scope of reframing
 
-[Reframing](skills/additional/reframe-task/) uses field concepts to express a clearer question, following [pstack's usage](https://github.com/cursor/plugins/blob/3f7f415a493a0d5d42c8a178469f0146e8e7f6a1/pstack/skills/reframe/SKILL.md). The [terminology skill](skills/additional/terminology/) resolves which names a project adopts. A field guide can explain competing terms while the project leaves its preferred name open.
+[Reframing](skills/additional/reframe-task/) uses field concepts to express a clearer question, following [pstack's usage](https://github.com/cursor/plugins/blob/3f7f415a493a0d5d42c8a178469f0146e8e7f6a1/pstack/skills/reframe/SKILL.md). A [project field guide](skills/additional/reframe-task/SKILL.md#project-knowledge) connects everyday questions to concepts, evidence, and decisions that later work can reuse. It can link to an existing glossary while the [terminology skill](skills/additional/terminology/) handles which names the project adopts.
 
 ## Index
 

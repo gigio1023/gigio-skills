@@ -2,6 +2,12 @@
 
 These synthetic examples illustrate judgment. Use the parts that help the user. The headings and lengths are optional.
 
+## Contents
+
+- [An open goal during development](#development--a-broad-goal-with-work-in-progress) and [competing explanations in research](#research--two-explanations-that-can-coexist)
+- [A glossary for reviews](#a-glossary-that-supports-later-decisions), [evaluation measures](#evaluation--a-narrow-distinction-with-a-requested-calculation), and [a concept borrowed from another field](#writing-and-teaching--borrowing-a-concept)
+- [A large handbook](#a-large-handbook), [reuse in a later evaluation](#a-later-evaluation), and [review questions](#review-questions)
+
 ## Development · a broad goal with work in progress
 
 > “We need to scale our document service by an order of magnitude. Another team is already improving the worker pool. Give me the concepts and research directions first.”
@@ -70,9 +76,39 @@ A study of [recall after reading prose](https://pubmed.ncbi.nlm.nih.gov/16507066
 
 **Reusable request** — “Decide whether this page should support later lookup or teach independent use. For lookup, compare time to find the needed step. For independent use, compare delayed performance on a familiar and a changed example.” Keep access to the guide consistent within each comparison.
 
-## Reusable notes
+## Project knowledge across tasks
 
-For ongoing work, preserve the user's goal and constraints, useful distinctions with source links, what was observed, what remains an assumption, and the next question in the project's existing format. In a later update, record what changed and which decision it affects. Link to existing definitions where possible.
+### A large handbook
+
+The document service already has hundreds of terms. Its instructions link to an alphabetical glossary. A developer asked to “make uploads faster” still needs to know where to look. A short rule in the existing project instructions can serve later tasks without requiring the skill.
+
+```markdown
+Before changing how uploads run, use the [service questions](docs/service.md) to identify what should improve. Check the linked evidence and name the measurement that will guide the change.
+```
+
+In the service index, route the everyday words to the relevant sections of the existing handbook. The links below illustrate paths relative to that index.
+
+```markdown
+## Faster uploads
+
+- “I still have to wait” or “the file takes forever to open” → [time from submission to usable output](performance.md#latency).
+- “We fall behind at lunch” → [arrivals and completions](performance.md#throughput) and [the resource near its limit](capacity.md#saturation).
+- “Bigger batches helped” → How much [work finished](performance.md#throughput), and how long did the [first arrival wait](performance.md#latency)?
+```
+
+The next developer can follow the wait question to the timestamps, even if they have never heard of latency. Starting from the batch question should lead to both measures. If only a glossary definition turns up, add the missing question or link. Keep a single definition and preserve existing anchors. For a large import, check coverage of the imported links and sample different kinds of decisions. State what was sampled.
+
+### A later evaluation
+
+Suppose the team in the evaluation example calls this skill by name to map reliability. Its handbook already has a section on retries. Add the distinction there, keeping its existing link. A reader who remembers only “it worked after a few tries” should be able to find it.
+
+> **Reliability with retries** · “It worked after a few tries.” [τ-bench, pp. 4–5](https://arxiv.org/pdf/2406.12045#page=4) distinguishes success at least once (`pass@k`) from success every time (`pass^k`). In the two example tasks, both succeeded at least once and neither succeeded every time. We still need to know who can recognize the successful output. Without a reliable way to select it, the first measure alone cannot tell us what users receive.
+
+In a new conversation, someone asks, “It worked after a few tries. Can we remove the manual review?” Search the current project's handbook using the phrase, open the supporting rows, and check whether review still picks the result. The earlier distinction changes the request to “Compare the outputs users would actually receive with and without review on the same tasks.” Link the handbook entry in the comparison. Reusing the definitions saves work even though the old rows cannot answer this new question.
+
+If the team later confirms that users get only the first output, link the evidence in the same section and mark the selection question resolved for that version. The original totals do not say which attempts came first. Request ordered attempts before estimating first-attempt success. Keep the historical result with its original conditions. A repeated lookup adds no entry.
+
+The same principle applies to theory. A study guide can link the [two explanations for model disagreement](#research--two-explanations-that-can-coexist) to a later investigation. Keep the published explanations distinct from what the project's own cases establish. A new experiment may rule out one proposed cue without ruling out shortcut learning.
 
 ## Review questions
 
@@ -81,5 +117,7 @@ For ongoing work, preserve the user's goal and constraints, useful distinctions 
 - For a symptom, what observation would change the leading explanation? Mark an untested check as proposed.
 - For a correction, did a withdrawn premise sneak back into the recommendation? Preserve unaffected work.
 - Did the answer deliver the requested glossary, comparison, or next step? Avoid turning every question into a research program.
+- Could a colleague without the original chat find this entry using everyday language and name one thing it changes in the next task?
+- Would a second pass preserve one current entry, the evidence behind any correction, and the project's existing links? A read-only pass must leave the record untouched.
 
 A fixed request such as “calculate p95 for this file,” “rename this field,” or “fix this known typo” normally goes straight to the task. Reframe only if the user asks for it or an unresolved distinction materially changes the work.

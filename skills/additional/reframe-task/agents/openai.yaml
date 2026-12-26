@@ -1,6 +1,6 @@
 interface:
   display_name: "Reframe Task"
-  short_description: "Use field concepts to turn rough goals into sharper questions"
+  short_description: "Reframe goals and reuse knowledge within a project"
 
 policy:
   allow_implicit_invocation: true
