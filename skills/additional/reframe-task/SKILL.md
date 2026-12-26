@@ -1,75 +1,47 @@
 ---
 name: reframe-task
 description: >
-  Map a field's sub-branches, core concepts, terminology, theories, failure modes, and optional lateral disciplines when reframing a task, entering a blind-spot domain, or unpacking what to consider ("이 분야 개념·용어·이론부터 정리", "뭘 고려해야 할지 모르겠어", "reframe-task"). NOT for project glossary conflicts (terminology), paper sweeps (literature-research), or locking research hypotheses (research-framing).
+  Turn a rough goal or symptom into a reusable request with the field's concepts ("reframe this", "map the field", "what could scaling mean here?", "규모를 키우려면 뭘 봐야 해?", "뭘 고려해야 할지 모르겠어", "개념·용어부터 넓게", "문제부터 다시 잡아줘"). NOT for naming disputes (terminology), paper surveys (literature-research), hypothesis design (research-framing), or eval design (evaluation-design).
 ---
 
 # Reframe Task
 
-Help the user see the real conceptual landscape of a task—whether they are starting something new, dictating a rough idea casually, or stuck mid-work because they lack the field's vocabulary, sub-disciplines, theories, or mental models.
+Teach the user distinctions they can use to ask a better question. Show how the new wording changes what someone would investigate, build, compare, or decide. Work in the user's language. A single revealing distinction can be enough. If the task is already precise and the user hasn't asked to reframe it, proceed directly.
 
-This skill works naturally anywhere in a prompt (beginning, middle, or end) and does not require slash-command syntax. Start directly from the user's raw inputs: rambling thoughts, files, code, drafts, screenshots, renders, clips, or plain-language felt symptoms (*"why does this look artificial?"*, *"why does this keep failing?"*). Never expect technical terms upfront.
+## The question behind the request
 
-## 0. Check local knowledge first and split ambiguous problems
+Start with the user's own words and the closest available evidence, such as a draft, case, screen recording, trace, or sample output. Preserve the requested deliverable, constraints, and work already underway. Keep explicit targets intact. If the user says “10×” without a unit or names an example to aspire to, surface the different qualities they might mean. Treat a proposed fix as a clue to the underlying goal.
 
-Inspect repository guidance (`AGENTS.md`, `CLAUDE.md`, `README.md`) and the actual directory tree (case-insensitively, preserving exact on-disk casing) to locate any existing concept guide, field guide, glossary, or research log—never assume hardcoded paths like `docs/`. Separate **what is already documented or previously rejected** from **genuinely new gaps** so you build on the project's record instead of repeating discarded options.
+Read relevant local guidance, prior decisions, and rejected options where available. For a broad request, build an independent view from field guides, surveys, standards, or practitioner accounts. Compare it with the local map. Which questions are absent, conflated, already covered under other names, or deliberately out of scope? A missing heading alone is weak evidence of a gap.
 
-If the user's description or symptom could point to two or three genuinely different problems, list each candidate before unpacking vocabulary—giving its **canonical field term** and the **observable sign** that separates it from the others. Pick the most likely frame, state why in one line, and continue under it so the user can redirect immediately.
+- **Open goal or field survey.** Lead with distinct questions that could all matter. What could improve while the rest stayed unchanged? What would remain unsolved even if the obvious metric improved? Whose needs or constraints are missing from the request? Group the answers by relevant specialties, including overlooked branches. Show interactions, trade-offs, and what each perspective would investigate. Keep compatible aims together. Explain which questions to explore first and why. Label any important gaps in coverage.
+- **Specific symptom.** Compare plausible explanations against observable differences. Prefer one only when evidence favors it. Otherwise name the smallest observation that would distinguish them. Consider explanations that could coexist.
+- **Mid-task correction.** If the user rejects an assumption, name it briefly. Restate the question, keep valid constraints, and set aside proposals that depended on the discarded assumption. Reuse earlier findings where they still apply.
 
-## 1. Map the primary field first (branches, concepts, theories, failure modes)
+These situations can overlap. A user may give one symptom as an example of a wider subject. Check the scope of the whole request before narrowing it. Present the main questions before committing to a particular solution, especially in progress updates. For a narrow question, stay brief.
 
-Most blind spots live **inside the primary field itself**, not outside it. Start here as the main event:
+## Concepts that change the work
 
-- **Sub-branch topology**: Map the relevant sub-disciplines, branches, or schools of thought *within* the primary field. Mark which branches are central to the task, which are commonly overlooked blind spots inside the field, and which can wait.
-- **Core concepts, terminology, theories, and philosophies**: Unpack the load-bearing ideas from those branches—scaling depth to the request (tight and surgical for a mid-task unblock; comprehensive and grouped by branch for a deep domain entry; no rigid fixed count). For each key concept, cover:
-  1. **Plain intuition and canonical term**: one plain sentence in the user's language paired with the standard field spelling (usually English).
-  2. **Maps to**: the exact part of the user's task, artifact, or symptom it illuminates.
-  3. **Failure mode without it**: the concrete mistake, blind spot, or flaw practitioners hit when they miss it.
-  4. **Verified primary anchor**: a real paper, standard, textbook, studio postmortem, or system using the term that way (with a verified link or citation).
-  5. **Levers and actionable direction**: the design/method options and trade-offs it unlocks.
+Put the most consequential distinction first. Tie each central idea to a phrase or artifact, explain it plainly alongside the established field term, and show a concrete question the user can now ask. Contrast easy-to-confuse ideas with a case where they lead to different decisions. Explain the cost of treating them alike.
 
-Fold secondary background terms into a compact keyword index line so they stay searchable without drowning the core map.
+For a broad request, show how the specialties fit together before going deep. Look for an important question that the user could not have named with their starting vocabulary. Include competing theories, methods, or schools where their assumptions change the answer. Distinguish shared findings, contested interpretations, and project assumptions. Show what a neighboring field contributes when it changes the question, what carries over, and where the transfer breaks. Explore multiple fields when requested, even if the project uses only one.
 
-## 2. Pull in lateral fields only when genuinely illuminating (optional)
+Open primary sources for central terms and confirm the passage supports that meaning. Link it near the claim. Separate source usage from your application. If verification is unavailable, state the gap and avoid invented labels, references, or certainty. Never present a coined heading as a standard term.
 
-Do **not** force cross-field analogies on every task. Ask first: *Does this problem involve a hidden dimension, actor, constraint, or mechanism that the primary field alone ignores?*
+When the user wants a glossary, deliver the entries. Group by the questions they help answer, with definitions, distinctions, examples, and source links. Cross-reference existing entries and identify genuinely missing concepts. Keep additional search terms easy to find. For ordinary reframing, leave out terms that change nothing.
 
-- **If no—or if an outside analogy feels stretched—omit this section completely.** Depth inside the primary field beats decorative metaphors.
-- **If yes**: Do not settle for a one-line simile. Mine that connected discipline's real **terminology, theories, philosophies, and methods** with the same rigor as Section 1, and explicitly state:
-  - **Why this field connects** (the shared structure or missing dimension, not surface wording);
-  - **What transfers cleanly** (concepts, theories, and operational levers);
-  - **Where the transfer breaks** (the boundary or negative analogy where blindly importing defaults backfires).
+## A usable restatement
 
-## 3. Top-practitioner lens and blind spots
+Give the user their request back in words they could reuse. Preserve open choices and include the new distinctions that would change the next person's work. For a broad map, show how different priorities lead to different follow-up requests. For a small correction, one sentence in the answer is enough. Check whether omitting the distinction would change the question, the evidence sought, or the choice. If none changes, drop it.
 
-Deepen the work without bloating its scope:
+Where evidence can resolve a choice, identify the raw material, a method, and the observation that would change the recommendation. Mark checks as proposed or performed. Separate reversible experiments from commitments and preferences that belong to the user. A conceptual inquiry can end with a better question. A request for orientation alone does not require an implementation plan.
 
-- **Rawest starting material**: the unfiltered artifact a top practitioner inspects first (raw logs, traces, reference photos, viewport buffers, real sessions) rather than summaries.
-- **Settled vs. contested**: separate field consensus from active debate, open trade-offs, or dated heuristics so fluent vocabulary never creates false confidence (*epistemic trespassing*).
-- **Verification check / external oracle**: an objective check outside both the user's gut feel and the model's opinion—either **quantitative** (reproducible test, benchmark, synthetic injection, profiler) or **controlled observational** (locked-camera A/B, static vs. moving check, blind unprompted user test, real-world reference match).
-- **Unmentioned blind spots**: surface the load-bearing constraints, confounders, or structural dependencies absent from the prompt.
+If the user also asked for further work, use the restatement to carry it out. A request to prepare a plan ends with the plan. Respect scope, cost, and authority. If a choice blocks only part of the task, continue the independent parts. Reuse a prior frame on later turns and explain only what changed.
 
-## 4. Handoff, flow control, and automatic persistence
+## Reuse and scope
 
-Match the next move to what the user actually asked for:
+Honor explicit save and read-only instructions. When the user or project instructions call for a continuing record or document, update its existing home when clear. Inspect local guidance and siblings for exact casing, hierarchy, naming, language, and index conventions. Report the path. Keep one-off answers in chat. If the destination is ambiguous, provide the content here and suggest a location.
 
-- **Framing-only or ambiguous/high-cost start**: Finish with a sharpened brief (separating **reversible defaults** to prototype from **hard-to-reverse commitments** left to the user) plus **one immediate first probe** to run before reading further, and wait for confirmation before irreversible or expensive execution.
-- **Embedded inside a broader execution ask**: When the user included reframing as part of a larger request (e.g., *"reframe the concepts first, then investigate/draft/build X"*), present the frame concisely and carry it straight into the requested work—pausing only if a genuinely ambiguous fork or costly commitment requires a user decision.
+Respect neighboring skills’ invocation rules. When installed, use `terminology` for conflicting project names, `literature-research` for prior art, `research-framing` for a testable research plan, `design-exploration` for competing designs, `bug-diagnosis` for debugging, and `evaluation-design` or `evaluation-analysis` for a protocol or results. An interview belongs to `interview`. Route by the requested output, even when the subject spans several fields.
 
-Decide automatically whether to persist a reusable brief (no mode flags needed):
-
-- **Persist automatically** when the workspace is writable, the repository has an unambiguous home for research notes or concepts (from `AGENTS.md`/`CLAUDE.md` or existing siblings), and this session opens a genuinely new domain, recurring failure area, or multi-session track. Mirror the repository's exact conventions before writing:
-  - **Exact path & on-disk casing**: reuse existing directory names verbatim—never create a casing collision (e.g., `docs/` beside `Docs/`).
-  - **Hierarchy & filename pattern**: match sibling depth and naming style (`PascalCase.md`, `kebab-case.md`, `snake_case.md`, date or numeric prefixes).
-  - **Format, language & index**: match sibling headings/frontmatter/language and update the owning index (`README.md` or manifest) when siblings are registered there (or report the exact index line if repo rules restrict index edits). Report the saved path.
-- **Stay in chat (read-only)** for one-off unblocks, read-only/non-project workspaces, or when doc locations/conventions are missing or ambiguous (propose one convention-matched path on a multi-session topic instead of guessing). Respect explicit user save/no-write instructions.
-
-See [worked examples and brief template](references/protocol-and-rubric.md) for both primary-field-only and genuine-lateral-field examples.
-
-## Grounding and discipline
-
-- Verify every link, system, paper, or studio reference via live inspection or search before keeping it. Cut unverified citations; when offline, label memory-only references `[unverified]` explicitly instead of inventing links.
-- Keep prose crisp and free of filler, flattery, or boilerplate.
-- Respect neighboring boundaries: hand off disputed repository names to `terminology`, systematic paper/code sweeps to `literature-research`, hypothesis/threat/kill-criteria locking to `research-framing`, and broad requirement interviews to `interview`.
-
-Read [sources](references/sources.md) when maintaining or attributing this package.
+See [examples and checks](references/protocol-and-rubric.md) for mixed requests, reusable notes, and scope boundaries. See [sources](references/sources.md) when maintaining this package.

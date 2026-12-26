@@ -1,208 +1,85 @@
-# Protocol Reference, Worked Examples, and Durable Brief Template
+# Examples and checks
 
-Use this reference to calibrate depth across both primary-field-only tasks and tasks where a genuine lateral discipline unlocks a hidden dimension, and to structure persistent domain briefs cleanly.
+These synthetic examples illustrate judgment. Use the parts that help the user. The headings and lengths are optional.
 
-## Contents
+## Development · a broad goal with work in progress
 
-- [Quality bar for every section](#quality-bar-for-every-section)
-- [Worked example 1 — Primary-field sub-branch depth (lateral fields omitted)](#worked-example-1--primary-field-sub-branch-depth-lateral-fields-omitted)
-- [Worked example 2 — Primary field + genuine lateral discipline (3D / interactive craft)](#worked-example-2--primary-field--genuine-lateral-discipline-3d--interactive-craft)
-- [Durable domain brief template](#durable-domain-brief-template)
+> “We need to scale our document service by an order of magnitude. Another team is already improving the worker pool. Give me the concepts and research directions first.”
 
-## Quality bar for every section
+**What should grow, and what must hold steady as it grows?** Faster workers could help with a rush of uploads while leaving a long wait for large documents or a slow release process untouched. The team has yet to say what should grow tenfold. Keep the existing worker effort separate.
 
-| Section | Pass bar | Fail sign |
+| Question the team can ask | Concept and meaning | Difference it makes |
 | --- | --- | --- |
-| **0. Local KB + problem split** | Checks existing repo guides/rejections first (preserving on-disk casing); splits genuinely multi-way symptoms with observable signs | Re-recommends discarded options, assumes hardcoded `docs/`, or skips split on ambiguous input |
-| **1. Primary field map** | Maps internal sub-branches/schools first, then unpacks load-bearing concepts, theories, failure modes, and verified anchors at proportional depth | Flat glossary dump with no branch map, unverified links, or artificially cramped/bloated fixed counts |
-| **2. Lateral fields (optional)** | **Omitted when unnecessary**; when a genuine hidden dimension exists, mines real theories/terms deeply and marks where the transfer breaks | Mandatory forced metaphors ("like an orchestra") when primary-field depth already answers the task |
-| **3. Top-practitioner lens** | Names rawest unfiltered artifact, separates settled vs. contested, gives an executable or controlled-observation check + concrete blind spots | Cites summaries, presents heuristics as law, or leaves "looks good" as the only check |
-| **4. Handoff & persistence** | Matches flow (stops with probe on framing-only; carries forward when embedded in a larger ask); mirrors exact repo hierarchy/casing/index rules | Refuses to proceed when user asked to frame-and-run, or creates `docs/` beside `Docs/` |
+| Can we finish more work with the same mix of file sizes? | [Throughput](https://sre.google/sre-book/service-level-objectives/) is completed work per unit time. | Count successful conversions per minute by size class. More uploads accepted into a queue can hide a growing backlog. |
+| Can a person open the finished file sooner? | [End-to-end latency](https://sre.google/sre-book/service-level-objectives/) covers the wait from submission to usable output. | Trace slow requests across queue and processing stages. A larger batch could improve throughput while making the first arrival wait longer. |
+| How close are we to a limit during bursts? | [Saturation](https://sre.google/sre-book/monitoring-distributed-systems/) describes how full the limiting resource is. | Compare queue growth with resource use during a burst. Storage can still be full when CPU usage is low. |
+| Can we ship support for more formats without slowing down releases? | In software delivery, [change lead time](https://dora.dev/guides/dora-metrics/) runs from commit to production. | Check release records if the ambition includes team capacity. This measure misses design time before a commit and says little about conversion speed. |
 
----
+Start with the first two because the brief names the service and a worker effort. The third constrains both. The fourth matters if the product roadmap is also growing. Nothing here establishes a bottleneck.
 
-## Worked example 1 — Primary-field sub-branch depth (lateral fields omitted)
+**Reusable request** — “Compare increasing successful conversion throughput at a fixed wait target with reducing end-to-end wait at today's load. Use matched file sizes and burst windows. Identify which limits the worker project already covers and what evidence we lack. Keep release capacity separate unless format delivery is also a goal.”
 
-**User input (casual mid-project ask):** *"I want to audit this open-source network daemon for real security bugs, not lint warnings. Before I start grepping, lay out the branches and concepts I should actually think through."*
+If a later correction says “We meant getting formats to customers faster,” carry over release records, drop the worker assumption, and add the unmeasured interval from a format request to the first commit. A tenfold throughput study would then answer the wrong question.
 
-### 0. Local KB check + problem split
+## Research · two explanations that can coexist
 
-*(First check existing repo threat models, security policies, or prior audit notes.)* This ask could aim at two distinct scopes:
+> “Models from the same training recipe tie on our test set but behave differently at a new site. What concepts am I missing?”
 
-1. **Vulnerability discovery & root-cause auditing** (finding exploitable flaws across trust boundaries) — *sign:* you want novel bugs and variant classes in the daemon itself.
-2. **Hardening & compliance review** (checking flags, TLS ciphers, and dependency CVEs) — *sign:* you want baseline deployment hygiene rather than logic/memory bugs.
+[Underspecification](https://jmlr.org/papers/v23/20-1335.html) asks whether the training and selection procedure admits different predictors that look equally good on the original test. [Shortcut learning](https://arxiv.org/abs/2004.07780) asks whether a predictor uses a rule that works in the benchmark and fails under new conditions. One concerns what the procedure can select. The other concerns what a model relies on.
 
-**Selected frame:** #1 (**trust-boundary vulnerability discovery**), since the user explicitly ruled out shallow lint/hygiene checks.
+For example, all models might rely on the same incidental page border. That would make the border worth investigating even if the models never disagree. Conversely, disagreement on the new site does not identify a border effect. Neither paper establishes the cause here.
 
-### 1. Primary field map — Vulnerability Research sub-branches
+**Reusable request** — “For models tied on the original test, compare their predictions on the same new-site cases. Separately, check whether predictions follow a border change that preserves the correct answer. Report disagreement and sensitivity separately, including what each comparison leaves unresolved.”
 
-| Sub-branch inside Security / VR | Role here | Core focus |
+A useful first check is whether the models actually saw the same cases and label definitions. If the site changed its labels, revisit the comparison before interpreting disagreement. A full research proposal can wait.
+
+## A glossary that supports later decisions
+
+> “Our handbook uses ‘speed’ for everything. Expand the glossary so we can actually use it in reviews.”
+
+Suppose the handbook already covers throughput and calls any elapsed time “speed.” Link the throughput entry, clarify its units, and add entries under the questions they answer. Here is an excerpt suitable for that handbook.
+
+**How long does the person wait?** [End-to-end latency](https://sre.google/sre-book/service-level-objectives/) means elapsed time across the whole operation. For conversion, start at submission and stop when the file can be opened. A worker that finishes in one second after a nine-second queue still makes the person wait at least ten seconds. Ask for the submission and ready timestamps.
+
+**How long does a code change take to reach customers?** [Change lead time](https://dora.dev/guides/dora-metrics/) covers commit to production. [Deployment frequency](https://dora.dev/guides/dora-metrics/) counts how often releases happen. Daily releases can coexist with a change waiting two weeks. Ask which commits shipped in each release before inferring that changes reach users quickly.
+
+**Reusable review question** — “When we say ‘faster,’ are we discussing more conversions per minute, shorter waits, or an earlier release of a change? Give the unit and the events that define the measurement.”
+
+## Evaluation · a narrow distinction with a requested calculation
+
+> “We got one success in three independent tries on each of two tasks. Does ‘passes in three’ mean reliable? Show both readings on those rows.”
+
+[The τ-bench paper, pp. 4–5](https://arxiv.org/pdf/2406.12045#page=4) distinguishes finding a success within a set of attempts from succeeding every time. For these complete groups of three, the observed fractions are:
+
+| Question | Measure | Result |
 | --- | --- | --- |
-| **Attack-surface & trust-boundary modeling** | **Central (start here)** | Untrusted input entry points, privilege transitions, parser boundaries |
-| **Dynamic fuzzing & coverage-guided mutation** | **Central** | Feeding malformed protocol/state sequences to crash or violate invariants |
-| **Program analysis & taint tracking** | **Central** | Tracing untrusted bytes from network read to dangerous sinks (memory, exec, auth) |
-| **Variant analysis & root-cause classes** | **Often overlooked** | Turning one historical CVE or parser bug into a repo-wide structural query |
-| **Exploit primitives & weird machines** | **Later (after bug found)** | Proving reachability/impact beyond a DoS crash |
-| **Supply-chain / SBOM / config compliance** | **Defer** | Out of scope for deep daemon logic bugs |
+| Did at least one of the three attempts succeed for that task? | `pass@3` | 2 of 2 tasks |
+| Did all three attempts succeed for that task? | `pass^3` | 0 of 2 tasks |
 
-**Load-bearing concepts & theories (grouped by priority):**
+A workflow that can verify and select a successful answer may care about `pass@3`. Repeated success under the same conditions is the question behind `pass^3`. A user who gets one attempt would also want the single-attempt result, here 2 successes in 6 attempts. Two tasks leave substantial uncertainty about new tasks.
 
-1. **Trust boundary & attacker-controlled surface** — Every point where bytes cross from a lower-privilege external actor into privileged parsing or state mutation.
-   - *Maps to:* deciding where to audit instead of randomly grepping the whole repo.
-   - *Failure mode without it:* Spending days auditing internal helper functions that only receive trusted config while missing pre-auth packet parsers.
-   - *Anchor:* Adam Shostack, *Threat Modeling: Designing for Security* (2014).
-   - *Levers:* Enumerate unauthenticated network/IPC entry points first; rank by privilege level and parser complexity.
-2. **Parser differentials & state-machine desynchronization** — Security checks and downstream handlers disagreeing on how the same input is parsed (framing, encoding, canonicalization, auth state transitions).
-   - *Maps to:* real protocol/logic bugs that static linters never catch.
-   - *Failure mode without it:* Checking individual functions in isolation misses multi-step protocol bugs (e.g., post-auth command accepted during handshake).
-   - *Anchor:* LangSec (Bratus et al., *Language-Theoretic Security*) — verify link in live runs.
-   - *Levers:* Map the protocol's state transitions explicitly and test out-of-order, duplicated, and half-closed frames.
-3. **Structure-aware & stateful fuzzing** — Mutating inputs according to protocol grammar and session state with sanitizers enabled (ASan/UBSan/MSan), rather than random byte flips.
-   - *Maps to:* finding deep bugs past checksum/header gates.
-   - *Failure mode without it:* Naive fuzzers stall at the first length/magic-byte check and report "0 crashes" on buggy parsers.
-   - *Anchor:* libFuzzer / AFL++ structure-aware fuzzing docs — verify link in live runs.
-   - *Levers:* Build one thin harness directly around the frame decoder + state dispatcher with sanitizers on.
-4. **Variant analysis (root-cause class hunting)** — Studying past CVEs and security commits in this daemon (and sibling daemons) to extract the recurring mistake pattern and search for unfixed twins.
-   - *Maps to:* highest signal-to-effort way to find real bugs in mature codebases.
-   - *Failure mode without it:* Starting blind misses the exact coding patterns and historical blind spots that already produced vulnerabilities here.
-   - *Anchor:* Project Zero / Trail of Bits root-cause & variant-analysis writeups.
-   - *Levers:* Pull the last 20 security-related commits/advisories, classify each root cause, and sweep all sibling handlers.
+**Reusable request** — “Report at-least-one, single-attempt, and all-attempt success separately, with the denominator for each. State who could identify the successful answer.” The supplied rows suffice for this calculation.
 
-*Secondary terms:* `TOCTOU`, `integer truncation / sign extension`, `negative-space audit coverage`, `oracle / sanitizer invariant`, `delta debugging (PoC minimization)`.
+## Writing and teaching · borrowing a concept
 
-### 2. Lateral fields
+> “Readers finish the tutorial quickly but need help again next week. What should ‘clearer’ mean here?”
 
-*Omitted — the primary security/VR sub-branches already cover the full technical problem space; importing an outside analogy here would add noise rather than insight.*
+Fast completion with the guide open is a measure of immediate performance. Learning research distinguishes this from [retention and transfer](https://pubmed.ncbi.nlm.nih.gov/25910388/). Can readers repeat the same task later? Can they adapt to a changed example? Those questions suggest different edits.
 
-### 3. Top-practitioner lens & blind spots
+A study of [recall after reading prose](https://pubmed.ncbi.nlm.nih.gov/16507066/) motivates trying a recall exercise when independent recall is the goal. The study does not establish that readers should memorize a reference manual. For a lookup tool, finding the right instruction quickly next week might be a better outcome.
 
-- **Rawest starting material:** Pre-auth socket/IPC read loops, protocol parser source, and `git log` of past security fixes—not the architecture diagram in `README.md`.
-- **Settled vs. contested:** *Settled:* sanitizers + structure-aware fuzzing beat unguided code reading on complex parsers; historical fix diffs are prime variant seeds. *Contested:* how much symbolic execution pays off relative to targeted fuzzing + manual state-machine review on stateful network daemons.
-- **Verification check / oracle:** A minimal deterministic reproducer (packet script or fuzz corpus seed) triggering an invariant violation or sanitizer crash against the unmodified daemon binary.
-- **Blind spots:** (1) Auth/session reset paths after error returns, (2) non-default compile flags or optional protocol extensions, (3) logging/metrics paths that touch untrusted bytes without bounds checks.
+**Reusable request** — “Decide whether this page should support later lookup or teach independent use. For lookup, compare time to find the needed step. For independent use, compare delayed performance on a familiar and a changed example.” Keep access to the guide consistent within each comparison.
 
-### 4. Handoff & immediate first probe
+## Reusable notes
 
-> **Sharpened brief:** Map all unauthenticated network/IPC entry points and the last 20 security-relevant commits in this daemon first. Rank parser and state-transition handlers by attack surface, then build one minimal sanitizer-instrumented harness around the highest-risk pre-auth parser while sweeping sibling handlers for historical bug variants. Leave disclosure/filing scope decisions to me.
->
-> **Immediate first probe:** List every socket/IPC read call and pre-auth handler entry point alongside `git log --grep='fix\|vuln\|overflow\|auth\|crash' -n 30` to pick the single highest-leverage target module before reading any other code.
+For ongoing work, preserve the user's goal and constraints, useful distinctions with source links, what was observed, what remains an assumption, and the next question in the project's existing format. In a later update, record what changed and which decision it affects. Link to existing definitions where possible.
 
----
+## Review questions
 
-## Worked example 2 — Primary field + genuine lateral discipline (3D / interactive craft)
+- Could a reader use the revised wording to request different evidence or make a different choice? If the result is only a synonym list, supply a concrete contrast.
+- For a survey, would the map still make sense if the current implementation disappeared? Include important questions the existing record has no place for.
+- For a symptom, what observation would change the leading explanation? Mark an untested check as proposed.
+- For a correction, did a withdrawn premise sneak back into the recommendation? Preserve unaffected work.
+- Did the answer deliver the requested glossary, comparison, or next step? Avoid turning every question into a research program.
 
-**User input:** *"Our 3D workshop interior has high-res textures and dozens of props, yet screenshots still look like a sterile plastic movie set instead of a lived-in room."*
-
-### 0. Local KB check + problem split
-
-*(First check existing art guides, concept docs, or previously rejected lookdev studies.)* This felt symptom splits into:
-
-1. **Material / lighting response failure** — *sign:* wood, metal, and ceramic share uniform highlight widths even in close-up stills.
-2. **Spatial & compositional sterility** — *sign:* materials hold up close, but wide shots feel staged or museum-like.
-3. **Scale & camera distortion** — *sign:* furniture proportions or FOV make life-size objects read as miniatures.
-
-**Selected frame:** #1 + #2 combined (**material specular differentiation + lived-in spatial storytelling**).
-
-### 1. Primary field map — Real-Time 3D Environment Art sub-branches
-
-| Sub-branch inside 3D Environment Art | Role here | Core focus |
-| --- | --- | --- |
-| **Lookdev & PBR material response** | **Central** | Roughness dynamic range, specular contrast, micro-bevels |
-| **Lighting & exposure balance** | **Central** | Contact shadows (AO), key-to-fill ratio, local exposure |
-| **Level composition & detail hierarchy** | **Central** | Primary/secondary/tertiary forms, visual rest areas |
-| **Asset optimization / LOD / performance** | **Defer** | Keep frame budget visible, but diagnose realism first |
-
-**Core concepts & failure modes:**
-
-1. **Roughness contrast & specular response** — Real materials scatter light at sharply different highlight widths (oiled wood, bare metal, matte plaster), and wear changes roughness more visibly than color.
-   - *Maps to:* "plastic movie set even with high-res textures."
-   - *Failure mode without it:* Uniform mid-range roughness (`0.4–0.6`) makes every surface look like coated plastic.
-   - *Anchor:* Pharr, Jakob & Humphreys, *PBR Book*; Burley (SIGGRAPH 2012, Disney Principled BRDF).
-   - *Levers:* Inspect the grayscale roughness buffer across adjacent materials before editing albedo.
-2. **Primary / secondary / tertiary hierarchy & rest areas** — Balancing silhouette (primary), functional parts (secondary), and contact wear (tertiary) while keeping 30–40% of surfaces visually quiet.
-   - *Maps to:* cluttered-yet-flat wide shots.
-   - *Failure mode without it:* High-frequency detail everywhere kills depth readability.
-   - *Anchor:* Environment-art composition references (e.g., Wucius Wong, *Principles of Form and Design*).
-   - *Levers:* Concentrate wear at contact zones (handles, edges, floor scuffs) and clear visual noise from background planes.
-3. **Local exposure & contact shadows** — Balancing window daylight against indoor bounce and grounding resting objects with tight ambient occlusion.
-   - *Maps to:* props looking "pasted on" or floating.
-   - *Failure mode without it:* Flat fill light detaches props from tables by a few millimeters visually.
-   - *Anchor:* Akenine-Möller et al., *Real-Time Rendering*.
-   - *Levers:* Check table-surface contact grounding at close camera height before adding more light sources.
-
-*Secondary terms:* `texel density`, `chamfered/beveled edges (avoiding razor 90° CG corners)`, `scale cues`, `SSAO/GTAO`.
-
-### 2. Lateral fields (genuine hidden dimension: human habitation & visual perception)
-
-Because a "lived-in room" is ultimately read by a human observer interpreting **traces of human activity and architectural age**—not just shaders—two adjacent disciplines unlock concepts pure 3D shader work misses:
-
-- **Environmental psychology & cinematography set dressing**
-  - *Why it connects:* Both study how humans infer recent human presence in seconds without explicit narration.
-  - *Core concepts & theories:* **Behavioral residue** (Sam Gosling, *Snoop* — physical traces of ongoing tasks, working clearance where hands actually reach, half-finished actions rather than evenly spaced shelf clutter); **dressing for action** and **practical lighting** (film production design — lighting motivated by real fixtures and staging a room for the occupant's last 10 minutes).
-  - *Where the transfer breaks:* Film cheats geometry and lights for a single fixed camera; an interactive 3D space must hold up from 360° player movement, close inspection, and interactive drawer/door states.
-- **Architecture & building archaeology**
-  - *Why it connects:* Real rooms accumulate modifications over time along circulation paths and structural joints.
-  - *Core concepts & theories:* **Shearing layers** (Stewart Brand / Frank Duffy — structure, surfaces, fixtures, and loose objects age at different speeds), **reach envelopes & circulation paths**, **built-in joinery** (purpose-built storage fitting architectural recesses rather than freestanding boxes).
-  - *Where the transfer breaks:* Pure historical realism can create visual clutter that hides gameplay affordances and confuses players about which objects are interactive.
-
-### 3. Top-practitioner lens & blind spots
-
-- **Rawest starting material:** Unprocessed viewport captures (lit color + grayscale roughness + lighting-only buffer) from **3 locked cameras** (doorway entry, workbench close-up, low contact angle) beside 3–5 real photographs of working rooms under similar daylight—not stylized concept art.
-- **Settled vs. contested:** *Settled:* flat roughness, missing contact shadows, and razor-sharp 90° edges immediately read as CG plastic. *Contested:* how much photographic clutter aids immersion before hurting interactive readability and frame cost.
-- **Controlled observational check (oracle):** Locked-camera before/after renders under identical lighting and FOV + a 10-second walk-through clip verifying (a) grayscale roughness separation, (b) contact grounding, and (c) unprompted identification of interactive objects without UI labels.
-- **Blind spots:** (1) Razor-sharp 90° mesh edges, (2) inconsistent real-world object scale flipping the room into "miniature" perception, (3) over-cluttering interactive targets.
-
-### 4. Handoff & immediate first probe
-
-> **Sharpened brief:** Capture three locked cameras (entry, workbench close-up, contact angle) in lit color and grayscale roughness buffer, check physical dimensions against real reference heights, and prototype reversible lookdev + behavioral-residue changes on **one workbench corner only** before touching the rest of the room. Leave overall mood and time-of-day lighting direction to me.
->
-> **Immediate first probe:** Dump the grayscale roughness buffer and lighting-only view for the workbench close-up camera alongside one real reference photo to isolate whether the plastic read comes from flat roughness, missing contact shadows, or lighting ratio before re-authoring any asset.
-
----
-
-## Durable domain brief template
-
-Before persisting any brief, match the repository's real layout instead of assuming a default path:
-
-| Check | Inspect first | Avoid |
-| --- | --- | --- |
-| **Destination & hierarchy** | `AGENTS.md`, `CLAUDE.md`, `README.md`, and sibling research/doc trees | Inventing a parallel top-level folder when a doc/research home exists |
-| **Directory & file casing** | Exact on-disk spelling of parent dirs and sibling files (`Docs/` vs `docs/`, `PascalCase` vs `kebab-case` vs `snake_case`, `YYYY-MM-DD-` prefixes) | Creating `docs/` beside `Docs/` (breaks case-sensitive Linux/Git) or mixing casing styles |
-| **Structure & metadata** | Frontmatter, heading depth, language, and link style of 1–2 recent sibling notes | Dropping an English template into a Korean guide (or vice versa) with mismatched frontmatter |
-| **Index registration** | Whether sibling notes are linked in `README.md`, a topic index, or a lookup manifest | Leaving an orphan note unlinked when the directory maintains an index |
-| **Write scope & ambiguity** | `.gitignore`, project edit restrictions, or multiple competing doc roots | Guessing between two competing homes—stay read-only and propose the path |
-
-When no existing repository template applies, use this compact one-page layout (adapting language and headings to the project):
-
-```markdown
-# Domain Brief: <Topic>
-
-- **Date:** YYYY-MM-DD
-- **Local KB checked:** <Existing guides / previously rejected options, or "none">
-- **Selected frame:** <Term + 1-line rationale; rejected candidates>
-- **Rawest starting material:** <Exact artifact / log / capture / reference>
-- **Verification check / oracle:** <Executable test or controlled observational check>
-
-## Primary Field Branches & Core Concepts
-
-| Sub-branch | Core Concept / Theory | Plain Meaning | Failure Mode Without It | Anchor & Levers |
-| --- | --- | --- | --- | --- |
-
-*Secondary index:* `term-1`, `term-2`, `term-3`
-
-## Lateral Fields (include only when genuinely illuminating)
-
-| Connected Field | Why It Connects | Transferred Concepts / Theories | Where Transfer Breaks |
-| --- | --- | --- | --- |
-
-## Settled vs. Contested
-
-- **Settled:** ...
-- **Contested:** ...
-
-## Blind Spots, Reversibility & First Probe
-
-- **Blind spots:** ...
-- **Reversible defaults vs. hard-to-reverse choices:** ...
-- **Immediate first probe:** ...
-```
+A fixed request such as “calculate p95 for this file,” “rename this field,” or “fix this known typo” normally goes straight to the task. Reframe only if the user asks for it or an unresolved distinction materially changes the work.

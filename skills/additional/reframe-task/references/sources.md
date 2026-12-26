@@ -1,20 +1,18 @@
-# Sources and Maintenance Notes
+# Sources and maintenance
 
-This skill adapts ideas from open engineering workflows and cognitive/epistemology literature into an original, domain-general pre-work protocol under this repository's MIT license.
+## Workflow origins
 
-## Engineering workflow inspiration
+Lauren Tan's pstack separates two useful tasks. [Reframe](https://github.com/cursor/plugins/blob/3f7f415a493a0d5d42c8a178469f0146e8e7f6a1/pstack/skills/reframe/SKILL.md) teaches the vocabulary that changes the work, checks how sources use it, and rewrites the request. [Sharpen](https://github.com/cursor/plugins/blob/3f7f415a493a0d5d42c8a178469f0146e8e7f6a1/pstack/skills/sharpen/SKILL.md) supplies raw material, methods, and evidence for a stronger task. The [standalone mirror](https://github.com/backnotprop/pstack) carries the same two prompts at the time of review.
 
-- **Lauren Tan (`@poteto`), `pstack` (`/reframe` and `/sharpen`):** Inspired the two-part entry ramp of starting from raw operator artifacts, splitting ambiguous problem frames with distinguishing signs, borrowing cross-field analogies with explicit break points, verifying every cited link before keeping it (`/reframe`), and deepening tasks via top-practitioner raw materials, external oracles, and experiment-vs.-preference separation (`/sharpen`). Source inspected at `backnotprop/pstack` (`skills/reframe/SKILL.md`, `skills/sharpen/SKILL.md`).
+This package adapts those ideas for both targeted questions and open exploration. Its choices about scope, evidence, and reuse are editorial decisions. Compatible goals can stay open, the number of terms follows the task, and a request for concepts can stand on its own.
 
-## Cognitive science and epistemology foundations
+## Conceptual background
 
-- **Threshold Concepts:** Jan H. F. Meyer & Ray Land (2003), *"Threshold Concepts and Troublesome Knowledge: Linkages to Ways of Thinking and Practising within the Disciplines,"* ETL Project Occasional Report 4 — motivates restricting Step 1 to 4–6 transformative, decision-changing concepts rather than flat glossary dumps.
-- **Structure-Mapping and Negative Analogy:** Dedre Gentner (1983), *"Structure-Mapping: A Theoretical Framework for Analogy,"* *Cognitive Science* 7(2):155–170; Mary Hesse (1966), *Models and Analogies in Science* — motivates transferring relational structure across neighboring fields while explicitly stating where the analogy breaks (*negative analogy*).
-- **Problem Setting and Frame Innovation:** Donald A. Schön (1983), *The Reflective Practitioner*; Kees Dorst (2015), *Frame Innovation: Create New Thinking by Design* (MIT Press) — motivates explicit problem reframing before solution execution.
-- **Epistemic Trespassing and Interactional Expertise:** Nathan Ballantyne (2019), *"Epistemic Trespassing,"* *Mind* 128(510):367–395; Harry Collins & Robert Evans (2007), *Rethinking Expertise* (University of Chicago Press) — motivates separating *settled* consensus from *contested* debates and anchoring every frame to an external oracle so fluent AI terminology does not create an illusion of domain mastery.
+- Meyer and Land, [Threshold Concepts and Troublesome Knowledge](https://citeseerx.ist.psu.edu/document?doi=b98202852dc631ced19a98414cbd9e9461c10417&repid=rep1&type=pdf#page=1), introduction. Some concepts change how a learner can understand a subject. The authors' educational theory supplies no term quota for this skill.
+- Gentner, [Structure-Mapping](https://groups.psych.northwestern.edu/gentner/papers/Gentner83.2b.pdf), pp. 155–157. Look for corresponding relations across domains. The instruction to explain where a transfer fails is a practical check on the application.
 
-## Maintenance rules
+The [worked examples](protocol-and-rubric.md) link the source for each distinction. Their scenarios and calculations are illustrative. No source establishes how well this skill performs.
 
-- Keep implicit invocation enabled (`allow_implicit_invocation: true` in `agents/openai.yaml`, no `disable-model-invocation: true` in `SKILL.md`) with a tight, bounded description (<= 380 chars) and explicit exclusions (`terminology`, `literature-research`, `research-framing`) so `/reframe-task` triggers naturally from casual requests without shadowing routine coding or lookup tasks.
-- Keep `SKILL.md` crisp and focused on adaptive procedure; put worked examples and templates in `references/protocol-and-rubric.md`.
-- Do not copy proprietary or private project examples into this public package; keep all worked examples synthetic.
+## Maintenance
+
+Keep implicit invocation enabled, the description within 380 characters, and examples synthetic. Preserve boundaries with terminology, literature-research, research-framing, and evaluation-design. Check both the usefulness of a rewrite and the cases where no rewrite is needed. Discovery and metadata checks alone cannot demonstrate either behavior.
