@@ -2,7 +2,7 @@
 
 ## Reframe Task
 
-[reframe-task](../skills/additional/reframe-task/) grew out of the former `domain-lens`. It keeps implicit invocation and field mapping, restores a reusable restatement, and separates open goals from competing explanations. Project naming, prior art, research proposals, and evaluation protocols retain their existing owners. A request for conceptual orientation alone does not authorize creating a project record.
+[reframe-task](../skills/additional/reframe-task/) grew out of the former `domain-lens`. It separates open goals from competing explanations and rewrites the request using field concepts and earlier project evidence. Calling it by name for project work now saves useful findings in the project's existing documentation, with `docs/field-guide.md` as a fallback. It checks the route from the applicable `AGENTS.md` or equivalent instructions through the index to the evidence, adding a short pointer where needed. Existing collections can keep their layout. Explicit requests to save and project recording instructions also apply. Implicit selection alone permits lookup. Read-only and chat-only requests leave files untouched. Project naming, prior art, research proposals, and evaluation protocols retain their existing owners.
 
 ## Five-pillar research, training, evaluation, and paper suite upgrade on 2026-12-25
 

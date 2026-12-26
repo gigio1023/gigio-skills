@@ -121,7 +121,7 @@ For an in-place update of a tracked skill, use its name, for example `npx --yes 
 
 | Skill | Install set | Purpose |
 | --- | --- | --- |
-| [reframe-task](skills/additional/reframe-task/) | additional | Turn a rough goal or symptom into a reusable question using field concepts, distinguishing evidence, and open choices |
+| [reframe-task](skills/additional/reframe-task/) | additional | Reframe goals with field concepts and earlier findings. Calling it by name saves useful project findings and links them from project instructions |
 | [interview](skills/additional/interview/) | additional | Check for blind spots or ask focused questions to resolve a decision |
 | [work-plan](skills/additional/work-plan/) | additional | Write, execute, or review a plan through the next decision |
 | [work-status](skills/additional/work-status/) | additional | Compare current evidence with the goal and identify blockers and next actions |
