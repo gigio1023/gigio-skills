@@ -100,7 +100,7 @@ class S:
     def __init__(s, sec, title, cond=(), status=None, foot='', size=27, bare=False):
         s.num, s.sec, s.title, s.cond, s.status, s.foot = NOW[0], sec, title, cond, status, foot
         s.o, s.txt = [], []
-        s.dense = False  # True on a reference page (glossary) turns off the word limits
+        s.weight = 'standard'  # or 'light', 'heavy', 'reference' (appendix); build.py limits words by it
         if not bare:
             s._chrome(size)
 
@@ -132,8 +132,10 @@ class S:
         s.path('M' + ' L'.join(f'{n(x)} {n(y)}' for x, y in pts) + ' Z', fill, stroke, sw)
 
     # ---- text -------------------------------------------------------------
-    def t(s, x, y, txt, size=15, w=400, fill=INK, a='start', mono=False, box=None, ls=0.0, maxw=None):
+    def t(s, x, y, txt, size=16, w=400, fill=INK, a='start', mono=False, box=None, ls=0.0, maxw=None):
         """One line, baseline at y. box=(x,y,w,h) declares the container for the layout check."""
+        if not txt:
+            return 0.0
         s.txt.append(txt)
         width = tw(txt, size, w, mono, ls)
         lim = maxw or (box[2] if box else None)
@@ -153,7 +155,7 @@ class S:
         s.add(f'<text x="{n(x)}" y="{n(y)}" font-family="{fam}" font-size="{n(size)}" font-weight="{w}" fill="{fill}" text-anchor="{a}"{l}{b}>{esc(txt)}</text>')
         return width
 
-    def rich(s, x, y, segs, size=15, a='start', box=None):
+    def rich(s, x, y, segs, size=16, a='start', box=None):
         """segs: (text, dict(w=, fill=, mono=, size=)); laid out left to right on one baseline."""
         parts, widths = [], []
         for seg in segs:
@@ -173,7 +175,7 @@ class S:
             cx += wd
         return total
 
-    def tc(s, x, y, w_, h, txt, size=15, w=400, fill=INK, mono=False, pad=6, a='middle', dy=0):
+    def tc(s, x, y, w_, h, txt, size=16, w=400, fill=INK, mono=False, pad=6, a='middle', dy=0):
         """Centred in a box; multi-line via \\n. Fails the build when it does not fit."""
         lines = txt.split('\n')
         lh = size * 1.28
@@ -182,7 +184,7 @@ class S:
         for i, ln in enumerate(lines):
             s.t(px, top + i * lh, ln, size, w, fill, a, mono, box=(x + pad, y, w_ - 2 * pad, h))
 
-    def para(s, x, y, width, txt, size=15, w=400, fill=SUB, lh=1.42, a='start', maxlines=None):
+    def para(s, x, y, width, txt, size=16, w=400, fill=SUB, lh=1.42, a='start', maxlines=None):
         """Wrapped text; first baseline at y. Returns the baseline after the last line."""
         lines = wrap(txt, size, width, w)
         if maxlines and len(lines) > maxlines:

@@ -16,7 +16,7 @@ Reads <deck dir>/slides.py. Writes into the same folder:
     contact_NN.png          up to eight pages on one sheet
     audit/text.txt          text read back from the PDF, for a word search
 
-Exit 0 only when every check passes, 1 on a deck problem or layout issue, 2 on missing setup.
+Page images from an earlier build are removed first. Exit 0 only when every check passes, 1 on a deck problem or layout issue, 2 on missing setup.
 """
 import argparse
 import base64
@@ -37,12 +37,26 @@ from playwright.sync_api import Error as PlaywrightError, sync_playwright  # noq
 
 import slidekit as K  # noqa: E402
 
-# Word limits per page. They come from decks their readers accepted, not from a study.
-MAX_CHARS = 520        # non-space characters, title and foot line included
+# Page weight and pacing. House values calibrated on two decks, not research findings.
+LIMITS = {             # weight: (non-space characters on the page, long lines); 'reference' is exempt
+    'light': (270, 2),
+    'standard': (450, 4),
+    'heavy': (660, 6),
+}
 LONG_LINE = 34         # a text line longer than this counts as long (title and foot excluded)
-MAX_LONG_LINES = 5
+# Sequence rules, for decks with at least this many body (not reference) pages.
+PACED_FROM = 8
+MAX_WITHOUT_LIGHT = 3  # pages in a row with no light page
+BODY_PER_HEAVY = 5     # about one heavy page in this many body pages, rounded
 
 SHEET_PAGES, SHEET_CELL, SHEET_GAP = 8, (800, 450), 12
+
+
+def clear_outputs(root):
+    """Remove what an earlier build rendered, so that a failed build cannot show old pages as current."""
+    for pattern in ('page_previews/*.png', 'contact_*.png', 'figures/*.svg', 'report.html', 'audit/text.txt'):
+        for old in root.glob(pattern):
+            old.unlink()
 
 
 def load_deck(root):
@@ -69,21 +83,42 @@ def run_pages():
     return slides
 
 
-def check_density(slides):
-    """A page that needs more words than this needs a different figure or a split."""
-    chars, long_lines = [], []
+def check_words(slides):
+    """Hold each page to the limit of its weight. Returns the character count per page."""
+    counts = []
     for s in slides:
         count = sum(len(''.join(t.split())) for t in s.txt)
         long = sum(len(t) > LONG_LINE for t in s.txt if t not in (s.title, s.foot))
-        chars.append(count)
-        long_lines.append(long)
-        if s.dense:
+        counts.append(count)
+        if s.weight == 'reference':
             continue
-        if count > MAX_CHARS:
-            K.problems.append((s.num, 'dense', f'{count} characters, limit {MAX_CHARS}'))
-        if long > MAX_LONG_LINES:
-            K.problems.append((s.num, 'prose', f'{long} lines over {LONG_LINE} characters, limit {MAX_LONG_LINES}'))
-    return statistics.median(chars), statistics.median(long_lines)
+        if s.weight not in LIMITS:
+            K.problems.append((s.num, 'weight', f'{s.weight!r} is not light, standard, heavy or reference'))
+            continue
+        max_chars, max_long = LIMITS[s.weight]
+        if count > max_chars:
+            K.problems.append((s.num, 'dense', f'{count} characters, limit {max_chars} on a {s.weight} page'))
+        if long > max_long:
+            K.problems.append((s.num, 'prose', f'{long} lines over {LONG_LINE} characters, limit {max_long} on a {s.weight} page'))
+    return counts
+
+
+def check_pacing(slides):
+    """Sequence rules over the body pages of a long enough deck."""
+    body = [s for s in slides if s.weight != 'reference']
+    if len(body) < PACED_FROM:
+        return
+    without_light = 0
+    for before, s in zip([None, *body], body):
+        if before and before.weight == s.weight == 'heavy':
+            K.problems.append((s.num, 'rhythm', f'heavy page right after heavy page {before.num:02d}'))
+        without_light = 0 if s.weight == 'light' else without_light + 1
+        if without_light == MAX_WITHOUT_LIGHT + 1:
+            K.problems.append((s.num, 'rhythm', f'more than {MAX_WITHOUT_LIGHT} pages in a row without a light one'))
+    heavy = [s for s in body if s.weight == 'heavy']
+    allowed = round(len(body) / BODY_PER_HEAVY)
+    if len(heavy) > allowed:
+        K.problems.append((heavy[allowed].num, 'rhythm', f'{len(heavy)} heavy pages in {len(body)} body pages, at most {allowed}'))
 
 
 def font_face(family, table):
@@ -165,8 +200,6 @@ def pixmap_image(page, width):
 def save_images(doc, root):
     previews = root / 'page_previews'
     previews.mkdir(exist_ok=True)
-    for old in [*previews.glob('*.png'), *root.glob('contact_*.png')]:
-        old.unlink()
     cells = []
     for number, page in enumerate(doc, 1):
         pixmap_image(page, 2 * K.W).save(previews / f'{number:02d}.png')
@@ -207,25 +240,33 @@ def main():
     if not (root / 'slides.py').is_file():
         print(f'no slides.py in {root}', file=sys.stderr)
         return 2
+    clear_outputs(root)
     absent = [name for name in [*K.FACES.values(), *K.MONO.values()] if not (K.FONTS / name).is_file()]
     if absent:
         print(f'fonts missing in {K.FONTS}: {", ".join(absent)}\nRun: uv run --no-project {HERE / "fetch_fonts.py"}', file=sys.stderr)
         return 2
 
-    deck = load_deck(root)
-    slides = run_pages()
-    chars, long_lines = check_density(slides)
+    try:
+        deck = load_deck(root)
+        slides = run_pages()
+    except BaseException:
+        print('Stopped in slides.py. Page images were removed; a PDF in this folder is from an earlier build.', file=sys.stderr)
+        raise
+    (root / deck.PDF).unlink(missing_ok=True)
+    counts = check_words(slides)
+    check_pacing(slides)
+
+    for s, count in zip(slides, counts):  # before rendering, so the rhythm shows even when the build fails
+        print(f'{s.num:02d} {s.weight:<9} {count:>4} {"#" * round(count / 20)}')
+    for problem in K.problems:
+        print('PROBLEM', *problem)
 
     (root / 'figures').mkdir(exist_ok=True)
-    for old in (root / 'figures').glob('*.svg'):
-        old.unlink()
     for s in slides:
         (root / f'figures/{s.num:02d}.svg').write_text(s.svg())
     (root / 'report.html').write_text(html_document(deck, slides))
 
     measured, data, errors = render(root / 'report.html')
-    for problem in K.problems:
-        print('PROBLEM', *problem)
     for error in errors:
         print('LOAD ERROR', error[:200])
     issues = layout_issues(measured)
@@ -240,7 +281,7 @@ def main():
 
     print(f'{len(slides)} pages, {len(K.problems)} problems, {issues} layout issues, {missing} texts missing in PDF, '
           f'{len(errors)} load errors, {rasters} raster images')
-    print(f'per page median: {chars:.0f} characters, {long_lines:.0f} long lines; smallest text {min(s["minpx"] for s in measured["slides"])} px')
+    print(f'smallest text {min(s["minpx"] for s in measured["slides"])} px')
     loosest = sorted(((v, i) for i, v in enumerate(space, 1)), reverse=True)[:3]
     print(f'open space median {statistics.median(space):.2f}; most open', ', '.join(f'p{i} {v:.2f}' for v, i in loosest))
     print(pdf_path)
