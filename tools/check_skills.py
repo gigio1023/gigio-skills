@@ -52,6 +52,7 @@ REACHABILITY_SKILLS: tuple[str, ...] = (
     "skills/additional/paper-writing",
     "skills/additional/credo-release",
     "skills/additional/reframe-task",
+    "skills/additional/gigio-decks",
 )
 
 LEAK_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
