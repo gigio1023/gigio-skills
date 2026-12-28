@@ -2,7 +2,7 @@
 
 [![skills.sh](https://skills.sh/b/gigio1023/gigio-skills)](https://skills.sh/gigio1023/gigio-skills)
 
-57 [Agent Skills](https://agentskills.io/) for software engineering, AI research, LLM/VLM training, evaluation, papers, writing, and figures. Choose the skills that help with the decision at hand. Each package has its own `SKILL.md` and can load supporting material as needed.
+58 [Agent Skills](https://agentskills.io/) for software engineering, AI research, LLM/VLM training, evaluation, papers, writing, and figures. Choose the skills that help with the decision at hand. Each package has its own `SKILL.md` and can load supporting material as needed.
 
 [Install sets](#install-sets) · [Install](#install) · [Where to start](#where-to-start) · [Skill catalog](#skill-catalog) · [Migration](docs/migration.md) · [Related repositories](#related-repositories) · [Development](#development)
 
@@ -11,7 +11,7 @@
 | Install set | Skills | Scope |
 | --- | ---: | --- |
 | [Minimal](skills/minimal/) | 15 | Nine general skills and six for AI engineering, training, and research |
-| [Additional](skills/additional/) | 42 | Optional methods, paper pipeline, publishing workflows, and integrations |
+| [Additional](skills/additional/) | 43 | Optional methods, paper pipeline, publishing workflows, and integrations |
 
 The recommended default is the minimal set. Either group within it also works independently. Installation makes a skill available. Its description, invocation settings, and the request determine when it runs.
 
@@ -149,6 +149,7 @@ For an in-place update of a tracked skill, use its name, for example `npx --yes 
 | [release-notes](skills/additional/release-notes/) | additional | Explain changes between versions and reconcile counts for release notes |
 | [insight-dashboard](skills/additional/insight-dashboard/) | additional | Define dashboard metrics, denominators, comparisons, and filters |
 | [mermaid-diagrams](skills/additional/mermaid-diagrams/) | additional | Write readable, parser-safe Mermaid diagrams and validate their rendering |
+| [gigio-decks](skills/additional/gigio-decks/) | additional | Make a slide deck PDF that is shared in a messenger and read without a presenter, with fit checks and page images |
 
 ### Agents and tools
 
@@ -195,7 +196,7 @@ Inspect a checkout without creating a tracked install:
 npx --yes skills@1.10.1 add . --list
 ```
 
-Before publishing, check that each `SKILL.md` name matches its folder, every referenced path exists, the catalog points to the right skill, `uv run --no-project python tools/check_skills.py` (or system `python3 tools/check_skills.py` when `uv` is unavailable) passes, and the listing finds 57 unique names.
+Before publishing, check that each `SKILL.md` name matches its folder, every referenced path exists, the catalog points to the right skill, `uv run --no-project python tools/check_skills.py` (or system `python3 tools/check_skills.py` when `uv` is unavailable) passes, and the listing finds 58 unique names.
 
 | Topic | Document |
 | --- | --- |
