@@ -6,6 +6,8 @@
 - [Words](#words)
 - [Storyline](#storyline)
 - [One thread](#one-thread)
+- [Exact names](#exact-names)
+- [System pages](#system-pages)
 - [Color and marks](#color-and-marks)
 - [Removing chrome](#removing-chrome)
 
@@ -25,13 +27,13 @@ A reader may meet any page alone, so each one says what it is about, what it cla
 
 If the title says something, nothing else on the page repeats it. There are no bullets, takeaway boxes, card grids, navigation chips or summary bars.
 
+How much each part carries depends on the page's [weight](pacing.md).
+
 A title must be readable without the previous page. "It beats the baseline" has no subject on a screenshot. Check that a short title has not changed the claim: "better, but not on long inputs" says the subject loses on long inputs, which differs from "better, though it still misses most long inputs".
 
 ## Words
 
-Keep a page near 300 to 500 non-space characters. The build counts everything on the page and fails over 520, or when more than 5 lines other than the title and foot line are longer than 34 characters. These limits come from decks their author accepted, not from a study; treat them as a working default.
-
-A page over the limit usually has prose that a figure could carry, or two claims. Change the figure or split the page before shortening words into codes. A reference page such as a glossary may set `s.dense = True`.
+A page over the limit for its [weight](pacing.md) usually has prose that a figure could carry, or two claims. Change the figure or split the page before shortening words into codes.
 
 The title is a sentence. Everything else is noun phrases and short labels. Use the field's standard terms and explain each at first use, on the page or in the glossary. In a non-English deck, write everyday words in that language and keep established English field terms.
 
@@ -50,11 +52,21 @@ For a reader with no context, a results deck usually runs in this order. Drop wh
 9. What is next.
 10. Glossary.
 
-Point to pages with `ref('function_name')` so that the reference survives reordering.
+Keep the body short and put detail in an appendix of reference pages, the glossary among them. Point to pages with `ref('function_name')` so that the reference survives reordering.
 
 ## One thread
 
 Follow one real case from the cover to the page that shows how it is counted, and on to the limits it illustrates. Keep one recurring object with the same shape and label everywhere it appears, such as the ticket mark in the example deck. The reader learns it once and then reads later pages faster. Choose a case that is typical or instructive and say why it was chosen if it could read as the best one.
+
+## Exact names
+
+Experiments, metrics, grading methods, models, versions and components carry their exact standard English name wherever they appear, including the section tag. Never use "Experiment A/B", a letter, a number name or a shortened alias. A name that is too long is a layout problem: give it two lines or a wider column.
+
+## System pages
+
+Do not compress a system into what is easy to draw. Before drawing an architecture, read the real implementation and list its parts: entry, automated steps, control, workers, memory and records, validation, enforcement, models by role, and output. Leaving one out is a decision that the page states, not an accident. Then draw one heavy overview and a page for each part that matters, with counts from one real run.
+
+When two sources disagree about a count, count at the component that sees everything, such as a proxy. Check that a category does not hide another: items counted as "rejected" may include ones that were in fact merged.
 
 ## Color and marks
 

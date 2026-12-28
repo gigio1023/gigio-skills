@@ -30,7 +30,7 @@ uv run --no-project --with playwright==1.66.1 playwright install chromium
 uv run --no-project scripts/build.py <deck-folder>
 ```
 
-It writes into the deck folder: the PDF, `report.html`, `figures/NN.svg`, `page_previews/NN.png`, `contact_NN.png` with up to eight pages on a sheet, and `audit/text.txt`. Exit 0 is a clean build, 1 a deck problem or layout issue, 2 missing fonts, Chromium or `slides.py`. It also reports the share of each page left as open background; a page far above the others may have a figure that is too small.
+It first prints one line per page with its weight, character count and a bar, then writes into the deck folder: the PDF, `report.html`, `figures/NN.svg`, `page_previews/NN.png`, `contact_NN.png` with up to eight pages on a sheet, and `audit/text.txt`. Outputs of an earlier build are removed at the start, so images never outlive the deck that drew them; if `slides.py` itself fails, the earlier PDF stays and the build says so. Exit 0 is a clean build, 1 a deck problem or layout issue, 2 missing fonts, Chromium or `slides.py`. It also reports the share of each page left as open background; a page far above the others may have a figure that is too small.
 
 ## The deck file
 
@@ -48,11 +48,12 @@ K.CONF['status'] = {'estimate': ('estimate', SUB)}   # SUB draws a hollow dot
 def result():
     s = S('result', 'The claim, with its number', cond=[('Sample', '40 tickets')],
           status='estimate', foot='The condition that changes the reading.')
+    s.weight = 'light'   # default 'standard'; see pacing.md
     s.hbar(L, 200, 600, 48, 0.85, SAGE)
     return s
 ```
 
-Coordinates are a 1280 × 720 canvas. `L` and `RR` are the content edges, `CW` the width between them. The title baseline is at 82 and the conditions at 114, so figures start near 150 and end above 660. Text is at least 15.4 units.
+Coordinates are a 1280 × 720 canvas. `L` and `RR` are the content edges, `CW` the width between them. The title baseline is at 82 and the conditions at 114, so figures start near 150 and end above 660. Text is at least 15.4 units and defaults to 16; an empty string draws nothing.
 
 ## Drawing calls
 
@@ -72,7 +73,9 @@ All are methods of the page object `s`.
 
 | Output | Meaning |
 | --- | --- |
-| `PROBLEM … dense` or `prose` | Too many characters or long lines; change the figure or split the page |
+| `PROBLEM … dense` or `prose` | Too many characters or long lines for the page's [weight](pacing.md); change the figure, split the page or move detail to the appendix |
+| `PROBLEM … rhythm` | Heavy pages too close or too many, or too long without a light page |
+| `PROBLEM … weight` | `s.weight` is not one of the four values |
 | `PROBLEM … wide`, `cond-wide`, `offslide`, `lines` | Text does not fit its box, line or canvas |
 | `PROBLEM … small` | Text under the minimum size |
 | `PROBLEM … glyph` | A character the font lacks; replace it or draw it |

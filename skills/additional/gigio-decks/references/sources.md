@@ -1,6 +1,6 @@
 # Sources
 
-Each source supports only the use named beside it. None of them studies decks read in a company messenger.
+Each source supports only the use named beside it. None of them tests decks read in a company messenger, and every numeric limit in this skill is a house choice.
 
 | Source | Used here for |
 | --- | --- |
@@ -11,10 +11,16 @@ Each source supports only the use named beside it. None of them studies decks re
 | [Duarte, Slidedocs](https://www.duarte.com/slidedocs/) | A deck made to be read rather than presented |
 | [Segel and Heer, Narrative visualization, 2010](https://homes.cs.washington.edu/~jheer/files/narrative.pdf) | Ordering pages so that an author-driven story can be followed without a narrator |
 | [Nissenbaum, Privacy as contextual integrity, Washington Law Review 79(1), 2004](https://nissenbaum.tech.cornell.edu/papers/H.%20Nissenbaum,%20_Privacy%20as%20Contextual%20Integrity.pdf) | Asking, in the disclosure pass, whether a fact fits the context it will travel into |
+| [Hunt, The subtlety of distinctiveness, Psychonomic Bulletin and Review 2, 1995](https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=DOI:%2210.3758/BF03214414%22&resultType=core), doi 10.3758/BF03214414 | An item that differs from a similar set is remembered better. Measured on memory for lists, not on slides |
+| [Rey et al., A meta-analysis of the segmenting effect, Educational Psychology Review 31, 2019](https://api.ies.ed.gov/eric/?search=id:EJ1217373&fields=id,title,description), doi 10.1007/s10648-018-9456-4 | Splitting multimedia instruction into segments gave small to medium gains in retention and transfer, and learning time rose |
+| [Tufte, Envisioning Information, 1990, chapter Micro/Macro Readings](https://www.edwardtufte.com/book/envisioning-information/) | Dense detail can read clearly when it is layered for the whole and for close reading |
+| [Ajani et al., Declutter and Focus, TVCG](https://ieeexplore.ieee.org/abstract/document/9385921) | Focus, a headline with one highlighted subset, improved recall of the pattern and clarity ratings; decluttering alone raised professionalism ratings |
+| [Stokes et al., Striking a Balance](https://vis.csail.mit.edu/pubs/vis-text-balance) | Counter-evidence: readers preferred the line charts with the most annotations, so less text is not a rule by itself |
+| [Esterson, review of Caldwell's Editorial Design, Eye 107](https://eyemagazine.com/review/article/change-the-pace) | Changing pace as editorial practice, in a rule by Roger Black that the book quotes. Practice, not evidence |
 
 ## House choices
 
-These are preferences taken from decks their author accepted, not research findings: the parts of the page grammar, the 300 to 500 character target and the build limits of 520 characters and 5 long lines, squares on at most about a quarter of the pages, the dark palette and its two color meanings, the storyline order, and following one case through the deck.
+These are preferences taken from decks their author accepted, not research findings: the parts of the page grammar, the four page weights, their limits of 270, 450 and 660 characters and 2, 4 and 6 long lines, which were calibrated on two decks, the three sequence rules, squares on at most about a quarter of the pages, the dark palette and its two color meanings, the storyline order, and following one case through the deck.
 
 ## Fonts
 

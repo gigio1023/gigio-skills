@@ -1,7 +1,7 @@
 ---
 name: gigio-decks
 description: >
-  Make a slide deck as a vector PDF that is shared in a company messenger and read alone, without a presenter: one claim and one figure per page with few words, built from a Python file with fit checks and page images. Use for "make a deck to share in Slack", "turn these results into slides", "slide PDF", "장표 만들어줘", "공유용 장표", "슬라이드 PDF", "장표 다듬어줘". NOT for a single chart or diagram (gigio-figures), deciding what a results report may claim (results-report), or editable PowerPoint files (a pptx skill).
+  Make a slide deck as a vector PDF that is shared in a company messenger and read alone, without a presenter: one claim and one figure per page, paced from light to heavy, built from a Python file with fit checks and page images. Use for "make a deck to share in Slack", "turn these results into slides", "slide PDF", "장표 만들어줘", "공유용 장표", "슬라이드 PDF", "장표 다듬어줘". NOT for a single chart or diagram (gigio-figures), deciding what a results report may claim (results-report), or editable PowerPoint files (a pptx skill).
 ---
 
 # Gigio Decks
@@ -11,7 +11,7 @@ The reader opens a PDF in a chat on a laptop or phone, with nobody to explain it
 ## Workflow
 
 1. Settle who reads it, what they should conclude, and where each number comes from. Record the sources in a claims file beside the deck. Ask for a fact you cannot check, or leave it out.
-2. Write the page titles first, in order, for a reader with no context. Read [composition](references/composition.md) to plan the storyline, the thread that runs through it, and the words on each page.
+2. Write the page titles first, in order, for a reader with no context, and give each page a weight: light, standard, heavy or reference. Read [composition](references/composition.md) for the storyline and the thread through it, and [pacing](references/pacing.md) for the weights.
 3. For each page, name the question it answers and pick the figure from [forms](references/forms.md). Do this before drawing.
 4. Write `slides.py` in a new deck folder with the bundled kit. Read [the kit](references/kit.md) for setup and calls, and start from the [example deck](assets/example/slides.py).
 5. Build until there are no problems, then open every page as an image. Fix what you see, delete what the page does not need, and look again.
@@ -22,7 +22,8 @@ The reader opens a PDF in a chat on a laptop or phone, with nobody to explain it
 
 - A section tag, a title that states the claim and carries its number, one line of label and value conditions, one figure with labels on its marks, at most one gray foot line for the condition that changes the reading, and a page number. A status dot sits top right only when the status changes the reading.
 - No bullets, takeaway box, card grid, navigation chips or second statement of the claim.
-- About 300 to 500 non-space characters. The build fails over 520 characters or over 5 lines longer than 34. A page that needs more needs another figure or a split.
+- The weight sets the load: at most 270 non-space characters on a light page, 450 on a standard one, 660 on a heavy one. These are ceilings, not targets. Never put two heavy pages in a row, or more than three pages in a row without a light one.
+- Models, metrics, methods and components carry their exact standard names, never a letter, a number name or an alias.
 - Squares only where the reader follows or counts single items. An average, share, cost or range is a bar, a dot or a range.
 - Dark background and slate neutrals with two meanings: sage for the subject or confirmed, coral for a problem. The same subject keeps its color on all pages.
 - Every number traces to a source and is derived in code where it can be.
