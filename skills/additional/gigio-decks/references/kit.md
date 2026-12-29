@@ -30,23 +30,25 @@ uv run --no-project --with playwright==1.66.1 playwright install chromium
 uv run --no-project scripts/build.py <deck-folder>
 ```
 
-It first prints one line per page with its weight, character count and a bar, then writes into the deck folder: the PDF, `report.html`, `figures/NN.svg`, `page_previews/NN.png`, `contact_NN.png` with up to eight pages on a sheet, and `audit/text.txt`. Outputs of an earlier build are removed at the start, so images never outlive the deck that drew them; if `slides.py` itself fails, the earlier PDF stays and the build says so. Exit 0 is a clean build, 1 a deck problem or layout issue, 2 missing fonts, Chromium or `slides.py`. It also reports the share of each page left as open background; a page far above the others may have a figure that is too small.
+It first prints one line per page with its weight, character count and a bar, and the argument with each page title under its reason, then writes into the deck folder: the PDF, `report.html`, `figures/NN.svg`, `page_previews/NN.png`, `contact_NN.png` with up to eight pages on a sheet, `audit/text.txt` and `audit/outline.txt`. Outputs of an earlier build are removed at the start, so images never outlive the deck that drew them; if `slides.py` itself fails, the earlier PDF stays and the build says so. Exit 0 is a clean build, 1 a deck problem or layout issue, 2 missing fonts, Chromium or `slides.py`. It also reports the share of each page left as open background; a page far above the others may have a figure that is too small.
 
 ## The deck file
 
-`slides.py` defines `TITLE`, `PDF` (the file name), optionally `LANG`, fills `K.CONF`, and registers one function per page. Page order is definition order.
+`slides.py` defines `TITLE`, `PDF` (the file name), `POINT` (the [argument](argument.md#point)), optionally `LANG`, fills `K.CONF`, and registers one function per page. Page order is definition order. `ref('a')` prints a page number, `ref('a', 'b')` the range from a to b, and three or more names a list; for two separate pages call it twice.
 
 ```python
 import slidekit as K
 from slidekit import L, RR, SAGE, SUB, S, page, ref
 
 TITLE, PDF, LANG = 'Example', 'example.pdf', 'en'
+POINT = dict(asked='The question the reader has', answer='The answer, in one sentence',
+             opening=['result'], because=[('Why it holds', ['evidence'])], so='What changes now', closing=[])
 K.CONF['sections'] = {'result': 'Result'}
 K.CONF['status'] = {'estimate': ('estimate', SUB)}   # SUB draws a hollow dot
 
 @page
 def result():
-    s = S('result', 'The claim, with its number', cond=[('Sample', '40 tickets')],
+    s = S('result', POINT['answer'], cond=[('Sample', '40 tickets')],
           status='estimate', foot='The condition that changes the reading.')
     s.weight = 'light'   # default 'standard'; see pacing.md
     s.hbar(L, 200, 600, 48, 0.85, SAGE)
@@ -74,11 +76,13 @@ All are methods of the page object `s`. Names below are the real parameter names
 | Output | Meaning |
 | --- | --- |
 | `PROBLEM … dense` or `prose` | Too many characters or long lines for the page's [weight](pacing.md); change the figure, split the page or move detail to the appendix |
+| `PROBLEM … point` | `POINT` is missing or incomplete, the first title is not its answer, or a page has no place in it; see [argument](argument.md#point) |
 | `PROBLEM … rhythm` | Heavy pages too close or too many, too long without a light page, or a reference page before the body ends |
 | `PROBLEM … weight` | `s.weight` is not one of the four values |
 | `PROBLEM … wide`, `cond-wide`, `offslide`, `lines` | Text does not fit its box, line or canvas |
 | `PROBLEM … small` | Text under the minimum size |
 | `PROBLEM … glyph` | A character the font lacks; replace it or draw it |
+| `PROBLEM … ratio` | A slashed pair such as `7/21`; write a percentage and state n once, see [numbers](composition.md#numbers) |
 | `PROBLEM … fraction` | A partial counted square; use a bar or dots |
 | `PROBLEM … range` | An `hbar` share outside 0 to 1, or `stack` parts above their total; check the data |
 | `LAYOUT … overlaps`, `covered` | Labels collide, or a shape is drawn over a label |

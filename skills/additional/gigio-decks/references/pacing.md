@@ -35,7 +35,7 @@ In the calibration decks, what worked was one bar or two numbers drawn at three 
 
 ## Heavy pages
 
-A page earns this weight when the reader has to see many relations together. Give it a large shape that reads at a glance and detail that reads up close, often called a micro/macro design, with one focal element. Follow it with a light page.
+A page earns this weight when the reader has to see many relations together. Give it a large shape that reads at a glance and detail that reads up close, often called a micro/macro design, with one focal element. The [overview](argument.md#the-opening) on the first page is often one. Follow it with a light page, or a standard one when the opening needs it.
 
 ## Sequence
 
@@ -44,7 +44,7 @@ These are house defaults over the body, meaning the pages that are not `referenc
 - Never two heavy pages in a row.
 - Reference pages come after the last body page.
 - Never more than three pages in a row without a light one.
-- Heavy pages are at most about a fifth of the body: one in five, rounded.
+- Heavy pages are at most about a fifth of the body: one in five, rounded. A heavy overview on the first page does not count, and its limit is 800 characters.
 
 Keep the body short. Detail goes to reference pages in an appendix, pointed to with `ref()`.
 
@@ -54,6 +54,7 @@ A page reads at three depths: the title with one emphasised mark in a few second
 
 ## Failure signs
 
+- The deck was cut to fit the limits and lost its point. Pacing decides how a page looks; what it is for comes from the [argument](argument.md).
 - On the contact sheet, every page looks equally thick.
 - A light page is a small figure in an empty page.
 

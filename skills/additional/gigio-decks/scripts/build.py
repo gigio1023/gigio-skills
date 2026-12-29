@@ -15,6 +15,7 @@ Reads <deck dir>/slides.py. Writes into the same folder:
     page_previews/NN.png    one image per page
     contact_NN.png          up to eight pages on one sheet
     audit/text.txt          file name, title and text read back from the PDF, for a word search
+    audit/outline.txt       the argument in POINT with every page title under its reason
 
 Page images from an earlier build are removed first. Exit 0 only when every check passes, 1 on a deck problem or layout issue, 2 on missing setup.
 """
@@ -23,6 +24,7 @@ import base64
 import importlib.util
 import io
 import json
+import re
 import statistics
 import sys
 from pathlib import Path
@@ -43,17 +45,20 @@ LIMITS = {             # weight: (non-space characters on the page, long lines);
     'standard': (450, 4),
     'heavy': (660, 6),
 }
+SLASHED = re.compile(r'(?<![\w/.:-])(\d{1,5}) ?/ ?(\d{1,5})(?![/A-Za-z\d-]|\.\d)')  # 7/21, not a path, version or 24/7
+OVERVIEW_CHARS = 800   # a heavy first page: the overview names every method and says how it works
 LONG_LINE = 34         # a text line longer than this counts as long (title and foot excluded)
 PACED_FROM = 8         # the next two rules apply from this many body (not reference) pages
 MAX_WITHOUT_LIGHT = 3  # pages in a row with no light page
 BODY_PER_HEAVY = 5     # about one heavy page in this many body pages, rounded
+MAX_REASONS = 4        # reasons that hold up the answer in POINT
 
 SHEET_PAGES, SHEET_CELL, SHEET_GAP = 8, (800, 450), 12
 
 
 def clear_outputs(root):
     """Remove what an earlier build rendered, so that a failed build cannot show old pages as current."""
-    for pattern in ('page_previews/*.png', 'contact_*.png', 'figures/*.svg', 'report.html', 'audit/text.txt'):
+    for pattern in ('page_previews/*.png', 'contact_*.png', 'figures/*.svg', 'report.html', 'audit/text.txt', 'audit/outline.txt'):
         for old in root.glob(pattern):
             old.unlink()
 
@@ -89,17 +94,75 @@ def check_words(slides):
         count = sum(len(''.join(t.split())) for t in s.txt)
         long = sum(len(t) > LONG_LINE for t in s.lines if t not in (s.title, s.foot))
         counts.append(count)
+        for text in s.txt:
+            if text == f'{s.num:02d} / {len(slides)}':  # the page number
+                continue
+            for part, whole in SLASHED.findall(text):
+                if int(part) <= int(whole):
+                    K.problems.append((s.num, 'ratio', f'{text!r}: write a percentage and state the sample size once; a date as 12-24 or in words'))
+                    break
         if s.weight == 'reference':
             continue
         if s.weight not in LIMITS:
             K.problems.append((s.num, 'weight', f'{s.weight!r} is not light, standard, heavy or reference'))
             continue
         max_chars, max_long = LIMITS[s.weight]
+        if s.num == 1 and s.weight == 'heavy':
+            max_chars = OVERVIEW_CHARS
         if count > max_chars:
             K.problems.append((s.num, 'dense', f'{count} characters, limit {max_chars} on a {s.weight} page'))
         if long > max_long:
             K.problems.append((s.num, 'prose', f'{long} lines over {LONG_LINE} characters, limit {max_long} on a {s.weight} page'))
     return counts
+
+
+def check_point(deck, slides):
+    """Hold the pages to the argument declared in POINT. Returns the outline to read on its own."""
+    problem = lambda number, text: K.problems.append((number, 'point', text))
+    point = getattr(deck, 'POINT', None)
+    if not isinstance(point, dict):
+        problem(1, 'slides.py defines no POINT: settle the question, the answer and the reasons first, see references/argument.md')
+        return ''
+    asked, answer, so = (str(point.get(key) or '').strip() for key in ('asked', 'answer', 'so'))
+    for key, value in (('asked', asked), ('answer', answer), ('so', so)):
+        if not value:
+            problem(1, f'POINT has no {key!r}')
+    reasons = list(point.get('because') or [])
+    if not 1 <= len(reasons) <= MAX_REASONS:
+        problem(1, f'{len(reasons)} reasons in POINT, need 1 to {MAX_REASONS}; group the pages under what they show together')
+    groups = [('OPENING', list(point.get('opening') or []))]
+    groups += [(f'BECAUSE {reason}', list(names)) for reason, names in reasons]
+    groups.append(('CLOSING', list(point.get('closing') or [])))
+    for label, names in groups[:-1]:
+        if not names:
+            problem(1, f'no page in POINT for {label}')
+
+    body = {s.name: s for s in slides if s.weight != 'reference'}
+    listed = [name for _, names in groups for name in names]
+    for name in dict.fromkeys(listed):
+        if name not in body:
+            problem(1, f'POINT lists {name!r}, which is not a body page')
+        elif listed.count(name) > 1:
+            problem(body[name].num, f'{name!r} is listed {listed.count(name)} times in POINT')
+    for name, s in body.items():
+        if name not in listed:
+            problem(s.num, f'{name!r} has no place in POINT: say what it supports, move it to the appendix or drop it')
+    placed = [name for name in dict.fromkeys(listed) if name in body]
+    for name, expected in zip([name for name in body if name in placed], placed):
+        if name != expected:
+            problem(body[name].num, f'pages run in another order than POINT: {name!r} stands where {expected!r} belongs')
+            break
+    first = slides[0]
+    if answer and first.title != answer:
+        problem(first.num, 'the first page must carry the answer as its title: pass POINT["answer"]')
+
+    lines = [f'ASKED   {asked}', f'ANSWER  {answer}']
+    for label, names in groups:
+        lines += [label, *(f'  {body[name].num:02d} {body[name].title}' for name in names if name in body)]
+    lines.append(f'SO      {so}')
+    with_number = sum(any(ch.isdigit() for ch in s.title) for s in body.values())
+    lines.append(f'{with_number} of {len(body)} body titles carry a digit; check that each says what the value means')
+    return '\n'.join(lines)
 
 
 def check_pacing(slides):
@@ -118,10 +181,10 @@ def check_pacing(slides):
         without_light = 0 if s.weight == 'light' else without_light + 1
         if without_light == MAX_WITHOUT_LIGHT + 1:
             K.problems.append((s.num, 'rhythm', f'more than {MAX_WITHOUT_LIGHT} pages in a row without a light one'))
-    heavy = [s for s in body if s.weight == 'heavy']
+    heavy = [s for s in body[1:] if s.weight == 'heavy']  # the overview on the first page does not count
     allowed = round(len(body) / BODY_PER_HEAVY)
     if len(heavy) > allowed:
-        K.problems.append((heavy[allowed].num, 'rhythm', f'{len(heavy)} heavy pages in {len(body)} body pages, at most {allowed}'))
+        K.problems.append((heavy[allowed].num, 'rhythm', f'{len(heavy)} heavy pages after the first in {len(body)} body pages, at most {allowed}'))
 
 
 def font_face(family, table):
@@ -258,10 +321,15 @@ def main():
         raise
     (root / deck.PDF).unlink(missing_ok=True)
     counts = check_words(slides)
+    outline = check_point(deck, slides)
     check_pacing(slides)
 
     for s, count in zip(slides, counts):  # before rendering, so the rhythm shows even when the build fails
         print(f'{s.num:02d} {s.weight:<9} {count:>4} {"#" * round(count / 20)}')
+    if outline:
+        print(outline)
+        (root / 'audit').mkdir(exist_ok=True)
+        (root / 'audit/outline.txt').write_text(outline + '\n')
     for problem in K.problems:
         print('PROBLEM', *problem)
 
