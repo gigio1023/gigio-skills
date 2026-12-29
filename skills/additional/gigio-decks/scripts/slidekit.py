@@ -89,9 +89,9 @@ def page(fn):
 
 
 def ref(*names):
-    """Page numbers of slide functions, so a reference survives reordering."""
+    """Page numbers of slide functions, so a reference survives reordering. Two names give a range, more give a list."""
     k = [f'{[p.__name__ for p in PAGES].index(x) + 1:02d}' for x in names]
-    return k[0] if len(k) == 1 else f'{k[0]}~{k[1]}'
+    return '~'.join(k) if len(k) == 2 else ', '.join(k)
 
 
 class S:
@@ -99,7 +99,7 @@ class S:
 
     def __init__(s, sec, title, cond=(), status=None, foot='', size=27, bare=False):
         s.num, s.sec, s.title, s.cond, s.status, s.foot = NOW[0], sec, title, cond, status, foot
-        s.o, s.txt = [], []
+        s.o, s.txt, s.lines = [], [], []  # lines: like txt, with the segments of one rich() line joined
         s.weight = 'standard'  # or 'light', 'heavy', 'reference' (appendix); build.py limits words by it
         if not bare:
             s._chrome(size)
@@ -137,6 +137,7 @@ class S:
         if not txt:
             return 0.0
         s.txt.append(txt)
+        s.lines.append(txt)
         width = tw(txt, size, w, mono, ls)
         lim = maxw or (box[2] if box else None)
         if size < MIN:
@@ -163,7 +164,7 @@ class S:
             z = st.get('size', size)
             widths.append(tw(txt, z, st.get('w', 400), st.get('mono', False)))
             parts.append((txt, st, z))
-        total = sum(widths)
+        total, first = sum(widths), len(s.lines)
         if box and total > box[2] + 0.5:
             problems.append((s.num, 'wide', round(total - box[2], 1), ''.join(p[0] for p in parts)))
         cx = {'start': x, 'middle': x - total / 2, 'end': x - total}[a]
@@ -171,8 +172,9 @@ class S:
             if txt.strip():
                 # Chromium trims edge spaces of a text node; shift by the leading space width.
                 lead = tw(' ', z, st.get('w', 400), st.get('mono', False)) * (len(txt) - len(txt.lstrip(' ')))
-                s.t(cx + lead, y + st.get('dy', 0), txt.strip(' '), z, st.get('w', 400), st.get('fill', INK), 'start', st.get('mono', False))
+                s.t(cx + lead, y + st.get('dy', 0), txt.strip(' '), z, st.get('w', 400), st.get('fill', INK), 'start', st.get('mono', False), box)
             cx += wd
+        s.lines[first:] = [''.join(p[0] for p in parts)]
         return total
 
     def tc(s, x, y, w_, h, txt, size=16, w=400, fill=INK, mono=False, pad=6, a='middle', dy=0):
@@ -248,8 +250,10 @@ class S:
         s.rect(x, y, w, h, fill, stroke, sw, rx)
 
     def hbar(s, x, y, w, h, frac, color, rx=2):
-        """Bar on a hairline track; zero is drawn as a tick so that a measured 0 never looks missing."""
-        s.rect(x, y, w, h, PANEL, None, 1, rx)
+        """Bar on a track that ends at 1; zero is drawn as a tick so that a measured 0 never looks missing."""
+        if not 0 <= frac <= 1:
+            problems.append((s.num, 'range', frac, 'hbar takes a share from 0 to 1'))
+        s.rect(x, y, w, h, LINE, None, 1, rx)
         if frac > 0:
             s.rect(x, y, max(w * frac, 2), h, color, None, 1, min(rx, w * frac / 2))
         else:
@@ -329,7 +333,7 @@ class S:
         """Vertical grid lines with labels under y1. Share lo and hi with dots()."""
         for v in ticks:
             px = x + w * (v - lo) / (hi - lo)
-            s.line(px, y0, px, y1, LINE, 1)
+            s.add(f'<line x1="{n(px)}" y1="{n(y0)}" x2="{n(px)}" y2="{n(y1)}" stroke="{LINE}" data-grid="1"/>')
             s.t(px, y1 + 24, f'{v}{unit}', MIN, 400, SUB, 'middle')
 
     def dots(s, x, w, lo, hi, runs, y, col, r=8):
@@ -344,18 +348,21 @@ class S:
         return mean
 
     def stack(s, x, y, w, h, parts, total=None, least=34):
-        """Parts of a whole as one bar. parts: (value, color). Labels parts at least `least` px wide."""
-        total = total or sum(v for v, _ in parts)
+        """Parts of a whole as one bar. parts: (value, color). Labels each part at least `least` px wide that its number fits."""
+        whole = sum(v for v, _ in parts)
+        total = total or whole
+        if whole > total * 1.001:
+            problems.append((s.num, 'range', whole, f'stack parts add up to more than the total {total}'))
         for v, col in parts:
             if v:
                 pw = w * v / total
                 s.rect(x, y, max(pw - 3, 1), h, col, None, 1, 3)
-                if pw >= least:
+                if pw >= max(least, tw(f'{v:g}', 17, 700) + 7):
                     s.tc(x, y, pw - 3, h, f'{v:g}', 17, 700, BG if col in (SAGE, CORAL) else INK, pad=2)
                 x += pw
 
     def table(s, y, cols, rows, rh=53, head=True, size=16):
-        """Open table with hairlines. cols: (x, heading, align). A cell is text, (text, style dict) or a function (x, y)."""
+        """Open table with hairlines. cols: (x, heading, align). A cell is text, a number, (text, style dict) or a function (x, y)."""
         if head:
             for x, h, a in cols:
                 if h:
@@ -366,9 +373,9 @@ class S:
             for (x, _, a), c in zip(cols, row):
                 if callable(c):
                     c(x, yy)
-                elif c:
-                    txt, st = (c, {}) if isinstance(c, str) else c
-                    s.t(x, yy, txt, st.get('size', size), st.get('w', 400), st.get('fill', INK), a)
+                elif c is not None:
+                    txt, st = c if isinstance(c, (tuple, list)) else (c, {})
+                    s.t(x, yy, str(txt), st.get('size', size), st.get('w', 400), st.get('fill', INK), a, st.get('mono', False))
             if i < len(rows) - 1:
                 s.line(L, yy + rh * .38, RR, yy + rh * .38, LINE, 1)
         return y + len(rows) * rh

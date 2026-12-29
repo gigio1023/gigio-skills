@@ -25,7 +25,7 @@ A reader may meet any page alone, so each one says what it is about, what it cla
 | Page number | For references in the chat thread |
 | Status dot | Top right, only when a status such as "estimate" or "not yet graded" changes the reading |
 
-If the title says something, nothing else on the page repeats it. There are no bullets, takeaway boxes, card grids, navigation chips or summary bars.
+If the title says something, nothing else on the page repeats it. There are no bullets, takeaway boxes, grids of text cards, navigation chips or summary bars.
 
 How much each part carries depends on the page's [weight](pacing.md).
 
@@ -60,7 +60,7 @@ Follow one real case from the cover to the page that shows how it is counted, an
 
 ## Exact names
 
-Experiments, metrics, grading methods, models, versions and components carry their exact standard English name wherever they appear, including the section tag. Never use "Experiment A/B", a letter, a number name or a shortened alias. A name that is too long is a layout problem: give it two lines or a wider column.
+Experiments, metrics, grading methods, models, versions and components carry their exact standard English name wherever they appear, including the section tag. Never use "Experiment A/B", a letter, a number name or a shortened alias. A name that is too long is a layout problem: give it two lines with `tc`, or a wider column.
 
 ## System pages
 

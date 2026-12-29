@@ -39,9 +39,10 @@ A page earns this weight when the reader has to see many relations together. Giv
 
 ## Sequence
 
-These are house defaults. The build checks them in decks of 8 or more body pages, meaning pages that are not `reference`.
+These are house defaults over the body, meaning the pages that are not `reference`. The build checks the first two in every deck and the others from 8 body pages.
 
 - Never two heavy pages in a row.
+- Reference pages come after the last body page.
 - Never more than three pages in a row without a light one.
 - Heavy pages are at most about a fifth of the body: one in five, rounded.
 

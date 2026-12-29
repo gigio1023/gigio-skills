@@ -57,30 +57,32 @@ Coordinates are a 1280 × 720 canvas. `L` and `RR` are the content edges, `CW` t
 
 ## Drawing calls
 
-All are methods of the page object `s`.
+All are methods of the page object `s`. Names below are the real parameter names; the ones after the required positions are optional.
 
 | Group | Calls |
 | --- | --- |
-| Shapes | `rect(x, y, w, h, fill, stroke, sw, rx, dash)`, `line(x1, y1, x2, y2, stroke, sw, dash)`, `path(d, fill, stroke, sw, dash)`, `circ(cx, cy, r, fill, stroke, sw, dash)`, `poly(points, fill)`, `panel(x, y, w, h)` |
-| Text | `t(x, y, text, size, w, fill, a)` one line; `rich(x, y, segments)` mixed styles; `tc(x, y, w, h, text)` centered in a box; `para(x, y, width, text)` wrapped; `two(x, y, label, qualifier)` |
-| Connectors | `arrow(x1, y1, x2, y2)`, `route(points)` with rounded corners, `brace(x1, x2, y, color)` |
-| Data | `hbar(x, y, w, h, frac, color)`, `stack(x, y, w, h, [(value, color)], total)`, `axis(x, w, lo, hi, y0, y1, ticks)`, `dots(x, w, lo, hi, runs, y, color)`, `sq(x, y, count, fill, size, gap, cols)` with `fill=None` for dashed, `table(y, [(x, heading, align)], rows, rh)` |
-| Extras | `key(x, y, [(color, label)])`, `hatch(x, y, w, h, color)`, `icon(name, x, y, size, color)` with `check cross lock doc chip disk chat eye find loop net user warn fork flag clock key target` |
+| Shapes | `rect(x, y, w, h, fill, stroke, sw, rx, dash)`, `line(x1, y1, x2, y2, stroke, sw, dash)`, `path(d, fill, stroke, sw, dash)`, `circ(cx, cy, r, fill, stroke, sw, dash)`, `poly(pts, fill, stroke, sw)`, `panel(x, y, w, h, fill, stroke, rx, sw)` |
+| Text | `t(x, y, txt, size, w, fill, a, mono)` one line, `w` is the font weight and `a` is `start`, `middle` or `end`; `rich(x, y, segs, size, a, box)` mixed styles; `tc(x, y, w_, h, txt, size, w, fill)` centered in a box, the only call that breaks a line at `\n`; `para(x, y, width, txt, size, w, fill)` wrapped at spaces; `two(x, y, a, b, size, fill)` label over a gray qualifier |
+| Connectors | `arrow(x1, y1, x2, y2, color, sw, size, dash)`, `route(pts, color, sw, size, r, dash)` with rounded corners, `brace(x1, x2, y, color)` |
+| Data | `hbar(x, y, w, h, frac, color)` with `frac` from 0 to 1, `stack(x, y, w, h, parts, total)` with parts `[(value, color)]`, `axis(x, w, lo, hi, y0, y1, ticks, unit)`, `dots(x, w, lo, hi, runs, y, col, r)`, `sq(x, y, k, fill, size, gap, cols)` with `fill=None` for dashed, `table(y, cols, rows, rh)` with cols `[(x, heading, align)]` |
+| Extras | `key(x, y, items)` with items `[(color, label)]`, `hatch(x, y, w, h, color)`, `icon(name, x, y, z, color)` where `z` is the size and the name is one of `check cross lock doc chip disk chat eye find loop net user warn fork flag clock key target` |
 
-`mix(color, share)` gives a solid tint over the background. Use it instead of opacity so that the PDF has no transparency groups. `tw(text, size, weight)` measures a string. For a mark the kit lacks, write a small function in `slides.py` with these calls, as `ticket` does in the example.
+`mix(c, a)` gives a solid tint over the background. Use it instead of opacity so that the PDF has no transparency groups. `tw(s, size, w)` measures a string. Draw data in `SAGE`, `CORAL` or `SLATE2`; `SLATE` is too faint on its own against the background, so keep it for structure or a part inside a `stack`. `mono=True` has no Hangul. For a mark the kit lacks, write a small function in `slides.py` with these calls, as `ticket` does in the example.
 
 ## Failures
 
 | Output | Meaning |
 | --- | --- |
 | `PROBLEM … dense` or `prose` | Too many characters or long lines for the page's [weight](pacing.md); change the figure, split the page or move detail to the appendix |
-| `PROBLEM … rhythm` | Heavy pages too close or too many, or too long without a light page |
+| `PROBLEM … rhythm` | Heavy pages too close or too many, too long without a light page, or a reference page before the body ends |
 | `PROBLEM … weight` | `s.weight` is not one of the four values |
 | `PROBLEM … wide`, `cond-wide`, `offslide`, `lines` | Text does not fit its box, line or canvas |
 | `PROBLEM … small` | Text under the minimum size |
 | `PROBLEM … glyph` | A character the font lacks; replace it or draw it |
 | `PROBLEM … fraction` | A partial counted square; use a bar or dots |
+| `PROBLEM … range` | An `hbar` share outside 0 to 1, or `stack` parts above their total; check the data |
 | `LAYOUT … overlaps`, `covered` | Labels collide, or a shape is drawn over a label |
 | `LAYOUT … strokes` | A line or connector crosses a label; reroute it or mask it with a filled rectangle |
-| `LAYOUT … box`, `outside` | Rendered text leaves its box or the page |
+| `LAYOUT … box`, `outside`, `offpage` | Rendered text leaves its box or the page, or a shape runs off the page |
+| `LOAD ERROR`, `RASTER` | A font or file did not load, or part of a page became an image |
 | `MISSING in PDF` | A label is not searchable text in the PDF |

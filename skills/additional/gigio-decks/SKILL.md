@@ -21,7 +21,7 @@ The reader opens a PDF in a chat on a laptop or phone, with nobody to explain it
 ## Every page
 
 - A section tag, a title that states the claim and carries its number, one line of label and value conditions, one figure with labels on its marks, at most one gray foot line for the condition that changes the reading, and a page number. A status dot sits top right only when the status changes the reading.
-- No bullets, takeaway box, card grid, navigation chips or second statement of the claim.
+- No bullets, takeaway box, grid of text cards, navigation chips or second statement of the claim.
 - The weight sets the load: at most 270 non-space characters on a light page, 450 on a standard one, 660 on a heavy one. These are ceilings, not targets. Never put two heavy pages in a row, or more than three pages in a row without a light one.
 - Models, metrics, methods and components carry their exact standard names, never a letter, a number name or an alias.
 - Squares only where the reader follows or counts single items. An average, share, cost or range is a bar, a dot or a range.
