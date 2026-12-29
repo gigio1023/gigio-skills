@@ -71,7 +71,7 @@ def cover():
     for i, k in enumerate(('rules', 'small', 'large')):
         y = 208 + i * 92
         s.t(L, y + 31, NAMES[k], 18, 700 if k == 'small' else 500, INK)
-        s.rect(x, y, w * mean[k] / TICKETS, 48, SAGE if k == 'small' else SLATE, None, 1, 4)
+        s.rect(x, y, w * mean[k] / TICKETS, 48, SAGE if k == 'small' else SLATE2, None, 1, 4)
         s.t(x + w * mean[k] / TICKETS + 14, y + 33, num(mean[k]), 24, 700)
     hits = sum(FOLLOWED not in w_ for w_ in WRONG['small'])
     ticket(s, 1000, 262, 96, 46)
@@ -83,7 +83,7 @@ def cover():
     for i, (value, label, colour) in enumerate((
             (f'${cost["small"]:.2f}', 'per 1,000 tickets, estimate', INK),
             (f'{len(by_hits[RUNS])}/{TICKETS}', f'right in all {RUNS} runs', SAGE),
-            (f'{two_right}/{two_all}', 'right on two-topic tickets', CORAL))):
+            (f'{two_right}/{two_all}', f'right on {len(TWO_TOPIC)} two-topic tickets × {RUNS} runs', CORAL))):
         cx = L + i * CW / 3
         s.t(cx, 586, value, 56, 700, colour)
         s.t(cx, 624, label, 17, 400, SUB)
@@ -94,7 +94,7 @@ def cover():
 def summary():
     two_right, two_all = by_kind('small', True)
     one_right, one_all = by_kind('small', False)
-    s = S('summary', f'The router beats keyword rules by {num(mean["small"] - mean["rules"])} of {TICKETS} tickets '
+    s = S('summary', f'Small-model router beats keyword rules by {num(mean["small"] - mean["rules"])} of {TICKETS} tickets '
                      'but misses most two-topic ones')
     s.table(150, [(L, 'Question', 'start'), (440, 'Compared with', 'start'), (700, 'Result', 'start'), (RR, 'Page', 'end')], [
         ['Beats keyword rules?', 'Keyword rules',
@@ -102,9 +102,9 @@ def summary():
         ['Same on a rerun?', f'Its own {RUNS} runs',
          (f'{len(by_hits[RUNS])} of {TICKETS} always right', dict(w=600)), ref('stability')],
         ['Larger model worth it?', 'Large-model router',
-         (f'+{num(mean["large"] - mean["small"])} tickets, {num(cost["large"] / cost["small"])}x cost', dict(w=600)), ref('money')],
+         (f'+{num(mean["large"] - mean["small"])} tickets, {num(cost["large"] / cost["small"])}x cost, estimate', dict(w=600)), ref('money')],
         ['Which tickets fail?', 'One-topic tickets',
-         (f'two topics {two_right / two_all:.0%}, one {one_right / one_all:.0%}', dict(fill=CORAL, w=700)), ref('limits')],
+         (f'two topics {two_right}/{two_all} ({two_right / two_all:.0%}), one {one_right}/{one_all} ({one_right / one_all:.0%})', dict(fill=CORAL, w=700)), ref('limits')],
         ['Other languages?', ('nothing yet', dict(fill=SUB)), ('not measured', dict(fill=SUB)), ref('limits')],
     ], rh=92, size=19)
     return s
@@ -113,7 +113,7 @@ def summary():
 @page
 def system():
     hits, total = right['small'][SHOWN_RUN - 1], TICKETS
-    s = S('system', 'The router is one model call between a clean-up and an answer check',
+    s = S('system', 'The small-model router is one model call between a clean-up and an answer check',
           cond=[('Counts', f'run {SHOWN_RUN} of {RUNS}'), ('Item', 'one support ticket')],
           foot='Left out of the test: the person who moves a wrong ticket to the right team.')
     s.weight = 'heavy'
@@ -137,7 +137,7 @@ def system():
     # side parts: what feeds the model, what the run writes down, and the retry that never fired
     s.route([(804 + 90, 252), (804 + 90, 196), (640, 196), (640, 232)], SLATE2, 2, dash='6 5')
     s.t(767, 184, f'{RETRIES[SHOWN_RUN - 1]} retried', 17, 600, INK, 'middle')
-    for x, w, name, detail in ((480, 280, 'Team descriptions', f'{len(TEAMS)} teams, two lines each'),
+    for x, w, name, detail in ((520, 240, 'Team descriptions', f'{len(TEAMS)} teams, two lines each'),
                                (794, 200, 'Run log', 'ticket, answer, tokens')):
         s.rect(x, 504, w, 76, 'none', SLATE2, 1.4, 10)
         s.t(x + w / 2, 534, name, 18, 700, INK, 'middle')
@@ -153,7 +153,7 @@ def system():
 @page
 def case():
     hits = sum(FOLLOWED not in w for w in WRONG['small'])
-    s = S('count', f'Ticket #{FOLLOWED} counts as right in {hits} of the router’s {RUNS} runs',
+    s = S('count', f'Ticket #{FOLLOWED} counts as right in {hits} of the small-model router’s {RUNS} runs',
           cond=[('One square', 'one ticket')])
     s.weight = 'light'
     ticket(s, L, 146, 112, 52)
@@ -177,7 +177,7 @@ def case():
 
 @page
 def runs():
-    s = S('result', f'Over {RUNS} runs the router averages {num(mean["small"])} of {TICKETS}, keyword rules {num(mean["rules"])}',
+    s = S('result', f'Over {RUNS} runs the small-model router averages {num(mean["small"])} of {TICKETS}, keyword rules {num(mean["rules"])}',
           cond=[('Dot', f'one run of {TICKETS} tickets'), ('Tall mark', f'mean of {RUNS} runs'), ('Right tickets', 'higher is better ↑')],
           foot='The axis starts at 20. Both routers get the same prompt and the same tickets.')
     x, w, lo, hi = 360, 720, 20, TICKETS
@@ -210,7 +210,7 @@ def stability():
                 else:
                     s.t(cx, cy, f'#{t}', 17, 400, SUB, 'middle')
         x += width
-    s.t(L, y + h + 44, 'Ticket ids of the rest →', 17, 400, SUB)
+    s.t(L + CW * len(by_hits[RUNS]) / TICKETS, y + h + 44, 'Ticket ids of the rest →', 17, 400, SUB, 'end')
     both = len(set(by_hits[0]) & TWO_TOPIC)
     share = 'All' if both == len(by_hits[0]) else f'{both} of the'
     s.t(RR, y + h + 188, f'{share} {len(by_hits[0])} never-right tickets have two topics, page {ref("limits")}', 19, 500, CORAL, 'end')
@@ -219,7 +219,7 @@ def stability():
 
 @page
 def money():
-    s = S('cost', f'The large router costs {num(cost["large"] / cost["small"])}x as much for '
+    s = S('cost', f'The large-model router costs {num(cost["large"] / cost["small"])}x as much for '
                   f'{num(mean["large"] - mean["small"])} more right tickets in {TICKETS}',
           status='estimate', foot=f'List price × {TOKENS_PER_TICKET:,} tokens a ticket.')
     s.weight = 'light'
@@ -238,7 +238,7 @@ def money():
 @page
 def limits():
     two_right, two_all = by_kind('small', True)
-    s = S('limits', f'On two-topic tickets the router is right {two_right} times in {two_all}',
+    s = S('limits', f'On two-topic tickets the small-model router is right {two_right} times in {two_all}',
           cond=[('Counted', 'one ticket in one run'), ('Set', f'{TICKETS - len(TWO_TOPIC)} one-topic, {len(TWO_TOPIC)} two-topic'),
                 ('Share right', 'higher is better ↑')],
           foot='Dashed cells: the test set holds no such ticket, so nothing is known about them.')

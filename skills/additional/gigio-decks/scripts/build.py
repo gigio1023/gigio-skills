@@ -14,7 +14,7 @@ Reads <deck dir>/slides.py. Writes into the same folder:
     figures/NN.svg          one file per page
     page_previews/NN.png    one image per page
     contact_NN.png          up to eight pages on one sheet
-    audit/text.txt          text read back from the PDF, for a word search
+    audit/text.txt          file name, title and text read back from the PDF, for a word search
 
 Page images from an earlier build are removed first. Exit 0 only when every check passes, 1 on a deck problem or layout issue, 2 on missing setup.
 """
@@ -44,8 +44,7 @@ LIMITS = {             # weight: (non-space characters on the page, long lines);
     'heavy': (660, 6),
 }
 LONG_LINE = 34         # a text line longer than this counts as long (title and foot excluded)
-# Sequence rules, for decks with at least this many body (not reference) pages.
-PACED_FROM = 8
+PACED_FROM = 8         # the next two rules apply from this many body (not reference) pages
 MAX_WITHOUT_LIGHT = 3  # pages in a row with no light page
 BODY_PER_HEAVY = 5     # about one heavy page in this many body pages, rounded
 
@@ -88,7 +87,7 @@ def check_words(slides):
     counts = []
     for s in slides:
         count = sum(len(''.join(t.split())) for t in s.txt)
-        long = sum(len(t) > LONG_LINE for t in s.txt if t not in (s.title, s.foot))
+        long = sum(len(t) > LONG_LINE for t in s.lines if t not in (s.title, s.foot))
         counts.append(count)
         if s.weight == 'reference':
             continue
@@ -104,14 +103,18 @@ def check_words(slides):
 
 
 def check_pacing(slides):
-    """Sequence rules over the body pages of a long enough deck."""
+    """Sequence rules over the body pages. The light and heavy shares need a long enough deck."""
     body = [s for s in slides if s.weight != 'reference']
+    for s in slides:
+        if body and s.weight == 'reference' and s.num < body[-1].num:
+            K.problems.append((s.num, 'rhythm', 'reference page before a body page; reference pages go last, in the appendix'))
+    for before, s in zip(body, body[1:]):
+        if before.weight == s.weight == 'heavy':
+            K.problems.append((s.num, 'rhythm', f'heavy page right after heavy page {before.num:02d}'))
     if len(body) < PACED_FROM:
         return
     without_light = 0
-    for before, s in zip([None, *body], body):
-        if before and before.weight == s.weight == 'heavy':
-            K.problems.append((s.num, 'rhythm', f'heavy page right after heavy page {before.num:02d}'))
+    for s in body:
         without_light = 0 if s.weight == 'light' else without_light + 1
         if without_light == MAX_WITHOUT_LIGHT + 1:
             K.problems.append((s.num, 'rhythm', f'more than {MAX_WITHOUT_LIGHT} pages in a row without a light one'))
@@ -166,7 +169,7 @@ def render(html_path):
 def layout_issues(measured):
     total = 0
     for s in measured['slides']:
-        found = {k: s[k] for k in ('overlaps', 'outside', 'box', 'small', 'strokes', 'covered') if s.get(k)}
+        found = {k: s[k] for k in ('overlaps', 'outside', 'box', 'small', 'strokes', 'covered', 'offpage') if s.get(k)}
         total += sum(map(len, found.values()))
         if found:
             print('LAYOUT page', s['n'], json.dumps(found, ensure_ascii=False)[:900])
@@ -181,14 +184,15 @@ def save_pdf(data, path, title, slides):
 
 
 def read_back(doc, measured, root):
-    """Every label must still be searchable text in the PDF."""
+    """Every label must still be searchable text in the PDF. text.txt starts with the PDF's file name and title."""
     pages = [page.get_text() for page in doc]
     packed = lambda t: ''.join(t.split())
     missing = [(s['n'], t) for s, text in zip(measured['slides'], pages) for t in s['text'] if packed(t) not in packed(text)]
     for number, text in missing:
         print('MISSING in PDF, page', number, repr(text))
     (root / 'audit').mkdir(exist_ok=True)
-    (root / 'audit/text.txt').write_text('\n\f\n'.join(' '.join(t.split()) for t in pages))
+    head = f'{Path(doc.name).name}\n{doc.metadata["title"]}'
+    (root / 'audit/text.txt').write_text('\n\f\n'.join([head, *(' '.join(t.split()) for t in pages)]))
     return len(missing)
 
 
@@ -267,6 +271,7 @@ def main():
     (root / 'report.html').write_text(html_document(deck, slides))
 
     measured, data, errors = render(root / 'report.html')
+    errors += [f'font {family} {weight}: {status}' for family, weight, status in measured['fonts'] if status != 'loaded']
     for error in errors:
         print('LOAD ERROR', error[:200])
     issues = layout_issues(measured)
@@ -287,7 +292,9 @@ def main():
     print(pdf_path)
     for sheet in sheets:
         print(sheet)
-    failed = bool(K.problems or issues or missing or errors or len(doc) != len(slides))
+    if rasters:
+        print('RASTER: part of a page was printed as an image; remove the opacity, filter or bitmap that caused it')
+    failed = bool(K.problems or issues or missing or errors or rasters or len(doc) != len(slides))
     if failed:
         print('NOT READY: fix the lines above and build again')
     return 1 if failed else 0

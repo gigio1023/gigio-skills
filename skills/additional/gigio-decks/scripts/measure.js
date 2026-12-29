@@ -22,8 +22,8 @@
     const els = [...sec.querySelectorAll('svg > *')], strokes = [];
     const texts = [...sec.querySelectorAll('text')];
     els.forEach((e, k) => {
-      if (!['line', 'path'].includes(e.localName) || !e.getAttribute('stroke')) return;
-      if (+(e.getAttribute('stroke-width') || 1) < 1.9 && e.localName === 'path') return;
+      if (!['line', 'path'].includes(e.localName) || !e.getAttribute('stroke') || e.dataset.grid) return;
+      if (+(e.getAttribute('stroke-width') || 1) < 1.4 && e.localName === 'path') return;
       const L = e.getTotalLength(); if (L < 18) return;
       const g = e.getBBox(), near = T.map((t, ti) => ti).filter(ti => g.x < T[ti].x1 && g.x + g.width > T[ti].x0 && g.y < T[ti].y1 && g.y + g.height > T[ti].y0);
       if (!near.length) return;
@@ -39,6 +39,10 @@
         });
       }
     });
+    // Shapes that run off the page. Text has its own check above.
+    const offpage = els.filter(e => e.localName !== 'text').map(e => [e.localName, e.getBBox()])
+      .filter(([, b]) => b.x < -1 || b.y < -1 || b.x + b.width > o.width + 1 || b.y + b.height > o.height + 1)
+      .map(([name, b]) => [name, Math.round(b.x), Math.round(b.y), Math.round(b.x + b.width), Math.round(b.y + b.height)]);
     const covered = [], svg = sec.querySelector('svg');
     const solid = els.map((m, i) => ['rect', 'path', 'circle'].includes(m.localName) && m.getAttribute('fill') !== 'none' ? [i, m, m.getBBox()] : null).filter(Boolean);
     texts.forEach((t, ti) => {
@@ -53,7 +57,7 @@
         if (hit) { covered.push([b.s, m.localName, Math.round(q.x), Math.round(q.y), hit]); break; }
       }
     });
-    out.push({n: +sec.dataset.n, covered, texts: T.length, minpx: Math.min(...T.map(t => t.z)), overlaps: hits, outside: out_, box, small, strokes, text: T.map(t => t.s), xy: T.map(t => [Math.round((t.x0 + t.x1) / 2), Math.round((t.y0 + t.y1) / 2)])});
+    out.push({n: +sec.dataset.n, covered, offpage, texts: T.length, minpx: Math.min(...T.map(t => t.z)), overlaps: hits, outside: out_, box, small, strokes, text: T.map(t => t.s), xy: T.map(t => [Math.round((t.x0 + t.x1) / 2), Math.round((t.y0 + t.y1) / 2)])});
   }
   return {slides: out, fonts: [...document.fonts].map(f => [f.family, f.weight, f.status])};
 }
