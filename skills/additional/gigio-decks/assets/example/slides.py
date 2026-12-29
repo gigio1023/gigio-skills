@@ -1,15 +1,27 @@
 """Example deck: a support-ticket router on 40 tickets, 3 runs. Every ticket, system and price is invented.
 
-Page weights in order: standard, standard, heavy, light, standard, standard, light, standard.
+The argument is in POINT; the pages follow it. Page weights in order: heavy, standard, light, standard, standard, light, standard, standard.
 
 Copy this file into a new deck folder, replace the data block and the pages, then run scripts/build.py on the folder.
 """
 import slidekit as K
-from slidekit import BG, CORAL, CW, INK, L, LINE, PANEL, RR, SAGE, SLATE, SLATE2, SUB, S, page, ref
+from slidekit import BG, CORAL, CW, INK, L, LINE, PANEL, RR, SAGE, SLATE, SLATE2, SUB, S, mix, page, ref
 
 TITLE = 'Support-ticket router, example deck'
 PDF = 'router-example.pdf'
 LANG = 'en'
+
+# ---- the argument: settled before any page, checked by the build ------------------------------------
+POINT = dict(
+    asked='Can something replace the keyword rules that route support tickets?',
+    answer='The small-model router can replace the keyword rules, but fails most two-topic tickets',
+    opening=['cover', 'system', 'case'],
+    because=[('It sends more tickets to the right team, on every run', ['runs', 'stability']),
+             ('A larger model adds almost nothing for its price', ['money']),
+             ('Its misses are mostly one kind of ticket', ['limits'])],
+    so='Switch the router for one-topic tickets, and find a way to spot two-topic ones',
+    closing=['change'],
+)
 
 # ---- data: the only place where a number is typed --------------------------------------------------
 TICKETS = 40
@@ -24,10 +36,9 @@ FOLLOWED = 17                                            # the one ticket follow
 FOLLOWED_TEXT = 'I was charged twice after resetting my password.'
 TRUE_TEAM, TEAM_IF_WRONG = 'Billing', 'Login'
 TEAMS = ('Billing', 'Login', 'Shipping', 'Account')
-RETRIES = [0, 0, 0]                                      # answers the check sent back, per run
-SHOWN_RUN = 3                                            # the run whose counts the system page shows
 TOKENS_PER_TICKET = 1600
 USD_PER_M_TOKENS = {'rules': 0.0, 'small': 0.25, 'large': 1.80}
+# invented systems; a real deck gives the exact model name and version here
 NAMES = {'rules': 'Keyword rules', 'small': 'Small-model router', 'large': 'Large-model router'}
 
 # ---- derived ---------------------------------------------------------------------------------------
@@ -43,13 +54,18 @@ def by_kind(system, two_topic):
     return sum(t not in w for w in WRONG[system] for t in ids), len(ids) * RUNS
 
 
+def share(system):
+    """Mean share of tickets sent to the right team. A whole percentage, because there are fewer than 100 tickets."""
+    return f'{mean[system] / TICKETS:.0%}'
+
+
 def num(v):
     return f'{v:.1f}'.removesuffix('.0')
 
 
 K.CONF['sections'] = {k: f'{v}, invented data' for k, v in dict(
-    cover='Overview', summary='Summary', system='What was tested', count='Counting', result='Result',
-    stable='Stability', cost='Cost', limits='Limits').items()}
+    cover='Overview', system='What was tested', count='How a ticket is judged', result='Accuracy',
+    stable='Accuracy on a rerun', cost='Cost', limits='Where it fails', change='What changes').items()}
 K.CONF['status'] = {'estimate': ('estimate', SUB)}
 
 
@@ -62,99 +78,79 @@ def ticket(s, x, y, w=56, h=30):
 
 
 # ---- pages -----------------------------------------------------------------------------------------
+HOW = {'rules': 'looks up words in a list', 'small': 'asks a small model once', 'large': f'large model, {num(cost["large"] / cost["small"])}x the cost'}
+
+
 @page
 def cover():
-    s = S('cover', f'A small-model router sends {num(mean["small"])} of {TICKETS} tickets to the right team',
-          cond=[('Test set', f'{TICKETS} written tickets, 4 teams'), ('Runs', f'{RUNS} per system')])
-    x, w = 300, 560
-    s.t(L, 168, f'Tickets sent to the right team, mean of {RUNS} runs, of {TICKETS} ↑', 15.5, 400, SUB)
+    """The overview, like the first figure of a paper: the thing, the methods, how it is judged, what came out."""
+    s = S('cover', POINT['answer'], cond=[('Test', f'{TICKETS} written tickets, {len(TEAMS)} teams, {RUNS} runs per router')])
+    s.weight = 'heavy'
+    routers, judged, all_, two = 322, 612, 812, 1032
+    for x, head, where in ((L, 'One ticket', 'case'), (routers, 'Three routers', 'system'), (judged, 'Judged', 'case'),
+                           (all_, 'All tickets', 'runs'), (two, 'Two-topic tickets', 'limits')):
+        s.two(x, 172, head, f'page {ref(where)}', 19)
+    ticket(s, L, 254, 112, 54)
+    s.para(L, 344, 190, f'“{FOLLOWED_TEXT}”', 17, 500, INK)
+    s.t(L, 446, f'one of {TICKETS}; {len(TWO_TOPIC)} of them have', 15.4, 400, SUB)
+    s.t(L, 468, 'two topics, as here', 15.4, 400, SUB)
+    s.panel(judged, 236, 136, 330, PANEL, SLATE2, 8, 1.4)
+    s.tc(judged, 260, 136, 130, 'Is it the\nteam set\nbeforehand?', 17, 600)
+    s.icon('check', judged + 30, 440, 28, SAGE, 2.8)
+    s.icon('cross', judged + 78, 440, 28, CORAL, 2.8)
     for i, k in enumerate(('rules', 'small', 'large')):
-        y = 208 + i * 92
-        s.t(L, y + 31, NAMES[k], 18, 700 if k == 'small' else 500, INK)
-        s.rect(x, y, w * mean[k] / TICKETS, 48, SAGE if k == 'small' else SLATE2, None, 1, 4)
-        s.t(x + w * mean[k] / TICKETS + 14, y + 33, num(mean[k]), 24, 700)
-    hits = sum(FOLLOWED not in w_ for w_ in WRONG['small'])
-    ticket(s, 1000, 262, 96, 46)
-    s.t(1048, 340, 'billing and password', 17, 500, INK, 'middle')
-    s.t(1048, 368, f'right in {hits} of {RUNS} runs', 17, 500, INK, 'middle')
-    s.t(1048, 396, f'followed on page {ref("case")}', 15.4, 400, SUB, 'middle')
-    s.line(L, 494, RR, 494, LINE)
-    two_right, two_all = by_kind('small', True)
-    for i, (value, label, colour) in enumerate((
-            (f'${cost["small"]:.2f}', 'per 1,000 tickets, estimate', INK),
-            (f'{len(by_hits[RUNS])}/{TICKETS}', f'right in all {RUNS} runs', SAGE),
-            (f'{two_right}/{two_all}', f'right on {len(TWO_TOPIC)} two-topic tickets × {RUNS} runs', CORAL))):
-        cx = L + i * CW / 3
-        s.t(cx, 586, value, 56, 700, colour)
-        s.t(cx, 624, label, 17, 400, SUB)
-    return s
-
-
-@page
-def summary():
-    two_right, two_all = by_kind('small', True)
-    one_right, one_all = by_kind('small', False)
-    s = S('summary', f'Small-model router beats keyword rules by {num(mean["small"] - mean["rules"])} of {TICKETS} tickets '
-                     'but misses most two-topic ones')
-    s.table(150, [(L, 'Question', 'start'), (440, 'Compared with', 'start'), (700, 'Result', 'start'), (RR, 'Page', 'end')], [
-        ['Beats keyword rules?', 'Keyword rules',
-         (f'{num(mean["small"])} vs {num(mean["rules"])} of {TICKETS}', dict(fill=SAGE, w=700)), ref('runs')],
-        ['Same on a rerun?', f'Its own {RUNS} runs',
-         (f'{len(by_hits[RUNS])} of {TICKETS} always right', dict(w=600)), ref('stability')],
-        ['Larger model worth it?', 'Large-model router',
-         (f'+{num(mean["large"] - mean["small"])} tickets, {num(cost["large"] / cost["small"])}x cost, estimate', dict(w=600)), ref('money')],
-        ['Which tickets fail?', 'One-topic tickets',
-         (f'two topics {two_right}/{two_all} ({two_right / two_all:.0%}), one {one_right}/{one_all} ({one_right / one_all:.0%})', dict(fill=CORAL, w=700)), ref('limits')],
-        ['Other languages?', ('nothing yet', dict(fill=SUB)), ('not measured', dict(fill=SUB)), ref('limits')],
-    ], rh=92, size=19)
+        y = 236 + i * 115
+        focal, mid = k == 'small', y + 50
+        s.route([(L + 210, 401), (292, 401), (292, mid), (routers - 6, mid)], SLATE2, 2)
+        s.panel(routers, y, 250, 100, mix(SAGE, .22) if focal else PANEL, SAGE if focal else LINE, 8, 1.4)
+        s.two(routers + 18, y + 45, NAMES[k], HOW[k], 18)
+        s.arrow(routers + 254, mid, judged - 5, mid, SLATE2, 2)
+        s.arrow(judged + 140, mid, all_ - 8, mid, SLATE2, 2)
+        ok, total = by_kind(k, True)
+        for x, value, colour in ((all_, mean[k] / TICKETS, SAGE if focal else SLATE2), (two, ok / total, CORAL)):
+            s.t(x, y + 46, f'{value:.0%}', 36, 700, INK if colour == SLATE2 else colour)
+            s.hbar(x, y + 66, 184, 14, value, colour)
+    s.t(RR, 636, 'Share sent to the right team ↑', 15.4, 400, SUB, 'end')
     return s
 
 
 @page
 def system():
-    hits, total = right['small'][SHOWN_RUN - 1], TICKETS
-    s = S('system', 'The small-model router is one model call between a clean-up and an answer check',
-          cond=[('Counts', f'run {SHOWN_RUN} of {RUNS}'), ('Item', 'one support ticket')],
+    s = S('system', 'The three routers differ only in who picks the team', cond=[('Item', 'one support ticket')],
           foot='Left out of the test: the person who moves a wrong ticket to the right team.')
-    s.weight = 'heavy'
-    # main path: five stages, the model in the middle and largest
-    stages = [(64, 180, 'Intake', ('email and web form', f'{total} written tickets')),
-              (296, 180, 'Clean-up', ('drops signature', 'and quoted reply')),
-              (528, 224, 'Small-model router', ('one call per ticket', f'{TOKENS_PER_TICKET:,} tokens each')),
-              (804, 180, 'Answer check', (f'one of {len(TEAMS)} team names', 'else one retry')),
-              (1036, 180, 'Team queues', (', '.join(TEAMS[:2]), ', '.join(TEAMS[2:])))]
-    for i, (x, w, name, detail) in enumerate(stages):
-        focal = name == NAMES['small']
-        top, h = (236, 132) if focal else (252, 100)
-        s.rect(x, top, w, h, SAGE if focal else PANEL, None if focal else LINE, 1.4, 10)
-        s.tc(x, top, w, h, name.replace(' router', '\nrouter'), 24 if focal else 19, 700, BG if focal else INK)
+    # shared steps left and right, the one step that differs in the middle
+    top, h = 342, 100
+    shared = [(64, 170, 'Intake', ('email, web form',)), (282, 170, 'Clean-up', ('drops signature', 'and quoted reply')),
+              (846, 170, 'Answer check', (f'one of {len(TEAMS)} team', 'names, else a retry')),
+              (1064, 152, 'Team queue', (', '.join(TEAMS[:2]), ', '.join(TEAMS[2:])))]
+    for x, w, name, detail in shared:
+        s.panel(x, top, w, h, PANEL, SLATE2, 10, 1.4)
+        s.tc(x, top, w, h, name, 19, 700)
         for j, line in enumerate(detail):
-            s.t(x + w / 2, 400 + j * 24, line, 15.4, 400, SUB, 'middle')
-        if i:
-            px, pw = stages[i - 1][0], stages[i - 1][1]
-            s.arrow(px + pw + 4, 302, x - 4, 302, INK, 2)
-            s.t((px + pw + x) / 2, 292, str(total), 17, 700, INK, 'middle')
-    # side parts: what feeds the model, what the run writes down, and the retry that never fired
-    s.route([(804 + 90, 252), (804 + 90, 196), (640, 196), (640, 232)], SLATE2, 2, dash='6 5')
-    s.t(767, 184, f'{RETRIES[SHOWN_RUN - 1]} retried', 17, 600, INK, 'middle')
-    for x, w, name, detail in ((520, 240, 'Team descriptions', f'{len(TEAMS)} teams, two lines each'),
-                               (794, 200, 'Run log', 'ticket, answer, tokens')):
-        s.rect(x, 504, w, 76, 'none', SLATE2, 1.4, 10)
-        s.t(x + w / 2, 534, name, 18, 700, INK, 'middle')
-        s.t(x + w / 2, 562, detail, 15.4, 400, SUB, 'middle')
-    s.arrow(640, 500, 640, 450, INK, 2)
-    s.arrow(894, 450, 894, 500, INK, 2)
-    s.t(1126, 548, f'{hits} right', 40, 700, SAGE, 'middle')
-    s.t(1126, 588, f'{total - hits} wrong team', 24, 700, CORAL, 'middle')
-    s.t(RR, 634, f'Scores: page {ref("runs")}', 15.4, 400, SUB, 'end')
+            s.t(x + w / 2, top + h + 28 + j * 23, line, 15.4, 400, SUB, 'middle')
+    mid = top + h / 2
+    s.arrow(238, mid, 278, mid, INK, 2)
+    s.arrow(1020, mid, 1060, mid, INK, 2)
+    s.t(650, 170, 'Picks the team', 19, 700, INK, 'middle')
+    picks = {'rules': ('first matching word wins', 'no model call'),
+             'small': (f'{len(TEAMS)} team descriptions as prompt', f'{TOKENS_PER_TICKET:,} tokens a ticket'),
+             'large': ('the same prompt', f'{TOKENS_PER_TICKET:,} tokens a ticket')}
+    for i, k in enumerate(('rules', 'small', 'large')):
+        y = 194 + i * 140
+        focal = k == 'small'
+        s.route([(456, mid), (484, mid), (484, y + 58), (506, y + 58)], INK, 2)
+        s.route([(792, y + 58), (816, y + 58), (816, mid), (842, mid)], INK, 2)
+        s.panel(510, y, 280, 116, SAGE if focal else PANEL, None if focal else SLATE2, 10, 1.4)
+        s.t(650, y + 40, NAMES[k], 21, 700, BG if focal else INK, 'middle')
+        for j, line in enumerate(picks[k]):
+            s.t(650, y + 68 + j * 24, line, 15.4, 500 if focal else 400, BG if focal else SUB, 'middle')
     return s
 
 
 @page
 def case():
-    hits = sum(FOLLOWED not in w for w in WRONG['small'])
-    s = S('count', f'Ticket #{FOLLOWED} counts as right in {hits} of the small-model router’s {RUNS} runs',
-          cond=[('One square', 'one ticket')])
+    s = S('count', 'A ticket is right when the router picks the team set before the runs',
+          cond=[('Router', 'small model'), ('One square', f'one of {TICKETS} tickets')])
     s.weight = 'light'
     ticket(s, L, 146, 112, 52)
     s.t(L + 138, 182, f'“{FOLLOWED_TEXT}”', 27, 500)
@@ -170,30 +166,30 @@ def case():
                  CORAL if i + 1 in wrong else SAGE, size, gap, rx=5)
         row, col = divmod(FOLLOWED - 1, per_row)
         s.rect(x0 + col * (size + gap) - 5, y + row * (size + gap) - 5, size + 10, size + 10, 'none', INK, 3, 8)
-        s.t(RR, y + 52, f'{right["small"][run]}/{TICKETS}', 40, 700, INK, 'end')
+        s.t(RR, y + 52, f'{right["small"][run]} right', 34, 700, INK, 'end')
     s.key(x0, 652, [(SAGE, 'right'), (CORAL, 'wrong')])
     return s
 
 
 @page
 def runs():
-    s = S('result', f'Over {RUNS} runs the small-model router averages {num(mean["small"])} of {TICKETS}, keyword rules {num(mean["rules"])}',
-          cond=[('Dot', f'one run of {TICKETS} tickets'), ('Tall mark', f'mean of {RUNS} runs'), ('Right tickets', 'higher is better ↑')],
-          foot='The axis starts at 20. Both routers get the same prompt and the same tickets.')
-    x, w, lo, hi = 360, 720, 20, TICKETS
-    s.axis(x, w, lo, hi, 170, 570, range(lo, hi + 1, 5))
+    s = S('result', 'Even its worst run, the small-model router beats the keyword rules',
+          cond=[('Dot', f'one run, n = {TICKETS} tickets'), ('Tall mark', f'mean of {RUNS} runs'), ('Right team', 'higher is better ↑')],
+          foot='The axis starts at 50%. The two model routers get the same prompt; all three get the same tickets.')
+    x, w, lo, hi = 360, 700, 50, 100
+    s.axis(x, w, lo, hi, 170, 570, range(lo, hi + 1, 10), '%')
     for i, k in enumerate(('rules', 'small', 'large')):
         y = 240 + i * 130
         s.t(L, y + 7, NAMES[k], 19, 600)
-        s.dots(x, w, lo, hi, right[k], y, SAGE if k == 'small' else SLATE2, r=9)
-        s.t(RR, y + 9, num(mean[k]), 28, 700, SAGE if k == 'small' else INK, 'end')
+        s.dots(x, w, lo, hi, [100 * v / TICKETS for v in right[k]], y, SAGE if k == 'small' else SLATE2, r=9)
+        s.t(RR, y + 11, share(k), 32, 700, SAGE if k == 'small' else INK, 'end')
     return s
 
 
 @page
 def stability():
-    s = S('stable', f'{len(by_hits[RUNS])} of {TICKETS} tickets are right in all {RUNS} runs; {len(by_hits[0])} are wrong every time',
-          cond=[('System', 'small-model router'), ('Counted', f'for each ticket, runs that were right out of {RUNS}')],
+    s = S('stable', 'Most tickets get the same outcome on every run of the small-model router',
+          cond=[('Number', 'tickets'), ('Group', f'how many of the {RUNS} runs were right')],
           foot=f'With only {RUNS} runs, a ticket that is always right here may still miss on a later run.')
     parts = [(RUNS, SAGE, f'right in all {RUNS} runs'), (2, SLATE2, '2 runs'), (1, SLATE, '1 run'), (0, CORAL, 'never')]
     y, h = 220, 150
@@ -219,8 +215,8 @@ def stability():
 
 @page
 def money():
-    s = S('cost', f'The large-model router costs {num(cost["large"] / cost["small"])}x as much for '
-                  f'{num(mean["large"] - mean["small"])} more right tickets in {TICKETS}',
+    points = round(100 * mean['large'] / TICKETS) - round(100 * mean['small'] / TICKETS)
+    s = S('cost', f'The large-model router costs {num(cost["large"] / cost["small"])}x as much for {points} points more',
           status='estimate', foot=f'List price × {TOKENS_PER_TICKET:,} tokens a ticket.')
     s.weight = 'light'
     x, w, top = 400, 600, max(cost.values())
@@ -229,7 +225,7 @@ def money():
         y = 184 + i * 230
         end = x + w * cost[k] / top
         s.t(L, y + 70, NAMES[k], 26, 700)
-        s.t(L, y + 112, f'{num(mean[k])} right ↑', 26, 400, SUB)
+        s.t(L, y + 112, f'{share(k)} right ↑', 26, 400, SUB)
         s.rect(x, y, end - x, 170, SAGE if k == 'small' else SLATE2, None, 1, 6)
         s.t(end + 24, y + 110, f'${cost[k]:.2f}', 68, 700)
     return s
@@ -237,28 +233,49 @@ def money():
 
 @page
 def limits():
-    two_right, two_all = by_kind('small', True)
-    s = S('limits', f'On two-topic tickets the small-model router is right {two_right} times in {two_all}',
-          cond=[('Counted', 'one ticket in one run'), ('Set', f'{TICKETS - len(TWO_TOPIC)} one-topic, {len(TWO_TOPIC)} two-topic'),
-                ('Share right', 'higher is better ↑')],
+    s = S('limits', 'Every router fails most tickets that are about two topics',
+          cond=[('Share', 'sent to the right team ↑'), ('Square', 'one ticket in one run')],
           foot='Dashed cells: the test set holds no such ticket, so nothing is known about them.')
     cols, cw, ch = [(330, 'rules'), (630, 'small'), (930, 'large')], 286, 92
     for x, k in cols:
         s.t(x + cw / 2, 164, NAMES[k], 17, 700 if k == 'small' else 500, INK, 'middle')
     for i, (label, two_topic) in enumerate((('One topic', False), ('Two topics', True), ('Not in English', None), ('Screenshot only', None))):
         y = 186 + i * (ch + 16)
-        s.t(L, y + ch / 2 + 7, label, 19, 600)
-        if two_topic:
-            ticket(s, 224, y + ch / 2 - 15)
         if two_topic is None:
+            s.t(L, y + ch / 2 + 7, label, 19, 600)
             s.rect(cols[0][0], y, RR - cols[0][0], ch, 'none', SLATE2, 1.4, 6, '5 5')
             s.tc(cols[0][0], y, RR - cols[0][0], ch, 'not measured', 17, 400, SUB)
             continue
+        count = len(TWO_TOPIC) if two_topic else TICKETS - len(TWO_TOPIC)
+        s.two(L, y + 42, label, f'{count} tickets × {RUNS} runs', 19)
         for x, k in cols:
             ok, total = by_kind(k, two_topic)
             bad = ok * 2 < total
             s.rect(x, y, cw, ch, PANEL, None, 1, 6)
-            s.t(x + 20, y + 49, f'{ok / total:.0%}', 32, 700, CORAL if bad else INK)
-            s.t(x + cw - 20, y + 49, f'{ok}/{total}', 17, 400, SUB, 'end')
-            s.hbar(x + 20, y + 66, cw - 40, 10, ok / total, CORAL if bad else SAGE if k == 'small' else SLATE2)
+            s.t(x + 20, y + 57, f'{ok / total:.0%}', 32, 700, CORAL if bad else INK)
+            if not two_topic:
+                s.hbar(x + 110, y + 38, cw - 130, 16, ok / total, SAGE if k == 'small' else SLATE2)
+                continue
+            for col, ticket_id in enumerate(sorted(TWO_TOPIC)):   # few tickets: show each one, a row per run
+                for run in range(RUNS):
+                    s.sq(x + 122 + col * 20, y + 18 + run * 20, 1, CORAL if ticket_id in WRONG[k][run] else SAGE, 16, 4)
+    return s
+
+
+@page
+def change():
+    s = S('change', 'Proposal: a person takes two-topic tickets, the small-model router all others',
+          cond=[('Width', f'share of the {TICKETS} tickets'), ('Share', 'sent to the right team ↑')],
+          foot='Not tested yet: how to tell a two-topic ticket apart before it is routed.')
+    one, two = ({k: '{:.0%}'.format((lambda ok, total: ok / total)(*by_kind(k, kind))) for k in ('rules', 'small')} for kind in (False, True))
+    x, split = 210, (RR - 210) * (1 - len(TWO_TOPIC) / TICKETS)
+    s.t(x, 178, 'One topic', 18, 400, SUB)
+    s.t(x + split, 178, 'Two topics', 18, 400, SUB)
+    for y, name, left, right_ in ((198, 'Today', (NAMES['rules'], one['rules'], SLATE2, INK), ('Rules', two['rules'], SLATE2, INK)),
+                                  (408, 'Proposal', (NAMES['small'], one['small'], SAGE, BG), ('A person', 'not measured', 'none', INK))):
+        s.t(L, y + 84, name, 26, 700)
+        for bx, w, (who, value, fill, ink) in ((x, split - 6, left), (x + split, RR - x - split, right_)):
+            s.rect(bx, y, w, 150, fill, SLATE2 if fill == 'none' else None, 1.4, 8)
+            s.t(bx + 22, y + 60, who, 24, 700, ink)
+            s.t(bx + 22, y + 112, value, 40 if value.endswith('%') else 20, 700, ink)
     return s

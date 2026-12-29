@@ -1,6 +1,6 @@
 # Delivery pass
 
-Run these after the pages look right.
+Run these after the pages look right and the [cold read](cold-read.md) has passed.
 
 ## Numbers
 
@@ -27,7 +27,7 @@ Something you cannot know, such as whether a partner's name may appear or whethe
 ## Finish
 
 1. Build with zero problems and zero layout issues.
-2. Look at every page as an image, at full size and on the contact sheet, where the [rhythm](pacing.md#failure-signs) shows. The contact sheet shows a page at about the width of a phone held sideways: the claim, its number and the labels on the marks must read there, and only detail may need a zoom. The checks cannot see a wrong claim, a title that lost its subject, a figure that answers another question, or an awkward empty half.
+2. Look at every page as an image, at full size and on the contact sheet, where the [rhythm](pacing.md#failure-signs) shows. The contact sheet shows a page at about the width of a phone held sideways: the claim, its number and the labels on the marks must read there, and only detail may need a zoom. The checks cannot see a wrong claim, a title that lost its subject, a figure that answers another question, a figure without a point, or an awkward empty half.
 3. Fix, build and look again.
 4. Search the text read back from the PDF for private terms. Keep the term list outside the deck folder.
 
@@ -37,4 +37,4 @@ rg -n -i -f <private-terms-file> <deck-folder>/audit/text.txt
 
 No match means only that the listed terms are absent. The sentence-by-sentence pass above is what finds context the list did not anticipate. The file starts with the PDF's file name and title, and bookmarks repeat the page titles, so the search covers them too.
 
-5. Tell the user what changed since the last version and what stayed unverified. Posting or sending the deck needs their word.
+5. Tell the user what changed since the last version, what a cold reader took as the point, and what stayed unverified. Posting or sending the deck needs their word.
