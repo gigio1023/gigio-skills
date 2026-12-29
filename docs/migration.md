@@ -1,5 +1,9 @@
 # Package ownership and source migration
 
+## Gigio Slack
+
+[gigio-slack](../skills/additional/gigio-slack/) joins the additional set on 2026-12-30, bringing the catalog to 59 packages (15 minimal, 44 additional). It drafts Slack messages in the user's own voice, with a Korean and an English mode and the bullet syntax each Slack route needs. The voice comes from the user's recent messages at run time, so the package holds only general habits and invented examples. [clear-writing](../skills/minimal/clear-writing/) still owns documents, general prose edits and messages elsewhere. Install it by name with `--skill gigio-slack`.
+
 ## Gigio Decks
 
 [gigio-decks](../skills/additional/gigio-decks/) joins the additional set on 2026-12-28, bringing the catalog to 58 packages (15 minimal, 43 additional). It makes a slide deck PDF that is shared in a company messenger and read alone: page grammar, a storyline for a reader without context, a figure form chosen per question, a disclosure pass before delivery, and a Python kit that fails the build on text that does not fit and renders page images. [gigio-figures](../skills/minimal/gigio-figures/) still owns a single chart or diagram and [results-report](../skills/minimal/results-report/) what a report of results may claim. It needs Chromium, so it stays outside the minimal set. Install it by name with `--skill gigio-decks`.

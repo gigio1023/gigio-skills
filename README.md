@@ -2,7 +2,7 @@
 
 [![skills.sh](https://skills.sh/b/gigio1023/gigio-skills)](https://skills.sh/gigio1023/gigio-skills)
 
-58 [Agent Skills](https://agentskills.io/) for software engineering, AI research, LLM/VLM training, evaluation, papers, writing, and figures. Choose the skills that help with the decision at hand. Each package has its own `SKILL.md` and can load supporting material as needed.
+59 [Agent Skills](https://agentskills.io/) for software engineering, AI research, LLM/VLM training, evaluation, papers, writing, and figures. Choose the skills that help with the decision at hand. Each package has its own `SKILL.md` and can load supporting material as needed.
 
 [Install sets](#install-sets) · [Install](#install) · [Where to start](#where-to-start) · [Skill catalog](#skill-catalog) · [Migration](docs/migration.md) · [Related repositories](#related-repositories) · [Development](#development)
 
@@ -11,7 +11,7 @@
 | Install set | Skills | Scope |
 | --- | ---: | --- |
 | [Minimal](skills/minimal/) | 15 | Nine general skills and six for AI engineering, training, and research |
-| [Additional](skills/additional/) | 43 | Optional methods, paper pipeline, publishing workflows, and integrations |
+| [Additional](skills/additional/) | 44 | Optional methods, paper pipeline, publishing workflows, and integrations |
 
 The recommended default is the minimal set. Either group within it also works independently. Installation makes a skill available. Its description, invocation settings, and the request determine when it runs.
 
@@ -143,6 +143,7 @@ For an in-place update of a tracked skill, use its name, for example `npx --yes 
 | Skill | Install set | Purpose |
 | --- | --- | --- |
 | [write-notion](skills/additional/write-notion/) | additional | Structure, write, or revise scannable Notion pages and verify the saved blocks |
+| [gigio-slack](skills/additional/gigio-slack/) | additional | Draft Slack messages in the user's own voice, in Korean or English, with bullets that Slack renders as lists |
 | [meeting-notes](skills/additional/meeting-notes/) | additional | Extract decisions and action items and prepare meeting notes for review |
 | [korean-gov-report](skills/additional/korean-gov-report/) | additional | Write a Korean government-style briefing report and build it as an A4 PDF |
 | [vuln-report](skills/additional/vuln-report/) | additional | Write and check vulnerability reports, advisories, and evidence packages for each disclosure venue |

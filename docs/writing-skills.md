@@ -9,6 +9,7 @@
 | `results-report` | Settle what a report of measured results may claim and at what strength, the data's traps, the headline and construction context, and hand each figure brief to `gigio-figures`; `clear-writing` writes the sentences |
 | `gigio-figures` (`skills/minimal/gigio-figures/`) | Own figure design language, three-encoding comparison, `editorial`/`paper`/`explorer` modes, subject-consistent CVD-safe tokens, optional Matplotlib/SVG helpers, and reader-defect auditing across Matplotlib, SVG, and HTML |
 | `gigio-decks` (`skills/additional/gigio-decks/`) | Own the deck read without a presenter: page grammar, storyline, the choice of figure per page, the disclosure pass, and the PDF build with its checks; `results-report` settles what a result may claim and `gigio-figures` owns a single chart or diagram when installed |
+| `gigio-slack` (`skills/additional/gigio-slack/`) | Own Slack messages in the user's own voice: Korean and English modes, voice sampling at run time, bullet syntax per Slack route, and the limits on drafting and sending; `clear-writing` owns documents and messages elsewhere |
 | `insight-dashboard` | Design a useful initial comparison and keep data definitions, selections, values, commentary, and exports consistent |
 | Official `shadcn` skill | Implement shadcn/ui using upstream project-aware guidance |
 | `share-internal-doc` | Merged into `copydesk`, now `clear-writing`, on 2026-09-24 as its sharing-and-delivery reference; retired from Gigio Pack |
