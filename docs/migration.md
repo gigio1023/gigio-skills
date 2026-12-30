@@ -1,5 +1,9 @@
 # Package ownership and source migration
 
+## Move Agent Work
+
+[move-agent-work](../skills/additional/move-agent-work/) joins the additional set on 2026-12-30, bringing the catalog to 60 packages (15 minimal, 45 additional). It moves coding-agent work between a computer and a server or cloud environment in either direction, for any harness. It separates what can move (files, conversation, running process, environment, control), points to the official pages of eight harnesses, and gives a Git, handoff file and tmux route that works with all of them. [session-handoff](../skills/minimal/session-handoff/) still owns writing the handoff file, and [move-claude-sessions-to-another-account](../skills/additional/move-claude-sessions-to-another-account/) still owns switching accounts on one host. Install it by name with `--skill move-agent-work`.
+
 ## Gigio Slack
 
 [gigio-slack](../skills/additional/gigio-slack/) joins the additional set on 2026-12-30, bringing the catalog to 59 packages (15 minimal, 44 additional). It drafts Slack messages in the user's own voice, with a Korean and an English mode and the bullet syntax each Slack route needs. The voice comes from the user's recent messages at run time, so the package holds only general habits and invented examples. [clear-writing](../skills/minimal/clear-writing/) still owns documents, general prose edits and messages elsewhere. Install it by name with `--skill gigio-slack`.
