@@ -64,9 +64,9 @@ A page without a figure is one call, which sets its own weight and layout:
 ```python
 @page
 def gist():
-    return S.message('result', 'What the figures mean together', [
-        ('A short statement', ['its reason or number', f'where it is shown, page {ref("result")}']),
-        ('A second one', ['its condition']),
+    return S.message('result', 'Key takeaways', [
+        ('Short statement', ['Its reason or number', f'Where it is shown (page {ref("result")})']),
+        ('Second statement', ['Its condition']),
     ])
 ```
 
@@ -95,6 +95,7 @@ All are methods of the page object `s`. Names below are the real parameter names
 | `PROBLEM … wide`, `cond-wide`, `offslide`, `lines` | Text does not fit its box, line or canvas |
 | `PROBLEM … small` | Text under the minimum size |
 | `PROBLEM … glyph` | A character the font lacks; replace it or draw it |
+| `PROBLEM … ending` | Korean text that ends as a sentence, or a bullet with a final period; see [wording](wording.md) |
 | `PROBLEM … ratio` | A slashed pair such as `7/21`; write a percentage and state n once, see [numbers](composition.md#numbers) |
 | `PROBLEM … fraction` | A partial counted square; use a bar or dots |
 | `PROBLEM … range` | An `hbar` share outside 0 to 1, or `stack` parts above their total; check the data |

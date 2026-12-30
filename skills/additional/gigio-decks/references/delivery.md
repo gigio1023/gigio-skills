@@ -28,7 +28,7 @@ Something you cannot know, such as whether a partner's name may appear or whethe
 
 1. Build with zero problems and zero layout issues.
 2. Look at every page as an image, at full size and on the contact sheet, where the [rhythm](pacing.md#failure-signs) shows. The contact sheet shows a page at about the width of a phone held sideways: the claim, its number and the labels on the marks must read there, and only detail may need a zoom. The checks cannot see a wrong claim, a title that lost its subject, a figure that answers another question, a figure without a point, or an awkward empty half.
-3. Fix, build and look again.
+3. Read all titles and bullets once more against [wording](wording.md), then fix, build and look again.
 4. Search the text read back from the PDF for private terms. Keep the term list outside the deck folder.
 
 ```bash

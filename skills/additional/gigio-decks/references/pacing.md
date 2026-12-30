@@ -47,7 +47,7 @@ Convert before you insert. First look for pages whose content is words by nature
 These are the places to consider, not a set to complete. A short deck may need one. Pages with the same sparse layout feel like section breaks when they come too often.
 
 - It says something that no single figure page says: a sum, a consequence or a decision. A page that lists the titles before it is a summary, and a page that announces the next ones is a signpost: drop both.
-- A point is a short statement. A detail under it is its reason, number or condition, in a few words. A bullet that needs two lines is two bullets or a sentence to cut.
+- A point is a short statement. A detail under it is its reason, number or condition, in a few words. A bullet that needs two lines is two bullets or a sentence to cut. Both follow [wording](wording.md).
 - Two or three points are usual, each with one or two details. Nest because one supports the other, not to fit more in.
 - It claims no more than the figures do. Words lose the dashed cells, the different test and the small sample that a figure still shows, so check every line against its page, and point to the page with the measurement rather than the one with the diagram.
 - At most one or two numbers per point, each shown on a figure page or recorded in the claims file, in the same direction as there: not 67% wrong for 33% right.
