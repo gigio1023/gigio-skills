@@ -2,7 +2,7 @@
 
 [![skills.sh](https://skills.sh/b/gigio1023/gigio-skills)](https://skills.sh/gigio1023/gigio-skills)
 
-59 [Agent Skills](https://agentskills.io/) for software engineering, AI research, LLM/VLM training, evaluation, papers, writing, and figures. Choose the skills that help with the decision at hand. Each package has its own `SKILL.md` and can load supporting material as needed.
+60 [Agent Skills](https://agentskills.io/) for software engineering, AI research, LLM/VLM training, evaluation, papers, writing, and figures. Choose the skills that help with the decision at hand. Each package has its own `SKILL.md` and can load supporting material as needed.
 
 [Install sets](#install-sets) · [Install](#install) · [Where to start](#where-to-start) · [Skill catalog](#skill-catalog) · [Migration](docs/migration.md) · [Related repositories](#related-repositories) · [Development](#development)
 
@@ -11,7 +11,7 @@
 | Install set | Skills | Scope |
 | --- | ---: | --- |
 | [Minimal](skills/minimal/) | 15 | Nine general skills and six for AI engineering, training, and research |
-| [Additional](skills/additional/) | 44 | Optional methods, paper pipeline, publishing workflows, and integrations |
+| [Additional](skills/additional/) | 45 | Optional methods, paper pipeline, publishing workflows, and integrations |
 
 The recommended default is the minimal set. Either group within it also works independently. Installation makes a skill available. Its description, invocation settings, and the request determine when it runs.
 
@@ -160,6 +160,7 @@ For an in-place update of a tracked skill, use its name, for example `npx --yes 
 | [skill-builder](skills/additional/skill-builder/) | additional | Turn real workflows into skills, including ones that work across Claude Code and Codex |
 | [install-skill-pack](skills/additional/install-skill-pack/) | additional | Review and install selected skills and compare actual packages for each agent |
 | [coordinator](skills/additional/coordinator/) | additional | Keep a lead session in a standing coordinator role that routes, verifies, and archives child sessions |
+| [move-agent-work](skills/additional/move-agent-work/) | additional | Move agent work between this computer and a server or cloud in either direction, with an index of each harness's official pages |
 | [move-claude-sessions-to-another-account](skills/additional/move-claude-sessions-to-another-account/) | additional | Move running Claude Code sessions on a Linux host to another signed-in account and resume them |
 | [codex-delegate](skills/additional/codex-delegate/) | additional | Delegate a whole task from a non-Codex host to Codex with durable launch, resume, and handoff |
 | [cursor-cli-delegation](skills/additional/cursor-cli-delegation/) | additional | Delegate planning, implementation, or review through Cursor CLI |
@@ -197,7 +198,7 @@ Inspect a checkout without creating a tracked install:
 npx --yes skills@1.10.1 add . --list
 ```
 
-Before publishing, check that each `SKILL.md` name matches its folder, every referenced path exists, the catalog points to the right skill, `uv run --no-project python tools/check_skills.py` (or system `python3 tools/check_skills.py` when `uv` is unavailable) passes, and the listing finds 58 unique names.
+Before publishing, check that each `SKILL.md` name matches its folder, every referenced path exists, the catalog points to the right skill, `uv run --no-project python tools/check_skills.py` (or system `python3 tools/check_skills.py` when `uv` is unavailable) passes, and the listing finds 60 unique names.
 
 | Topic | Document |
 | --- | --- |
