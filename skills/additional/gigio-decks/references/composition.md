@@ -13,6 +13,8 @@
 
 ## Page grammar
 
+This is the grammar of a figure page. A [message page](pacing.md#message-pages) has the section tag, a large title, nested bullets, the page number and, if needed, a foot line, and no figure.
+
 A reader may meet any page alone, so each one says what it is about, what it claims and under which conditions. Top to bottom:
 
 | Part | Content |
@@ -25,7 +27,7 @@ A reader may meet any page alone, so each one says what it is about, what it cla
 | Page number | For references in the chat thread |
 | Status dot | Top right, only when a status such as "estimate" or "not yet graded" changes the reading |
 
-If the title says something, nothing else on the page repeats it. There are no bullets, takeaway boxes, grids of text cards, navigation chips or summary bars.
+If the title says something, nothing else on the page repeats it. On a figure page there are no bullets, takeaway boxes, grids of text cards, navigation chips or summary bars.
 
 How much each part carries depends on the page's [weight](pacing.md).
 

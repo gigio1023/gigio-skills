@@ -15,7 +15,7 @@ Each source supports only the use named beside it. None of them tests decks read
 | [Miller, Adding error bars to evals, 2024](https://arxiv.org/abs/2411.00640) | Reporting the number of questions beside an evaluation score, and the number of clusters when questions come in related groups |
 | [Haroz, Kosara and Franconeri, ISOTYPE visualization, CHI 2015](https://tableau.com/sites/default/files/2023-01/Haroz_CHI_2015.pdf) | Unit visualization: repeated objects help while the count is small |
 | [Coherence principle, Cambridge Handbook of Multimedia Learning, chapter 12](https://www.cambridge.org/core/services/aop-cambridge-core/content/view/CD5B7AE1279A9AB81F8EEBB53DBEC86E) | Removing material that does not serve the point of the page |
-| [Garner and Alley, the assertion-evidence approach, International Journal of Engineering Education 29(6)](https://www.ijee.ie/articles/Vol29-6/23_ijee2791ns.pdf) | A sentence headline that states the claim, supported by visual evidence |
+| [Garner and Alley, the assertion-evidence approach, International Journal of Engineering Education 29(6)](https://www.ijee.ie/articles/Vol29-6/23_ijee2791ns.pdf) | A sentence headline that states the claim, supported by visual evidence. The approach replaces bullet lists, so message pages depart from it: they come from a reader's report that figures on every page hid the point, and they stay a minority |
 | [Franconeri et al., The science of visual data communication, PSPI 22(3), 2021](https://www.gwern.net/doc/design/visualization/2021-franconeri.pdf) | Choosing the encoding by the comparison the reader must make, and labeling marks directly |
 | [Duarte, Slidedocs](https://www.duarte.com/slidedocs/) | A deck made to be read rather than presented |
 | [Segel and Heer, Narrative visualization, 2010](https://homes.cs.washington.edu/~jheer/files/narrative.pdf) | Ordering pages so that an author-driven story can be followed without a narrator |
@@ -31,7 +31,7 @@ The bound for 0 events is a calculation: 1 − 0.05^(1/20) is 13.9%, and 3/n app
 
 ## House choices
 
-These are preferences taken from decks their author accepted, not research findings: the parts of the page grammar, the `POINT` structure with one to four reasons, the answer as the first title, the overview on the first page and its four parts, the deck orders, the cold-read questions and their pass conditions, the four page weights, their limits of 270, 450 and 660 characters, 800 for a heavy first page, and 2, 4 and 6 long lines, which were calibrated on two decks, the three sequence rules, the dark palette and its two color meanings, and following one case through the deck.
+These are preferences taken from decks their author accepted, not research findings: the parts of the page grammar, the `POINT` structure with one to four reasons, the answer as the first title, the overview on the first page and its four parts, the deck orders, the cold-read questions and their pass conditions, the five page weights, the limits of 270, 450 and 660 characters and 2, 4 and 6 long lines, which were calibrated on two decks, the 300 characters and the shape of a message page, the sequence rules, the dark palette and its two color meanings, and following one case through the deck.
 
 ## Fonts
 

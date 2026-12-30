@@ -8,7 +8,7 @@
 
 [gigio-decks](../skills/additional/gigio-decks/) joins the additional set on 2026-12-28, bringing the catalog to 58 packages (15 minimal, 43 additional). It makes a slide deck PDF that is shared in a company messenger and read alone: page grammar, a storyline for a reader without context, a figure form chosen per question, a disclosure pass before delivery, and a Python kit that fails the build on text that does not fit and renders page images. [gigio-figures](../skills/minimal/gigio-figures/) still owns a single chart or diagram and [results-report](../skills/minimal/results-report/) what a report of results may claim. It needs Chromium, so it stays outside the minimal set. Install it by name with `--skill gigio-decks`.
 
-Since 2026-12-30 a deck also declares its argument: `slides.py` needs a `POINT` with the question, the answer, the reasons and their pages, and what changes. An older deck still renders but exits 1 until `POINT` is added, and slashed pairs such as `7/21` now fail in favor of a percentage with its sample size.
+Since 2026-12-30 a deck also declares its argument: `slides.py` needs a `POINT` with the question, the answer, the reasons and their pages, and what changes. An older deck still renders but exits 1 until `POINT` is added, and slashed pairs such as `7/21` now fail in favor of a percentage with its sample size. Decks also gain message pages, drawn with `S.message(...)`: no figure, a large title and nested bullets. A deck of 8 or more body pages needs at least one, and the overview on page 1 can no longer be a heavy page.
 
 ## Reframe Task
 

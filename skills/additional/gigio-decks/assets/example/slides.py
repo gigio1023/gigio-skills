@@ -1,6 +1,6 @@
 """Example deck: a support-ticket router on 40 tickets, 3 runs. Every ticket, system and price is invented.
 
-The argument is in POINT; the pages follow it. Page weights in order: heavy, standard, light, standard, standard, light, standard, standard.
+The argument is in POINT; the pages follow it. Page weights in order: standard, message, standard, light, standard, standard, message, light, standard, message.
 
 Copy this file into a new deck folder, replace the data block and the pages, then run scripts/build.py on the folder.
 """
@@ -15,12 +15,12 @@ LANG = 'en'
 POINT = dict(
     asked='Can something replace the keyword rules that route support tickets?',
     answer='The small-model router can replace the keyword rules, but fails most two-topic tickets',
-    opening=['cover', 'system', 'case'],
-    because=[('It sends more tickets to the right team, on every run', ['runs', 'stability']),
+    opening=['cover', 'gist', 'system', 'case'],
+    because=[('It sends more tickets to the right team, on every run', ['runs', 'stability', 'turn']),
              ('A larger model adds almost nothing for its price', ['money']),
              ('Its misses are mostly one kind of ticket', ['limits'])],
     so='Switch the router for one-topic tickets, and find a way to spot two-topic ones',
-    closing=['change'],
+    closing=['decision'],
 )
 
 # ---- data: the only place where a number is typed --------------------------------------------------
@@ -63,8 +63,11 @@ def num(v):
     return f'{v:.1f}'.removesuffix('.0')
 
 
+POINTS = round(100 * mean['large'] / TICKETS) - round(100 * mean['small'] / TICKETS)   # large over small model, percentage points
+
+
 K.CONF['sections'] = {k: f'{v}, invented data' for k, v in dict(
-    cover='Overview', system='What was tested', count='How a ticket is judged', result='Accuracy',
+    cover='Overview', gist='The point', turn='So far', system='What was tested', count='How a ticket is judged', result='Accuracy',
     stable='Accuracy on a rerun', cost='Cost', limits='Where it fails', change='What changes').items()}
 K.CONF['status'] = {'estimate': ('estimate', SUB)}
 
@@ -78,40 +81,40 @@ def ticket(s, x, y, w=56, h=30):
 
 
 # ---- pages -----------------------------------------------------------------------------------------
-HOW = {'rules': 'looks up words in a list', 'small': 'asks a small model once', 'large': f'large model, {num(cost["large"] / cost["small"])}x the cost'}
+HOW = {'rules': 'looks up words in a list', 'small': 'asks a small model once', 'large': 'asks a large model once'}
 
 
 @page
 def cover():
-    """The overview, like the first figure of a paper: the thing, the methods, how it is judged, what came out."""
-    s = S('cover', POINT['answer'], cond=[('Test', f'{TICKETS} written tickets, {len(TEAMS)} teams, {RUNS} runs per router')])
-    s.weight = 'heavy'
-    routers, judged, all_, two = 322, 612, 812, 1032
-    for x, head, where in ((L, 'One ticket', 'case'), (routers, 'Three routers', 'system'), (judged, 'Judged', 'case'),
-                           (all_, 'All tickets', 'runs'), (two, 'Two-topic tickets', 'limits')):
-        s.two(x, 172, head, f'page {ref(where)}', 19)
-    ticket(s, L, 254, 112, 54)
-    s.para(L, 344, 190, f'“{FOLLOWED_TEXT}”', 17, 500, INK)
-    s.t(L, 446, f'one of {TICKETS}; {len(TWO_TOPIC)} of them have', 15.4, 400, SUB)
-    s.t(L, 468, 'two topics, as here', 15.4, 400, SUB)
-    s.panel(judged, 236, 136, 330, PANEL, SLATE2, 8, 1.4)
-    s.tc(judged, 260, 136, 130, 'Is it the\nteam set\nbeforehand?', 17, 600)
-    s.icon('check', judged + 30, 440, 28, SAGE, 2.8)
-    s.icon('cross', judged + 78, 440, 28, CORAL, 2.8)
+    """The overview, like the first figure of a paper: the thing, the methods, what came out. The condition line says how it is judged."""
+    s = S('cover', POINT['answer'], cond=[('Test', f'{TICKETS} written tickets, {RUNS} runs per router'), ('Right', 'the team set before the runs')])
+    x1, w1, x2, w2 = 400, 330, 800, 250
+    for x, head, a in ((L, 'One of the tickets', 'start'), (x1, 'Three ways to route it', 'start'), (x2, 'Sent to the right team ↑', 'start'), (RR, 'Two-topic tickets', 'end')):
+        s.t(x, 190, head, 18, 600, SUB, a)
+    ticket(s, L, 318, 112, 54)
+    s.para(L, 412, 230, f'“{FOLLOWED_TEXT}”', 19, 500, INK)
     for i, k in enumerate(('rules', 'small', 'large')):
-        y = 236 + i * 115
-        focal, mid = k == 'small', y + 50
-        s.route([(L + 210, 401), (292, 401), (292, mid), (routers - 6, mid)], SLATE2, 2)
-        s.panel(routers, y, 250, 100, mix(SAGE, .22) if focal else PANEL, SAGE if focal else LINE, 8, 1.4)
-        s.two(routers + 18, y + 45, NAMES[k], HOW[k], 18)
-        s.arrow(routers + 254, mid, judged - 5, mid, SLATE2, 2)
-        s.arrow(judged + 140, mid, all_ - 8, mid, SLATE2, 2)
+        y = 222 + i * 138
+        focal, mid = k == 'small', y + 56
+        s.route([(L + 240, 416), (350, 416), (350, mid), (x1 - 6, mid)], SLATE2, 2)
+        s.panel(x1, y, w1, 112, mix(SAGE, .22) if focal else PANEL, SAGE if focal else LINE, 8, 1.4)
+        s.two(x1 + 22, y + 52, NAMES[k], HOW[k], 21, w=700)
+        s.arrow(x1 + w1 + 6, mid, x2 - 10, mid, SLATE2, 2)
         ok, total = by_kind(k, True)
-        for x, value, colour in ((all_, mean[k] / TICKETS, SAGE if focal else SLATE2), (two, ok / total, CORAL)):
-            s.t(x, y + 46, f'{value:.0%}', 36, 700, INK if colour == SLATE2 else colour)
-            s.hbar(x, y + 66, 184, 14, value, colour)
-    s.t(RR, 636, 'Share sent to the right team ↑', 15.4, 400, SUB, 'end')
+        s.t(x2, y + 56, share(k), 44, 700, SAGE if focal else INK)
+        s.hbar(x2, y + 78, w2, 14, mean[k] / TICKETS, SAGE if focal else SLATE2)
+        s.t(RR, y + 56, f'{ok / total:.0%}', 28, 700, CORAL, 'end')
     return s
+
+
+@page
+def gist():
+    """The reasons in words, right after the overview: what its figure cannot show, and where each part is shown."""
+    return S.message('gist', 'Switch to the small-model router, for one-topic tickets only', [
+        ('More tickets right than with the keyword rules', [f'ahead in each of the {RUNS} runs, page {ref("runs")}']),
+        ('Good enough to skip the larger model', [f'that one costs {num(cost["large"] / cost["small"])}x as much for {POINTS} points more, page {ref("money")}']),
+        ('Two-topic tickets go to a person', [f'every router sends most of them to the wrong team, page {ref("limits")}']),
+    ])
 
 
 @page
@@ -149,25 +152,18 @@ def system():
 
 @page
 def case():
-    s = S('count', 'A ticket is right when the router picks the team set before the runs',
-          cond=[('Router', 'small model'), ('One square', f'one of {TICKETS} tickets')])
+    s = S('count', 'A ticket is right when the router picks the team set before the runs', cond=[('Router', 'small model'), ('Set team', TRUE_TEAM)])
     s.weight = 'light'
-    ticket(s, L, 146, 112, 52)
-    s.t(L + 138, 182, f'“{FOLLOWED_TEXT}”', 27, 500)
-    size, gap, x0, per_row = 30, 8, 280, TICKETS // 2
+    ticket(s, L, 178, 112, 54)
+    s.t(L + 138, 215, f'“{FOLLOWED_TEXT}”', 28, 500)
     for run, wrong in enumerate(WRONG['small']):
-        y = 240 + run * 128
-        ok = FOLLOWED not in wrong
-        s.t(L, y + 24, f'Run {run + 1}', 20, 400, SUB)
-        s.icon('check' if ok else 'cross', L - 2, y + 44, 30, SAGE if ok else CORAL, 2.8)
-        s.t(L + 38, y + 68, TRUE_TEAM if ok else TEAM_IF_WRONG, 26, 700, SAGE if ok else CORAL)
-        for i in range(TICKETS):
-            s.sq(x0 + i % per_row * (size + gap), y + i // per_row * (size + gap), 1,
-                 CORAL if i + 1 in wrong else SAGE, size, gap, rx=5)
-        row, col = divmod(FOLLOWED - 1, per_row)
-        s.rect(x0 + col * (size + gap) - 5, y + row * (size + gap) - 5, size + 10, size + 10, 'none', INK, 3, 8)
-        s.t(RR, y + 52, f'{right["small"][run]} right', 34, 700, INK, 'end')
-    s.key(x0, 652, [(SAGE, 'right'), (CORAL, 'wrong')])
+        y, ok = 300 + run * 112, FOLLOWED not in wrong
+        col = SAGE if ok else CORAL
+        s.t(L + 138, y + 48, f'Run {run + 1}', 24, 400, SUB)
+        s.arrow(L + 240, y + 40, L + 330, y + 40, SLATE2, 2.4, 11)
+        s.t(L + 360, y + 54, TRUE_TEAM if ok else TEAM_IF_WRONG, 42, 700, col)
+        s.icon('check' if ok else 'cross', L + 560, y + 16, 46, col, 2.8)
+        s.t(L + 630, y + 52, 'right' if ok else 'wrong', 28, 600, col)
     return s
 
 
@@ -214,9 +210,19 @@ def stability():
 
 
 @page
+def turn():
+    """Between two runs of figures: what the pages so far settle, and what they leave open."""
+    both = len(set(by_hits[0]) & TWO_TOPIC)
+    return S.message('turn', 'Accuracy settles the switch; price and ticket type decide the rest', [
+        ('The keyword rules are out', ['behind in every run, on the same tickets']),
+        ('Which model is a question of price', [f'only {POINTS} points between the two']),
+        ('The repeated misses are one kind of ticket', [f'{"all" if both == len(by_hits[0]) else f"{both} of the"} {len(by_hits[0])} that never went right have two topics']),
+    ])
+
+
+@page
 def money():
-    points = round(100 * mean['large'] / TICKETS) - round(100 * mean['small'] / TICKETS)
-    s = S('cost', f'The large-model router costs {num(cost["large"] / cost["small"])}x as much for {points} points more',
+    s = S('cost', f'The large-model router costs {num(cost["large"] / cost["small"])}x as much for {POINTS} points more',
           status='estimate', foot=f'List price × {TOKENS_PER_TICKET:,} tokens a ticket.')
     s.weight = 'light'
     x, w, top = 400, 600, max(cost.values())
@@ -263,19 +269,9 @@ def limits():
 
 
 @page
-def change():
-    s = S('change', 'Proposal: a person takes two-topic tickets, the small-model router all others',
-          cond=[('Width', f'share of the {TICKETS} tickets'), ('Share', 'sent to the right team ↑')],
-          foot='Not tested yet: how to tell a two-topic ticket apart before it is routed.')
-    one, two = ({k: '{:.0%}'.format((lambda ok, total: ok / total)(*by_kind(k, kind))) for k in ('rules', 'small')} for kind in (False, True))
-    x, split = 210, (RR - 210) * (1 - len(TWO_TOPIC) / TICKETS)
-    s.t(x, 178, 'One topic', 18, 400, SUB)
-    s.t(x + split, 178, 'Two topics', 18, 400, SUB)
-    for y, name, left, right_ in ((198, 'Today', (NAMES['rules'], one['rules'], SLATE2, INK), ('Rules', two['rules'], SLATE2, INK)),
-                                  (408, 'Proposal', (NAMES['small'], one['small'], SAGE, BG), ('A person', 'not measured', 'none', INK))):
-        s.t(L, y + 84, name, 26, 700)
-        for bx, w, (who, value, fill, ink) in ((x, split - 6, left), (x + split, RR - x - split, right_)):
-            s.rect(bx, y, w, 150, fill, SLATE2 if fill == 'none' else None, 1.4, 8)
-            s.t(bx + 22, y + 60, who, 24, 700, ink)
-            s.t(bx + 22, y + 112, value, 40 if value.endswith('%') else 20, 700, ink)
-    return s
+def decision():
+    return S.message('change', 'Proposal: switch the router, and give two-topic tickets to a person', [
+        ('Small-model router for one-topic tickets', [f'{TICKETS - len(TWO_TOPIC)} of the {TICKETS} test tickets', '{:.0%} right, against {:.0%} today'.format(*(ok / total for ok, total in (by_kind('small', False), by_kind('rules', False))))]),
+        ('A person for two-topic tickets', ['how well a person does was not measured']),
+        ('Still open: spotting a two-topic ticket before it is routed', ['the split depends on it']),
+    ])

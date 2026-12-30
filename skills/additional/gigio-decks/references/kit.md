@@ -59,6 +59,17 @@ Coordinates are a 1280 × 720 canvas. `L` and `RR` are the content edges, `CW` t
 
 ## Drawing calls
 
+A page without a figure is one call, which sets its own weight and layout:
+
+```python
+@page
+def gist():
+    return S.message('result', 'What the figures mean together', [
+        ('A short statement', ['its reason or number', f'where it is shown, page {ref("result")}']),
+        ('A second one', ['its condition']),
+    ])
+```
+
 All are methods of the page object `s`. Names below are the real parameter names; the ones after the required positions are optional.
 
 | Group | Calls |
@@ -77,8 +88,10 @@ All are methods of the page object `s`. Names below are the real parameter names
 | --- | --- |
 | `PROBLEM … dense` or `prose` | Too many characters or long lines for the page's [weight](pacing.md); change the figure, split the page or move detail to the appendix |
 | `PROBLEM … point` | `POINT` is missing or incomplete, the first title is not its answer, or a page has no place in it; see [argument](argument.md#point) |
-| `PROBLEM … rhythm` | Heavy pages too close or too many, too long without a light page, or a reference page before the body ends |
-| `PROBLEM … weight` | `s.weight` is not one of the four values |
+| `PROBLEM … rhythm` | Heavy or message pages in a row or too many, no message page in a deck of 8 or more, a heavy or message page first, or a reference page before the body ends; see [sequence](pacing.md#sequence) |
+| `NOTE … rhythm` | A long run of figure pages, or of pages without a light or message page. Does not fail the build; look and decide |
+| `PROBLEM … bullets` | A message page with no or more than 4 points, more than 3 details under one, no details at all, or a list too long for the page |
+| `PROBLEM … weight` | `s.weight` is not one of the five values |
 | `PROBLEM … wide`, `cond-wide`, `offslide`, `lines` | Text does not fit its box, line or canvas |
 | `PROBLEM … small` | Text under the minimum size |
 | `PROBLEM … glyph` | A character the font lacks; replace it or draw it |
