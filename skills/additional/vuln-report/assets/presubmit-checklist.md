@@ -29,7 +29,8 @@ Walk this after `scripts/check_report.py` and before handing the package to the 
 
 ## Reproduction and evidence
 
-- [ ] The person, or a fresh agent in the same harness with the user's approval, reproduced it from the report and attachments alone, or the open items say it was not done (`google-reproduce`, `local`).
+- [ ] The final attachment, extracted by its hash on a clean machine (new VM or container, or another host with a new user and empty home) that has none of the reporter's caches, images, mounts, variables, observers, host names, or accounts, reached the claimed result by following the written steps exactly; the date, machine class, hash, and result are recorded. The person or a user-approved fresh agent ran it. A rerun on the development machine does not tick this line (`mu-reproducibility`, `h1-post-submission`, `google-reproduce`, `local`).
+- [ ] Prerequisites the receiver must have or fetch are stated before the first step, with downloads pinned and sized; no `lab-assumption` or evidence `private-path` finding is left unexplained; observers and lab shortcuts are in a separate optional script (`msrc-complete`, `docker-pin`, `local`).
 - [ ] Any independent read through `review-panel` happened only on the user's request or agreement, after the user was told that each reviewer's model provider receives the unfixed details (`local`).
 - [ ] Setup and attack steps are separate and name the identity for each (`reddit-survey`, `larson-slop-2024`).
 - [ ] Controls show the boundary holds through the normal path (`h1-node-smuggling`, `ghsa-vllm`).

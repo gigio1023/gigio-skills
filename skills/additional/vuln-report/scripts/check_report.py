@@ -105,6 +105,8 @@ class Category(str, Enum):
     TOKEN = "token"
     ATTACHMENT_UNREFERENCED = "attachment-unreferenced"
     SCAN_ERROR = "scan-error"
+    PVR_STRUCTURE = "pvr-structure"
+    LAB_ASSUMPTION = "lab-assumption"
 
     # (str, Enum) instead of StrEnum keeps Python 3.9 supported; this makes str() and
     # f-strings print the value on every version, as StrEnum would.
@@ -385,6 +387,23 @@ TOKEN_HINTS: tuple[str, ...] = (
     "github_pat_", "sk-", "akia", "aiza", "xox", "hf_", "npm_", "eyj", "-----begin",
 )
 
+# Settings in delivered scripts that usually hold only on the reporter's own machine: offline
+# switches that need a pre-filled cache, preloaded observers, an install that needs a local
+# index, base or compose images without a digest, a moving `latest` tag, and GPU memory or
+# architecture values sized for one host. Evidence only; a match is a question for the
+# clean-environment rerun, not a defect. `FROM` needs a ":" or "/" in its reference so a
+# multi-stage `FROM build` is not matched.
+LAB_ASSUMPTION_RE: re.Pattern[str] = re.compile(
+    r"\b(?:HF_HUB_OFFLINE|TRANSFORMERS_OFFLINE|HF_DATASETS_OFFLINE|LD_PRELOAD|DYLD_INSERT_LIBRARIES"
+    r"|TORCH_CUDA_ARCH_LIST)\b"
+    r"|[\w-]*(?:gpu[_-]memory[_-]utilization|free[_-]gpu[_-]mem(?:ory)?[_-]fraction)\b"
+    r"|--no-index\b"
+    r"|^\s*FROM\s+(?:--platform=\S+\s+)?[^\s@]*[:/][^\s@]*(?=\s|$)"
+    r"|^\s*image:\s*[\"']?[^\s@\"'#]+(?=[\"']?\s*(?:#.*)?$)"
+    r"|(?<=[\w./-]):latest\b",
+    re.MULTILINE,
+)
+
 # A plain alias rather than a `type` statement keeps Python 3.9 supported.
 LeakCheck = tuple[Category, re.Pattern[str], str]
 
@@ -397,6 +416,8 @@ REPORT_LEAK_CHECKS: tuple[LeakCheck, ...] = (
 EVIDENCE_LEAK_CHECKS: tuple[LeakCheck, ...] = (
     (Category.PRIVATE_PATH, EVIDENCE_PATH_RE, "Home directory, $HOME, or ~/ path"),
     *REPORT_LEAK_CHECKS[1:],
+    (Category.LAB_ASSUMPTION, LAB_ASSUMPTION_RE,
+     "Setting that may hold only on this machine; confirm it in a clean-environment rerun"),
 )
 # Categories that repeat on many lines of a normal document. They are reported once per
 # file with the other line numbers, so a long log or a bold-heavy body stays readable.
@@ -686,6 +707,8 @@ def _document_findings(lines: list[str], code_mask: list[bool], source: str, ven
         found.append(_finding(source, 1, Category.TESTED_VERSION_MISSING,
                               "No tested-version statement found; name the release or commit you ran",
                               lines[0] if lines else ""))
+    if venue is Venue.PVR:
+        found.extend(_pvr_structure_findings(lines, code_mask, source))
     if venue in VECTOR_FIELD_VENUES or CVSS_VECTOR_RE.search(document):
         return found
     for index, line in enumerate(lines):
@@ -697,6 +720,35 @@ def _document_findings(lines: list[str], code_mask: list[bool], source: str, ven
                                   "Severity or CVSS appears but no CVSS vector does anywhere in the report", line))
             break
     return found
+
+
+PVR_FIELDS: tuple[frozenset[str], ...] = (
+    frozenset({"summary"}),
+    frozenset({"details"}),
+    frozenset({"proof of concept", "poc"}),
+    frozenset({"impact"}),
+)
+
+
+def _pvr_structure_findings(lines: list[str], code_mask: list[bool], source: str) -> list[Finding]:
+    """The GitHub form has four Markdown fields; each `### ` section of a draft maps to one.
+
+    Flags a draft whose level-3 headings are not exactly Summary, Details, Proof of concept (or
+    PoC), and Impact in that order, since anything else has no field to go into.
+    """
+    headings: list[tuple[int, str]] = []
+    for index, line in enumerate(lines):
+        if code_mask[index]:
+            continue
+        if line.startswith("### ") and not line.startswith("#### "):
+            headings.append((index + 1, line[4:].strip()))
+    names: list[str] = [name.lower() for _, name in headings]
+    if len(names) == 4 and all(name in field for name, field in zip(names, PVR_FIELDS)):
+        return []
+    seen: str = ", ".join(name for _, name in headings) or "none"
+    return [_finding(source, headings[0][0] if headings else 1, Category.PVR_STRUCTURE,
+                     "GitHub form has four fields: Summary, Details, Proof of concept, Impact; "
+                     f"level-3 headings found: {seen}", lines[headings[0][0] - 1] if headings else "")]
 
 
 def _leak_findings(line: str, source: str, number: int, checks: tuple[LeakCheck, ...]) -> list[Finding]:

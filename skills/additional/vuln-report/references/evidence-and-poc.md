@@ -5,6 +5,7 @@ Reproduction is where a report is accepted or closed. Receivers close reports th
 ## Contents
 
 - Reproduction requirements
+- Clean-environment rerun
 - Forms that experts use
 - Controls
 - Setup and attack kept apart
@@ -19,9 +20,31 @@ Reproduction is where a report is accepted or closed. Receivers close reports th
 
 ## Reproduction requirements
 
-A reader with no context must be able to trigger the issue and confirm that it happened (`kernel-policy`, `google-reproduce`, `openssf-finder`). That needs the environment, the steps in order, the exact input, the expected result if the system were correct, the observed result, and where every dynamic value such as an ID or token comes from (`msrc-example`, `h1-quality`, `apple-guidelines`, `reddit-survey`). Replay your own steps from the written text before sending; omissions show up immediately (`google-reproduce`).
+A reader with no context must be able to trigger the issue and confirm that it happened (`kernel-policy`, `google-reproduce`, `openssf-finder`). That needs the environment, the steps in order, the exact input, the expected result if the system were correct, the observed result, and where every dynamic value such as an ID or token comes from (`msrc-example`, `h1-quality`, `apple-guidelines`, `reddit-survey`). Replay your own steps from the written text before sending, on a machine that has only what the receiver has; omissions show up immediately (`google-reproduce`, `mu-reproducibility`).
 
 Keep it as short as the bug allows. A reflected issue may need one URL; a multi-party flaw needs each party's actions in order (`google-reproduce`, `google-attack-scenario`).
+
+## Clean-environment rerun
+
+A run on the machine where the PoC was built proves the flaw, not the package. That machine holds model and package caches, pulled images, mounted directories, exported variables, a debugger or preloaded library, host names, and logins that the receiver does not have, and every rerun there inherits them. In a study of 368 crowd-reported vulnerabilities, a single report reproduced in 4.5% to 43.8% of cases, and installation options and configuration were the most common missing item, absent from more than 87% (`mu-reproducibility`). MSRC treats a report without steps from a well-known state, the target environment, and non-default settings as not complete (`msrc-complete`); HackerOne and Google ask reporters to replay their own written steps before sending (`h1-post-submission`, `google-reproduce`).
+
+Before handing over, rerun as the receiver will (`local`):
+
+1. Use a machine that never ran the research: a new VM or cloud instance of the class the report states, a new container that mounts only the extracted archive and is built with `--pull --no-cache`, or another host with a new user and an empty home. The development machine in a new folder does not count.
+2. Check that it is clean for what the steps use: no reporter-set environment variables, empty model, package, and image caches, no extra mounts or hosts-file entries.
+3. Extract the archive by its final SHA-256 and follow the written steps exactly, in order. Do not fix anything along the way. The first step that fails, or needs something the text did not state, is the result; fix the package, rebuild, re-hash, and run again on a clean machine.
+4. Record date, who ran it, machine class (OS, architecture, accelerator, runtime version), archive hash, commands as typed, and the result, including steps that could not run and why.
+
+Look for these lab assumptions in every delivered script, Dockerfile, and step; `scripts/check_report.py --evidence` flags several of them as `lab-assumption` or `private-path`, and a clean scan does not replace reading the files (`local`):
+
+- Offline switches such as `HF_HUB_OFFLINE` or `pip --no-index`, or a disabled network, on a step that needs a download on a fresh machine.
+- Absolute or home paths, mounts of anything outside the archive, and pre-downloaded models, datasets, or build trees.
+- Observers on the default path: `LD_PRELOAD`, a debugger, a sanitizer build, a fault injector. When one is part of the threat model, such as a debugger standing in for a compromised renderer, say so and list what the host must allow.
+- Values sized for one machine: GPU memory fractions, CUDA architecture lists, RAM limits. State the minimum the receiver needs.
+- Image tags without a digest, `latest`, moving branches, and unpinned installs (`docker-pin`).
+- Private host names, addresses, and proxies; logins, tokens, and test accounts the steps assume rather than create; settings and kernel parameters turned on during research.
+
+Write the result as two paths. Prerequisites come first: OS and architecture, accelerator and its memory, runtime version, downloads with size and pinned identity, accounts, and how long the run takes. The default script proves the claim and nothing else, using the receiver's network and empty caches. Tracing, debuggers outside the threat model, offline replay, and other aids go in a separately named optional script with one sentence on what each adds (`local`).
 
 ## Forms that experts use
 
@@ -63,7 +86,7 @@ Include only what demonstrates the issue: write a marker file rather than run a 
 
 ## Environment capture
 
-Record what someone needs to rebuild the same conditions: OS and version, architecture, runtime and its version, package version and commit, container image tag and digest, build flags, relevant configuration, and the exact command line (`ghsa-mlflow`, `msrc-example`, `chromium-vrp-faq`, `django-policy`, `h1-gitlab-file-read`). Say how each value was captured, for example from the host or from the operator's notes, when it matters (`local`).
+Record what someone needs to rebuild the same conditions, and put what they must obtain before the first step: OS and version, architecture, accelerator and its memory, runtime and its version, package version and commit, container image tag and digest, model or dataset with revision and download size, build flags, relevant configuration, and the exact command line (`ghsa-mlflow`, `msrc-example`, `chromium-vrp-faq`, `django-policy`, `h1-gitlab-file-read`). Say how each value was captured, for example from the host or from the operator's notes, when it matters (`local`).
 
 ## Code references and quotes
 

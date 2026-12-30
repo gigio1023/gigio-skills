@@ -1,82 +1,106 @@
 <!--
-Skeleton for a GitHub private vulnerability report body. Replace every <...> and delete every comment.
-The form's default sections are summary, details, proof of concept, and impact; keep those names if the repository uses the default form, and follow its custom form if it has one. Read the repository's SECURITY.md and reporting form first. Take conventions such as CWE choice, range syntax, and credit style from its published advisories, but not their body sections, which are often maintainer rewrites without reproduction or tested versions.
-Title field: <component>: <flaw class> via <trigger> in <product> <tested version>
+Skeleton for a GitHub private vulnerability report. Replace every <...> and delete every comment.
+The form has a title and four Markdown fields: Summary, Details, Proof of concept, Impact. Each
+`### ` section below is pasted into the field of the same name; nothing else goes into the form.
+There is no file attachment control, so the PoC script and any patch are embedded under
+`#### <filename>` headings and everything else is offered on request. Read the repository's
+SECURITY.md, its reporting form, and its published advisories first, and sort those by voice:
+copy a repository that publishes reporter text as-is; take only field conventions from one that
+rewrites. Summary, Details, and Impact must read as advisory text that can be published unchanged.
+Title field: <component> <does what wrong> when <condition>; under about 120 characters.
 -->
 
 ### Summary
 
-<!-- One to three sentences: the flaw and its trigger condition; what you demonstrated; the minimum precondition. For a variant, open with the prior advisory ID and what its fix covered. -->
-<The component> <does what wrong> when <condition>, so <attacker with what access> can <demonstrated result>. I <demonstrated it how> on <version>. <Minimum precondition, and whether the default configuration is affected>.
-
-### Tested version and environment
-
-- <package> <version> from <source>, and commit `<sha>` on `<branch>`
-- <OS, architecture, runtime and version, container image and digest>
-- <exact command line or configuration used>
+<!-- One to three sentences. Subject is the component or the affected application. For a variant,
+open with the prior advisory ID and what its fix covered, then the missing axis. -->
+<The component> <does what wrong> when <condition>, so <an actor with what access> can <demonstrated result>. <Minimum precondition, and whether the default configuration is affected.> <For a variant: prior ID, what it covered, the axis it missed.>
 
 ### Details
 
-<!-- Root cause with file and line pinned to a tag or commit. Quote exactly; mark omitted lines. Show the sibling path that does have the check, if one exists. -->
-<What the code does, in two or three sentences.> (`<path>` at `<tag>`, lines <a> to <b>):
+<!-- Tested version and environment first. Then root cause: symbol first, file:line pinned to the
+commit, exact quoted lines with a comment at the missing check, and the sibling path that does
+check. Then the layered affected range. Then the suggested fix with the patch embedded. -->
+Tested: <package> `<version>` at commit `<sha>`, <OS, runtime, how it was run>.
 
-    <exact quoted lines>
+`<symbol>` (`<path>` at `<sha>`, lines <a> to <b>):
 
-<Why this produces the flaw, and the contrast with the path that is protected.>
+```<language>
+<exact quoted lines>   # <comment at the missing check>
+```
+
+`<sibling symbol>` (`<path>`, lines <c> to <d>) <does perform the check>:
+
+```<language>
+<exact quoted lines>
+```
+
+<Why this produces the flaw, in two or three sentences.>
+
+Affected versions, reporter's estimate for the maintainers to confirm:
+
+- Executed: `<version>` at `<sha>`.
+- Source-compared, not executed: <tags where the code is unchanged, and how checked>.
+- Unknown: <bound not established>.
+- Proposed range: `>= <low>, <= <high>` <per release line>.
+
+Suggested fix, a proposal: <root fix in one or two sentences>; <defense in depth, if any>. The patch below is against `<sha>` and <how it was tested: the PoC against the patched tree, the existing tests that pass>. <Design choice left to the maintainers.>
+
+#### <fix-name>.patch
+
+```diff
+<patch>
+```
 
 ### Proof of concept
 
-<!-- Setup steps use legitimate access; attack steps use only the attacker's. Name the identity for each. Every observation names the attachment that shows it. -->
+<!-- Setup uses legitimate access; attack uses only the attacker's. Name the identity at each
+step. Expected and observed for the attack; controls on the same build; the fixed build. Then the
+script, byte-identical to the one you ran. -->
 Setup, as <identity>:
 
 1. <step>
 2. <step>
 
-Attack, as <identity with only attacker access>:
+Attack, as <identity with attacker access only>:
 
-    <exact request or command>
+3. <exact request or command>
 
-Expected: <what a correct system returns>.
-Observed: <what it returned> (`<attachment>`).
+   Expected: <what a correct system returns>.
+   Observed: <what it returned>.
 
 Controls on the same build:
 
-- <boundary holds through the normal path> (`<attachment>`)
-- <no or wrong credential rejected> (`<attachment>`)
-- <correctly privileged identity succeeds> (`<attachment>`)
+4. <boundary holds through the normal path>: <observed>.
+5. <no or wrong credential rejected>: <observed>.
 
-Fixed build: <patched build refuses the attack, if a patch is attached> (`<attachment>`).
+Patched build (`git apply` of the diff above): step 3 returns <observed>; steps 4 and 5 unchanged.
+
+`<script name>` below does steps 1 to 5 itself; run `<command>`.
+
+#### <script name>
+
+```<language>
+<script>
+```
 
 ### Impact
 
-<!-- Demonstrated capability first, in the present tense. Then preconditions: attacker privilege, configuration and whether it is the default, victim action, deployment. Then what is not affected. An undemonstrated chain goes in its own sentence with its condition. No severity words unless the venue asks. -->
-<Attacker> can <demonstrated capability>. <Precondition list.> <What is not affected.> <If X, then Y; not demonstrated.>
+<!-- Demonstrated capability in the present tense. Preconditions: attacker privilege, configuration
+and whether it is the default, how the attacker learns any identifier it needs and how hard that is,
+victim action, deployment. Not affected, as a list. An undemonstrated chain in its own conditional
+sentence. Severity only as the venue asks, as the reporter's estimate with its vector. Then
+tooling, disclosure, credit, and the on-request line. -->
+<Actor> can <demonstrated capability>.
 
-### Affected versions
+Preconditions: <list>. <How the needed identifier is learned, and its cost.>
 
-<!-- Optional. Include it when the venue asks for a range, such as the GitHub form's range field. The tested version above is required everywhere; a range here is your estimate for the maintainers to confirm. -->
-- Executed: <versions and commits>
-- Source-compared, not executed: <tags where the relevant code is unchanged, and how you checked>
-- Unknown: <bound you could not establish>
-- Proposed range, estimated: `>= <low>, <= <high>` <or `< <patched>` if known>
+Not affected: <modes, transports, configurations, with the reason for each>.
 
-### Suggested fix
+<If X, then Y; not demonstrated.>
 
-<!-- Optional. A proposal: root fix first, defense in depth second, a few sentences on how it works, the patch attached and made against the stated commit, and how the patch was tested. -->
-<Root fix.> <Narrower alternative or hardening.> `<patch file>` is made against `<sha>` and <adds a test for ...>; <how you tested it>. This is a proposal; <the design choice left to the maintainers>.
+Severity, reporter's estimate: CVSS 3.1 `<vector>`; <one sentence per metric a reader could dispute>. <Your policy's rating table says ...; I leave the rating to you.>
 
-### Attachments
+Tooling: <tool or assistant> <located the issue, drafted the PoC, drafted the patch, drafted this text>. I <ran the PoC on the stated version, read the cited code and the patch>. <Who wrote this text.>
 
-| File | Shows | SHA-256 |
-| --- | --- | --- |
-| `<name>` | <what it shows> | `<hash>` |
-
-### Tooling
-
-<!-- What tools and AI did (found, analyzed, wrote PoC, wrote patch, drafted text) and what the person did (read, ran, verified, wrote). No stronger than what happened. Tick the form's AI checkbox if AI was used. -->
-<Tool or assistant> <did what>. I <ran / read / verified what>. <Who wrote this text.>
-
-### Disclosure
-
-<!-- The disclosure timeline you follow or propose and any time constraints; whether you know of exploitation; who else has the details; the credit you want; that you can answer questions and re-run tests. -->
-<Timeline and time constraints.> <Known exploitation, or none known.> <Who else has the details, or no one.> <Credit wanted and availability.>
+Disclosure: <timeline you follow or propose>; <known exploitation, or none known>; <who else has the details, or no one>. Credit: <handle>. The recorded runs, <test file>, and <recording, if one exists> are available on request.

@@ -278,6 +278,16 @@ What the people who triage reports ask for, and what makes them close a report.
 - **Example:** Title, Platform, Class, Bounty Program, Summary, Description, Proof of Concept, Expected Result, Observed Result, Acknowledgment. Platform carries OS and build; no impact or severity field; the vendor decides severity. Quality tiers rise from type, version, environment, and output, to a minimized PoC, to an exact root cause with timing and environment constraints that reproduces without a debugger.
 - **FAQ:** description, steps that reproduce consistently, how an attacker would use it against another user, and a PoC; one report per vulnerability; verify scanner findings manually first.
 
+### `msrc-complete`
+
+- **Source:** [MSRC requirements for complete vulnerability reports](https://www.microsoft.com/en-us/msrc/requirements-for-complete-vulnerability-reports), summary, read 2026-12-04; applies to submissions after 2026-10-20.
+- **Use for:** what a vendor treats as a complete report. Steps to reproduce "starting from a well-known state", a reliable and minimized PoC, the target environment type and version, every non-default setting, and BuildLabEx for Windows. A report missing an item is judged Not Complete, and information added later does not change that judgment.
+
+### `h1-post-submission`
+
+- **Source:** [HackerOne report states](https://docs.hackerone.com/en/articles/8475030-report-states) and [post-submission guide](https://docs.hackerone.com/en/articles/15518592-post-submission-guide), summary, read 2026-12-04.
+- **Use for:** the reporter's own replay before sending, and what happens when the receiver cannot reproduce. The guide asks whether the issue reproduces from the steps provided; the report states send a report missing reproduction information to Needs More Info and then close it as Informative after 30 days.
+
 ### `h1-quality` and `bugcrowd-guide`
 
 - **Source:** [HackerOne quality reports](https://docs.hackerone.com/en/articles/8475116-quality-reports), summary, page dated 2025-02-05; [Bugcrowd: how to write excellent reports](https://www.bugcrowd.com/resources/levelup/how-to-write-excellent-reports-techniques-that-save-triagers-time-and-mistakes-that-should-be-avoided-in-reports/), summary, undated.
@@ -389,7 +399,17 @@ Read through the repository advisory API. The public API hides whether an adviso
 ### `ghsa-mcp-python-sdk`
 
 - **Source:** [GHSA-w4fh-qvv9-3v23](https://github.com/modelcontextprotocol/python-sdk/security/advisories/GHSA-w4fh-qvv9-3v23), 2026-10-05, API.
-- **Use for:** a maintainer-written user advisory: Summary, Am I affected?, Fix. Two separate affected ranges for two release lines; a warning that upgrading alone is not enough, with a workaround. No reproduction in the published body.
+- **Use for:** a maintainer-written user advisory: Summary, Am I affected?, Fix. Two separate affected ranges for two release lines; a warning that upgrading alone is not enough, with a workaround. No reproduction in the published body. A survey of all 12 advisories on 2026-10-15 found the same shape throughout: every 2026 body opens "In affected versions, `<component>` ...", names both release lines as inclusive "through" ranges, lists what is not affected with stdio always named, and cites code by importable path without file:line; the SECURITY.md at v2.3.0 points to the GitHub form only.
+
+### `ghsa-pydantic-ai`
+
+- **Source:** the 16 published advisories of [pydantic/pydantic-ai](https://github.com/pydantic/pydantic-ai/security/advisories), surveyed 2026-10-15 through the API, with [GHSA-h7p7-w5gc-xj3w](https://github.com/pydantic/pydantic-ai/security/advisories/GHSA-h7p7-w5gc-xj3w) and [GHSA-jpr8-2v3g-wgf9](https://github.com/pydantic/pydantic-ai/security/advisories/GHSA-jpr8-2v3g-wgf9) read in full.
+- **Use for:** a maintainer that keeps the Summary, Details, and Impact fields and drops the PoC field at publication; a threat-model sentence that reserves vulnerability for a documented check that fails or server credentials spent on client-named objects; 12 of 16 bodies list what is not affected; code cited by symbol, two package rows and two release lines in the metadata; a repository-internal finding template that asks for file:line and the reproduction run. Every body is maintainer voice; no reporter PoC was published.
+
+### `ghsa-librechat`
+
+- **Source:** the 29 published advisories of [LibreChat-AI/LibreChat](https://github.com/LibreChat-AI/LibreChat/security/advisories), surveyed 2026-10-15 through the API, the ten authorization bodies read in full, among them [GHSA-c55r-p24w-hcj5](https://github.com/LibreChat-AI/LibreChat/security/advisories/GHSA-c55r-p24w-hcj5) and [GHSA-f6rf-vm44-wh5g](https://github.com/LibreChat-AI/LibreChat/security/advisories/GHSA-f6rf-vm44-wh5g).
+- **Use for:** reporter text published as-is under the form's own four headings, with the maintainer's CVSS rationale appended and the score sometimes lowered; the unprotected handler quoted with a comment at the missing check beside the sibling route that checks; an inline bash PoC that registers two users and prints the status of each call; pasted images traveling through the form. The maintainer scored attack complexity high for a random UUID and rejected a reporter's identifier-discovery claims in writing.
 
 ### `ghsa-fastmcp`
 
@@ -415,6 +435,16 @@ Read through the repository advisory API. The public API hides whether an adviso
 
 - **Source:** [GHSA-26p8-2jq9-3vq9](https://github.com/mlflow/mlflow/security/advisories/GHSA-26p8-2jq9-3vq9), 2026-10-09, API.
 - **Use for:** the most complete reporter-style body in the set. Summary, Technical details, Proof of concept, Reproduction environment, Affected range and source lineage, Impact, Artifacts and attachments. The tested version is pinned by release commit, image tag, and digest; the introducing commit is named and an earlier release lacks the feature. The PoC only writes a marker file, runs with the network disabled, and a remote run on an owned host has its address redacted. Impact depends on container settings, and a read-only filesystem blocks the chain. A sentence saying no fixed release exists was left in after the record gained a patched version.
+
+### `mu-reproducibility`
+
+- **Source:** Dongliang Mu et al., [Understanding the Reproducibility of Crowd-reported Security Vulnerabilities](https://www.usenix.org/conference/usenixsecurity18/presentation/mu), USENIX Security 2018, pp. 919-936; figures from the paper, read 2026-12-04.
+- **Use for:** why a report must carry its environment. 368 vulnerabilities, 3,600 analyst hours. A single report alone reproduced in 4.5% to 43.8% of cases; 95.1% of reports missed at least one required item; installation options and configuration were missing in more than 87%, the OS in 22.8%, the trigger method in 26.4%, and the PoC file in 11.7%.
+
+### `docker-pin`
+
+- **Source:** Docker documentation, [building best practices, pin base image versions](https://docs.docker.com/build/building/best-practices/), read 2026-12-04.
+- **Use for:** image identity in a reproduction. Tags are mutable and a publisher can move them; a digest always names the same image.
 
 ## Community evidence
 
@@ -472,6 +502,8 @@ These rules are the pack maintainer's requirements or the pack's review practice
 | No answers to a maintainer in the person's name unless asked | Pack authority rule |
 | Search advisories, issues, pull requests, and the prior fix for duplicates | Pack review practice |
 | Reproduction by the person or a user-approved fresh agent; `review-panel` only on request, after the provider warning | Pack authority rule; reproduce from the text in `google-reproduce` |
+| Rerun the final attachment on a clean machine, never the development machine, and record the run | Pack rule; missing configuration in `mu-reproducibility`, well-known start state in `msrc-complete` |
+| Prerequisites before the first step; observers and lab shortcuts in a separate optional script | Pack rule; non-default settings in `msrc-complete` |
 | Re-run every check and re-hash attachments after each revision | Pack review practice; a rewrite can drop a precondition or add an unverified claim |
 | A full CVSS vector, one sentence per disputable metric, and the label reporter's estimate | Pack rule; vector requested in `openssf-template`, `github-pvr` |
 | Score a variant for its own path | Pack rule; `cvss31-guide` scores each vulnerability alone but says nothing on variants |

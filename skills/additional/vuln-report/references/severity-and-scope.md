@@ -28,6 +28,8 @@ CVSS measures severity, not risk; Base metrics are normally the maintainer's to 
 
 ## Scoring only what is demonstrated
 
+When the attack needs an identifier the attacker does not own, the sentence that says how it is learned decides attack complexity: one maintainer published AC:H for a random UUID and rejected the reporter's discovery claims in writing, and another scores its confused-deputy class AC:H on the same ground while noting that application-chosen identifiers are not always unguessable (`ghsa-librechat`, `ghsa-pydantic-ai`). Give the discovery cost yourself and score to it.
+
 When the venue asks for a score, or you give an estimate where the policy is silent:
 
 1. Choose the CVSS version the venue uses; GitHub accepts 3.1 and 4.0, and all six recent Python and agent-tooling advisories surveyed used 3.1 (`github-advisory-docs`, `ghsa-vllm`). Label 4.0 numbers CVSS-B or similar (`cvss40-spec`).
