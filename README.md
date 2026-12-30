@@ -2,7 +2,7 @@
 
 [![skills.sh](https://skills.sh/b/gigio1023/gigio-skills)](https://skills.sh/gigio1023/gigio-skills)
 
-60 [Agent Skills](https://agentskills.io/) for software engineering, AI research, LLM/VLM training, evaluation, papers, writing, and figures. Choose the skills that help with the decision at hand. Each package has its own `SKILL.md` and can load supporting material as needed.
+61 [Agent Skills](https://agentskills.io/) for software engineering, AI research, LLM/VLM training, evaluation, papers, writing, and figures. Choose the skills that help with the decision at hand. Each package has its own `SKILL.md` and can load supporting material as needed.
 
 [Install sets](#install-sets) · [Install](#install) · [Where to start](#where-to-start) · [Skill catalog](#skill-catalog) · [Migration](docs/migration.md) · [Related repositories](#related-repositories) · [Development](#development)
 
@@ -11,7 +11,7 @@
 | Install set | Skills | Scope |
 | --- | ---: | --- |
 | [Minimal](skills/minimal/) | 15 | Nine general skills and six for AI engineering, training, and research |
-| [Additional](skills/additional/) | 45 | Optional methods, paper pipeline, publishing workflows, and integrations |
+| [Additional](skills/additional/) | 46 | Optional methods, paper pipeline, publishing workflows, and integrations |
 
 The recommended default is the minimal set. Either group within it also works independently. Installation makes a skill available. Its description, invocation settings, and the request determine when it runs.
 
@@ -163,6 +163,7 @@ For an in-place update of a tracked skill, use its name, for example `npx --yes 
 | [move-agent-work](skills/additional/move-agent-work/) | additional | Move agent work between this computer and a server or cloud in either direction, with an index of each harness's official pages |
 | [move-claude-sessions-to-another-account](skills/additional/move-claude-sessions-to-another-account/) | additional | Move running Claude Code sessions on a Linux host to another signed-in account and resume them |
 | [codex-delegate](skills/additional/codex-delegate/) | additional | Delegate a whole task from a non-Codex host to Codex with durable launch, resume, and handoff |
+| [claude-delegate](skills/additional/claude-delegate/) | additional | Delegate a whole task to a separate Claude Code run on a chosen account or provider, with status, resume, and stop |
 | [cursor-cli-delegation](skills/additional/cursor-cli-delegation/) | additional | Delegate planning, implementation, or review through Cursor CLI |
 | [zcode-cli](skills/additional/zcode-cli/) | additional | Run and resume ZCode tasks with the user's permissions, check capacity and verify results |
 
@@ -198,7 +199,7 @@ Inspect a checkout without creating a tracked install:
 npx --yes skills@1.10.1 add . --list
 ```
 
-Before publishing, check that each `SKILL.md` name matches its folder, every referenced path exists, the catalog points to the right skill, `uv run --no-project python tools/check_skills.py` (or system `python3 tools/check_skills.py` when `uv` is unavailable) passes, and the listing finds 60 unique names.
+Before publishing, check that each `SKILL.md` name matches its folder, every referenced path exists, the catalog points to the right skill, `uv run --no-project python tools/check_skills.py` (or system `python3 tools/check_skills.py` when `uv` is unavailable) passes, and the listing finds 61 unique names.
 
 | Topic | Document |
 | --- | --- |
