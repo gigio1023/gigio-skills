@@ -14,12 +14,12 @@ LANG = 'en'
 # ---- the argument: settled before any page, checked by the build ------------------------------------
 POINT = dict(
     asked='Can something replace the keyword rules that route support tickets?',
-    answer='The small-model router can replace the keyword rules, but fails most two-topic tickets',
+    answer='Small-model router can replace keyword rules, but fails on most two-topic tickets',
     opening=['cover', 'gist', 'system', 'case'],
-    because=[('It sends more tickets to the right team, on every run', ['runs', 'stability', 'turn']),
-             ('A larger model adds almost nothing for its price', ['money']),
-             ('Its misses are mostly one kind of ticket', ['limits'])],
-    so='Switch the router for one-topic tickets, and find a way to spot two-topic ones',
+    because=[('More tickets sent to the right team in every run', ['runs', 'stability', 'turn']),
+             ('Larger model: little gain for its cost', ['money']),
+             ('Misses mostly on one kind of ticket', ['limits'])],
+    so='Switch router for one-topic tickets, detect two-topic ones before routing',
     closing=['decision'],
 )
 
@@ -110,17 +110,17 @@ def cover():
 @page
 def gist():
     """The reasons in words, right after the overview: what its figure cannot show, and where each part is shown."""
-    return S.message('gist', 'Switch to the small-model router, for one-topic tickets only', [
-        ('More tickets right than with the keyword rules', [f'ahead in each of the {RUNS} runs, page {ref("runs")}']),
-        ('Good enough to skip the larger model', [f'that one costs {num(cost["large"] / cost["small"])}x as much for {POINTS} points more, page {ref("money")}']),
-        ('Two-topic tickets go to a person', [f'every router sends most of them to the wrong team, page {ref("limits")}']),
+    return S.message('gist', 'Key takeaways', [
+        ('Small-model router better than keyword rules', [f'Ahead in all {RUNS} runs (page {ref("runs")})']),
+        ('Larger model not worth the cost', [f'{num(cost["large"] / cost["small"])}x the cost for {POINTS} points more (page {ref("money")})']),
+        ('Two-topic tickets not solved by any router', [f'Most of them sent to the wrong team (page {ref("limits")})']),
     ])
 
 
 @page
 def system():
-    s = S('system', 'The three routers differ only in who picks the team', cond=[('Item', 'one support ticket')],
-          foot='Left out of the test: the person who moves a wrong ticket to the right team.')
+    s = S('system', 'Three routers differ only in how the team is chosen', cond=[('Item', 'one support ticket')],
+          foot='Not in the test: person who moves a wrong ticket to the right team')
     # shared steps left and right, the one step that differs in the middle
     top, h = 342, 100
     shared = [(64, 170, 'Intake', ('email, web form',)), (282, 170, 'Clean-up', ('drops signature', 'and quoted reply')),
@@ -152,7 +152,7 @@ def system():
 
 @page
 def case():
-    s = S('count', 'A ticket is right when the router picks the team set before the runs', cond=[('Router', 'small model'), ('Set team', TRUE_TEAM)])
+    s = S('count', 'Ticket counts as right if the router picks the team set before the runs', cond=[('Router', 'small model'), ('Set team', TRUE_TEAM)])
     s.weight = 'light'
     ticket(s, L, 178, 112, 54)
     s.t(L + 138, 215, f'“{FOLLOWED_TEXT}”', 28, 500)
@@ -169,9 +169,9 @@ def case():
 
 @page
 def runs():
-    s = S('result', 'Even its worst run, the small-model router beats the keyword rules',
+    s = S('result', 'Small-model router beats keyword rules even in its worst run',
           cond=[('Dot', f'one run, n = {TICKETS} tickets'), ('Tall mark', f'mean of {RUNS} runs'), ('Right team', 'higher is better ↑')],
-          foot='The axis starts at 50%. The two model routers get the same prompt; all three get the same tickets.')
+          foot='Axis starts at 50%. Same prompt for both models, same tickets for all three routers')
     x, w, lo, hi = 360, 700, 50, 100
     s.axis(x, w, lo, hi, 170, 570, range(lo, hi + 1, 10), '%')
     for i, k in enumerate(('rules', 'small', 'large')):
@@ -184,9 +184,9 @@ def runs():
 
 @page
 def stability():
-    s = S('stable', 'Most tickets get the same outcome on every run of the small-model router',
+    s = S('stable', 'Small-model router: same outcome in every run for most tickets',
           cond=[('Number', 'tickets'), ('Group', f'how many of the {RUNS} runs were right')],
-          foot=f'With only {RUNS} runs, a ticket that is always right here may still miss on a later run.')
+          foot=f'Only {RUNS} runs, so a ticket that is always right here may still fail in a later run')
     parts = [(RUNS, SAGE, f'right in all {RUNS} runs'), (2, SLATE2, '2 runs'), (1, SLATE, '1 run'), (0, CORAL, 'never')]
     y, h = 220, 150
     s.stack(L, y, CW, h, [(len(by_hits[k]), c) for k, c, _ in parts], TICKETS)
@@ -213,17 +213,17 @@ def stability():
 def turn():
     """Between two runs of figures: what the pages so far settle, and what they leave open."""
     both = len(set(by_hits[0]) & TWO_TOPIC)
-    return S.message('turn', 'Accuracy settles the switch; price and ticket type decide the rest', [
-        ('The keyword rules are out', ['behind in every run, on the same tickets']),
-        ('Which model is a question of price', [f'only {POINTS} points between the two']),
-        ('The repeated misses are one kind of ticket', [f'{"all" if both == len(by_hits[0]) else f"{both} of the"} {len(by_hits[0])} that never went right have two topics']),
+    return S.message('turn', 'Summary so far', [
+        ('Keyword rules behind in every run', [f'Same {TICKETS} tickets for all routers']),
+        (f'Small vs. large model: only {POINTS} points apart', ['Choice depends on cost']),
+        (f'{"All" if both == len(by_hits[0]) else f"{both} of"} {len(by_hits[0])} never-right tickets have two topics', [f'Small sample (all two-topic tickets: page {ref("limits")})']),
     ])
 
 
 @page
 def money():
-    s = S('cost', f'The large-model router costs {num(cost["large"] / cost["small"])}x as much for {POINTS} points more',
-          status='estimate', foot=f'List price × {TOKENS_PER_TICKET:,} tokens a ticket.')
+    s = S('cost', f'Large-model router: {num(cost["large"] / cost["small"])}x the cost for {POINTS} points more',
+          status='estimate', foot=f'List price × {TOKENS_PER_TICKET:,} tokens per ticket')
     s.weight = 'light'
     x, w, top = 400, 600, max(cost.values())
     s.t(x, 156, 'USD per 1,000 tickets ↓', 18, 400, SUB)
@@ -239,9 +239,9 @@ def money():
 
 @page
 def limits():
-    s = S('limits', 'Every router fails most tickets that are about two topics',
+    s = S('limits', 'All routers fail on most two-topic tickets',
           cond=[('Share', 'sent to the right team ↑'), ('Square', 'one ticket in one run')],
-          foot='Dashed cells: the test set holds no such ticket, so nothing is known about them.')
+          foot='Dashed: no such tickets in the test set')
     cols, cw, ch = [(330, 'rules'), (630, 'small'), (930, 'large')], 286, 92
     for x, k in cols:
         s.t(x + cw / 2, 164, NAMES[k], 17, 700 if k == 'small' else 500, INK, 'middle')
@@ -270,8 +270,8 @@ def limits():
 
 @page
 def decision():
-    return S.message('change', 'Proposal: switch the router, and give two-topic tickets to a person', [
-        ('Small-model router for one-topic tickets', [f'{TICKETS - len(TWO_TOPIC)} of the {TICKETS} test tickets', '{:.0%} right, against {:.0%} today'.format(*(ok / total for ok, total in (by_kind('small', False), by_kind('rules', False))))]),
-        ('A person for two-topic tickets', ['how well a person does was not measured']),
-        ('Still open: spotting a two-topic ticket before it is routed', ['the split depends on it']),
+    return S.message('change', 'Proposal and open issues', [
+        ('Use small-model router for one-topic tickets', [f'{TICKETS - len(TWO_TOPIC)} of {TICKETS} test tickets', '{:.0%} right vs. {:.0%} with keyword rules'.format(*(ok / total for ok, total in (by_kind('small', False), by_kind('rules', False))))]),
+        ('Send two-topic tickets to a person', ['Human accuracy not measured yet']),
+        ('Open issue: detecting two-topic tickets before routing', ['Required for the split above']),
     ])

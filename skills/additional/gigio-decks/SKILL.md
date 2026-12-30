@@ -28,6 +28,7 @@ The reader opens a PDF in a chat on a laptop or phone, with nobody to explain it
 - The title answers "so what?" as far as the evidence supports it. The value sits large on its mark, and goes into the title only when the size is the message.
 - The first page is the overview: the answer as its title, and one figure, like the first figure of a paper, of what was worked on, every main method used, how the outcome was judged and what came out. It is neither a result chart alone nor a grid of everything that was run.
 - The weight sets the load: at most 270 non-space characters on a light page, 450 on a standard one, 660 on a heavy one. These are ceilings, not targets. A message page holds 300. The build stops only the extremes: see [sequence](references/pacing.md#sequence).
+- Text is terse. Korean is 개조식 throughout, titles included: noun or -음, -함, -임 endings, never -다. English follows academic slides from before 2023: short fragments, few articles, no final period, no slogans. See [wording](references/wording.md).
 - Models, metrics, methods and components carry their exact standard names, never a letter, a number name or an alias.
 - Squares only where the reader follows or counts single items. An average, share, cost or range is a bar, a dot or a range.
 - Dark background and slate neutrals with two meanings: sage for the subject or confirmed, coral for a problem. The same subject keeps its color on all pages.

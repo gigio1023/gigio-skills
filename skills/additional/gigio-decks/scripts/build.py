@@ -48,6 +48,7 @@ LIMITS = {             # weight: (non-space characters on the page, long lines);
 }
 SLASHED = re.compile(r'(?<![\w/.:-])(\d{1,5}) ?/ ?(\d{1,5})(?![/A-Za-z\d-]|\.\d)')  # 7/21, not a path, version or 24/7
 LONG_LINE = 34         # a text line longer than this counts as long (title and foot excluded)
+SENTENCE = re.compile(r'[가-힣](?<![보마])다[.!?]?$|[가-힣]다\. |니다[.!?]?$|(?:[어아해예에세]요|죠)[.!?]?$')  # a Korean sentence ending; 보다 and 마다 are particles
 PACED_FROM = 8         # the rules below apply from this many body (not reference) pages
 MAX_WITHOUT_LIGHT = 3  # pages in a row with neither a light nor a message page; more gives a note
 MAX_FIGURES = 4        # pages in a row that carry a figure, light ones included; more gives a note
@@ -103,6 +104,13 @@ def check_words(slides):
                 if int(part) <= int(whole):
                     K.problems.append((s.num, 'ratio', f'{text!r}: write a percentage and state the sample size once; a date as 12-24 or in words'))
                     break
+        for text in dict.fromkeys([s.title, s.foot, *s.lines]):
+            if SENTENCE.search(text) and not any(q in text for q in '"“”‘’「」'):
+                K.problems.append((s.num, 'ending', f'{text!r}: end Korean slide text in a noun or -음, -함, -임'))
+        if s.weight == 'message':
+            for text in s.lines:
+                if text.endswith('.') and text != s.foot:
+                    K.problems.append((s.num, 'ending', f'{text!r}: no final period on a bullet'))
         if s.weight == 'reference':
             continue
         if s.weight not in LIMITS:

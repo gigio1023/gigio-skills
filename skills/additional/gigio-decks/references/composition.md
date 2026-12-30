@@ -20,10 +20,10 @@ A reader may meet any page alone, so each one says what it is about, what it cla
 | Part | Content |
 | --- | --- |
 | Section tag | Where the page sits in the deck |
-| Title | What the figure means, as an assertion: "Most tickets get the same outcome on every run", not "Stability results" and not only "31 tickets are right in all 3 runs". See [from value to meaning](argument.md#from-value-to-meaning) |
+| Title | What the figure means, as an assertion: "Same outcome in every run for most tickets", not "Stability results" and not only "31 tickets are right in all 3 runs". See [from value to meaning](argument.md#from-value-to-meaning) |
 | Conditions | One line of label and value pairs: target, sample size, what one dot or square is. Left out when the title and the figure already say it |
 | Figure | One, with labels written directly on the marks in place of a legend where space allows |
-| Foot line | One gray sentence, only for a condition that changes the reading |
+| Foot line | One gray line, only for a condition that changes the reading |
 | Page number | For references in the chat thread |
 | Status dot | Top right, only when a status such as "estimate" or "not yet graded" changes the reading |
 
@@ -37,7 +37,7 @@ A title must be readable without the previous page. "It beats the baseline" has 
 
 A page over the limit for its [weight](pacing.md) usually has prose that a figure could carry, or two claims. Change the figure or split the page before shortening words into codes.
 
-The title is a claim, as a sentence or, in Korean, with a noun ending. Everything else is noun phrases and short labels. Use the field's standard terms and explain each on the page where it is first used, beside the mark. The glossary repeats these for lookup and does not replace them. In a non-English deck, write everyday words in that language and keep established English field terms.
+Read [wording](wording.md) before writing any text: 개조식 in Korean, the terse register of older academic slides in English. The title of a figure page is a claim; everything else is noun phrases and short labels. Use the field's standard terms and explain each on the page where it is first used, beside the mark. The glossary repeats these for lookup and does not replace them. In a non-English deck, write everyday words in that language and keep established English field terms.
 
 ## One thread
 

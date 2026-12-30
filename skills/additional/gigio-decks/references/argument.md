@@ -32,15 +32,15 @@ Ask "so what?" of a draft title. If the evidence supports an answer, that answer
 | --- | --- | --- |
 | Topic | Accuracy results | Never |
 | Readout | Small-model router 85%, keyword rules 65% | On the marks, not as the title |
-| Meaning | The small-model router can take over from the keyword rules | The title |
-| Too far | The small-model router solves ticket routing | Never: 40 tickets, and two-topic ones fail |
+| Meaning | Small-model router can replace keyword rules | The title |
+| Too far | Small-model router solves ticket routing | Never: 40 tickets, and two-topic ones fail |
 
 - The value stays on the page as the largest mark in the figure. It goes into the title only when the size is itself the message, as in "costs 7 times as much for 3 points more".
-- An event with its size is still a readout: "Adding a cache cut the waiting time to a fifth" reports what happened. Finish the sentence "this shows that" with the page's part of the argument: "Most questions repeat, so one stored answer serves many".
+- An event with its size is still a readout: "Adding a cache cut the waiting time to a fifth" reports what happened. Finish the sentence "this shows that" with the page's part of the argument: "Most questions repeat, one stored answer is enough".
 - A test for a readout: cover the figure and read the title to someone outside the project. If they answer "is that good?", the title is not finished.
 - The title may claim only what this figure shows. If the figure shows one system repeating itself, the title cannot say it is better than another. Compare like with like: same items, same unit, same period on both sides.
 - Meaning is not opinion. Where the step from value to meaning rests on something the page does not show, put that condition in the foot line, or lower the claim.
-- In Korean, a noun-ending title is fine when it still says what holds: "두 주제 문의에는 사람 확인 필요" is a claim, "라우터별 정확도 비교" is a topic.
+- Word it as in [wording](wording.md). In Korean a title ends in a noun and still says what holds: "두 주제 문의에는 사람 확인 필요" is a claim, "라우터별 정확도 비교" is a topic.
 
 ## The opening
 
@@ -93,12 +93,12 @@ Mechanism comes before or beside the number it explains. A page that shows only 
 ```python
 POINT = dict(
     asked='Can something replace the keyword rules that route support tickets?',
-    answer='The small-model router can replace the keyword rules, but fails most two-topic tickets',
+    answer='Small-model router can replace keyword rules, but fails on most two-topic tickets',
     opening=['cover', 'gist', 'system', 'case'],
-    because=[('It sends more tickets to the right team, on every run', ['runs', 'stability', 'turn']),
-             ('A larger model adds almost nothing for its price', ['money']),
-             ('Its misses are mostly one kind of ticket', ['limits'])],
-    so='Switch the router for one-topic tickets, and find a way to spot two-topic ones',
+    because=[('More tickets sent to the right team in every run', ['runs', 'stability', 'turn']),
+             ('Larger model: little gain for its cost', ['money']),
+             ('Misses mostly on one kind of ticket', ['limits'])],
+    so='Switch router for one-topic tickets, detect two-topic ones before routing',
     closing=['decision'],
 )
 ```
