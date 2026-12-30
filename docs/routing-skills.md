@@ -11,6 +11,7 @@
 | How does a lead session keep a standing coordinator role across many child sessions? | [coordinator](../skills/additional/coordinator/) when installed |
 | Which models and effort settings are available? | Active host and its configuration |
 | How does a separate Codex run start or resume? | [codex-delegate](../skills/additional/codex-delegate/) when installed |
+| How does a separate Claude Code run on another account or provider start or resume? | [claude-delegate](../skills/additional/claude-delegate/) when installed |
 | Which findings from independent reviews hold up? | [review-panel](../skills/additional/review-panel/) when installed |
 
 ## Explicit and inherited settings

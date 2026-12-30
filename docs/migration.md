@@ -1,5 +1,9 @@
 # Package ownership and source migration
 
+## Claude Delegate
+
+[claude-delegate](../skills/additional/claude-delegate/) joins the additional set on 2026-12-30, bringing the catalog to 61 packages (15 minimal, 46 additional). It runs a scoped task in a separate Claude Code process, on the plain login or on another account or provider through a local `claude-as` wrapper, and covers status, resume and stop with one Python script. [codex-delegate](../skills/additional/codex-delegate/) still owns Codex runs, and [orchestrate-subagents](../skills/minimal/orchestrate-subagents/) owns subagents inside a session.
+
 ## Move Agent Work
 
 [move-agent-work](../skills/additional/move-agent-work/) joins the additional set on 2026-12-30, bringing the catalog to 60 packages (15 minimal, 45 additional). It moves coding-agent work between a computer and a server or cloud environment in either direction, for any harness. It separates what can move (files, conversation, running process, environment, control), points to the official pages of eight harnesses, and gives a Git, handoff file and tmux route that works with all of them. [session-handoff](../skills/minimal/session-handoff/) still owns writing the handoff file, and [move-claude-sessions-to-another-account](../skills/additional/move-claude-sessions-to-another-account/) still owns switching accounts on one host. Install it by name with `--skill move-agent-work`.
