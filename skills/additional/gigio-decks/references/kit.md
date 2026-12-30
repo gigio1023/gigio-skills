@@ -95,6 +95,7 @@ All are methods of the page object `s`. Names below are the real parameter names
 | `PROBLEM … wide`, `cond-wide`, `offslide`, `lines` | Text does not fit its box, line or canvas |
 | `PROBLEM … small` | Text under the minimum size |
 | `PROBLEM … glyph` | A character the font lacks; replace it or draw it |
+| `PROBLEM … titles` | More than half of the Korean body titles after the first are sentences; name the pages that carry no verdict, see [titles](wording.md#titles) |
 | `PROBLEM … ending` | Korean text that ends as a sentence, or a bullet with a final period; see [wording](wording.md) |
 | `PROBLEM … ratio` | A slashed pair such as `7/21`; write a percentage and state n once, see [numbers](composition.md#numbers) |
 | `PROBLEM … fraction` | A partial counted square; use a bar or dots |

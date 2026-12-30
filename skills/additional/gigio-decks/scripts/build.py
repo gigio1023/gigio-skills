@@ -49,6 +49,9 @@ LIMITS = {             # weight: (non-space characters on the page, long lines);
 SLASHED = re.compile(r'(?<![\w/.:-])(\d{1,5}) ?/ ?(\d{1,5})(?![/A-Za-z\d-]|\.\d)')  # 7/21, not a path, version or 24/7
 LONG_LINE = 34         # a text line longer than this counts as long (title and foot excluded)
 SENTENCE = re.compile(r'[가-힣](?<![보마])다[.!?]?$|[가-힣]다\. |니다[.!?]?$|(?:[어아해예에세]요|죠)[.!?]?$')  # a Korean sentence ending; 보다 and 마다 are particles
+PARTICLE = re.compile(r'[가-힣A-Za-z0-9)](?:은|는|이|가|을|를|에|에서|에게|로|으로|와|과|도)\s')  # a word that marks a clause
+NOUNS_IN_M = ('이름', '흐름', '사람', '다음', '처음', '그림', '게임', '시스템', '프로그램', '알고리즘', '마음', '모음', '묶음', '플랫폼', '팀', '폼', '봄', '힘')
+TITLES_FROM = 4        # body pages after the first, before the share of sentence titles is checked
 PACED_FROM = 8         # the rules below apply from this many body (not reference) pages
 MAX_WITHOUT_LIGHT = 3  # pages in a row with neither a light nor a message page; more gives a note
 MAX_FIGURES = 4        # pages in a row that carry a figure, light ones included; more gives a note
@@ -122,6 +125,23 @@ def check_words(slides):
         if max_long is not None and long > max_long:
             K.problems.append((s.num, 'prose', f'{long} lines over {LONG_LINE} characters, limit {max_long} on a {s.weight} page'))
     return counts
+
+
+def sentence_title(title):
+    """A Korean title written as a sentence: it has a particle and ends in a predicate made a noun (-함, -음, -됨, -임)."""
+    text = re.sub(r'\s*\([^)]*\)$', '', ' '.join(title.split()))
+    if not text or not '가' <= text[-1] <= '힣' or (ord(text[-1]) - ord('가')) % 28 != 16:  # final consonant ㅁ
+        return False
+    return not text.endswith(NOUNS_IN_M) and bool(PARTICLE.search(text))
+
+
+def check_titles(slides):
+    """Titles mix names and claims: with every title a sentence, no page stands out. Korean only."""
+    body = [s for s in slides if s.weight != 'reference'][1:]
+    sentences = [s for s in body if sentence_title(s.title)]
+    if len(body) >= TITLES_FROM and 2 * len(sentences) > len(body):
+        pages = ', '.join(f'{s.num:02d}' for s in sentences)
+        K.problems.append((sentences[0].num, 'titles', f'{len(sentences)} of {len(body)} titles after the first are sentences (pages {pages}): give pages without a verdict a short name, see references/wording.md'))
 
 
 def check_point(deck, slides):
@@ -342,6 +362,7 @@ def main():
     (root / deck.PDF).unlink(missing_ok=True)
     counts = check_words(slides)
     outline = check_point(deck, slides)
+    check_titles(slides)
     check_pacing(slides)
 
     for s, count in zip(slides, counts):  # before rendering, so the rhythm shows even when the build fails

@@ -26,11 +26,11 @@ A page that supports no reason goes to the appendix or out, however good its fig
 
 ## From value to meaning
 
-Ask "so what?" of a draft title. If the evidence supports an answer, that answer is the title. Ask again, and stop at the last answer the evidence still supports.
+This is for pages with a verdict; a page that shows how something is built or defined takes a name instead ([titles](wording.md#titles)). On a result or decision page, ask "so what?" of a draft title. If the evidence supports an answer, that answer is the title. Ask again, and stop at the last answer the evidence still supports.
 
 | Level | Title | Use |
 | --- | --- | --- |
-| Topic | Accuracy results | Never |
+| Topic | Accuracy results | Never on a result page |
 | Readout | Small-model router 85%, keyword rules 65% | On the marks, not as the title |
 | Meaning | Small-model router can replace keyword rules | The title |
 | Too far | Small-model router solves ticket routing | Never: 40 tickets, and two-topic ones fail |
@@ -40,7 +40,7 @@ Ask "so what?" of a draft title. If the evidence supports an answer, that answer
 - A test for a readout: cover the figure and read the title to someone outside the project. If they answer "is that good?", the title is not finished.
 - The title may claim only what this figure shows. If the figure shows one system repeating itself, the title cannot say it is better than another. Compare like with like: same items, same unit, same period on both sides.
 - Meaning is not opinion. Where the step from value to meaning rests on something the page does not show, put that condition in the foot line, or lower the claim.
-- Word it as in [wording](wording.md). In Korean a title ends in a noun and still says what holds: "두 주제 문의에는 사람 확인 필요" is a claim, "라우터별 정확도 비교" is a topic.
+- Word it as in [wording](wording.md). In Korean a claim title ends in a noun and still says what holds: "두 주제 문의에는 사람 확인 필요" is a claim, "라우터별 정확도 비교" is a topic.
 
 ## The opening
 
@@ -105,13 +105,14 @@ POINT = dict(
 
 Names are page functions. `so` is what the reader does or thinks differently now. When no action has been agreed, write what the reader can now rely on and what is still open; do not invent a next step. The build fails when `POINT` is missing or incomplete, when the first page's title is not `answer`, when a body page belongs nowhere or twice, or when the pages run in another order. Reference pages are not listed. Pass `POINT['answer']` as the first title.
 
-The build prints the argument with every title under its reason and writes it to `audit/outline.txt`. Read that alone. The titles under a reason must add up to it, and the reasons to the answer. If they do not, change the argument, not the wording.
+The build prints the argument with every title under its reason and writes it to `audit/outline.txt`. Read that alone. Each page under a reason must be one the reason needs, its claim titles and figures must add up to that reason, and the reasons to the answer. If they do not, change the argument, not the wording.
 
 These checks see structure only. Whether a stranger gets the point is tested in the [cold read](cold-read.md).
 
 ## Failure signs
 
 - Every title has the same grammar: a name, a value, a comparison.
+- Nearly every title is a full sentence, so none stands out ([titles](wording.md#titles)).
 - The reader goes "they did this, fine; they did this, fine; and what is this one?".
 - The first page can be understood only after the last, or shows results without what was done.
 - The recommendation appears once, near the end.

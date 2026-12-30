@@ -3,6 +3,7 @@
 ## Contents
 
 - [Every language](#every-language)
+- [Titles](#titles)
 - [Korean](#korean)
 - [English](#english)
 - [Rewrites](#rewrites)
@@ -15,7 +16,16 @@ Slide text is notes on a figure or an argument, not prose. Use one register thro
 - State the thing plainly. No slogans, contrasts for effect ("not X but Y"), matched halves ("A settles this; B decides that"), metaphors or teasers.
 - Say how sure it is in the same few words: "not measured", "may drop", "only 3 tickets"; "미확인", "3건뿐".
 - Page references go at the end in parentheses: "(page 05)", "(5쪽)".
-- A figure page keeps a title that says what the figure means. A message page may have a plain heading such as "Key takeaways", "Assumptions" or "공격자 가정과 성공 기준", because its bullets state the claims.
+
+## Titles
+
+A title either names the page or states its claim. Choose per page, so that the few claims stand out. A deck where every title is a full sentence reads as paragraphs stacked on top of each other, and no page looks more important than another.
+
+- **Name** pages that show how something is built, run, counted or defined: "세 router의 처리 순서", "Ticket 판정 방법", "How a ticket is judged". There is no verdict on such a page, and writing one as a sentence only makes the title long.
+- **Claim** where the reader needs a verdict: the answer on the first page, a result its figure shows, a decision, a limit. One clause: "작은 모델로 교체 가능". Cut the reason or method clause ("…을 고정해", "…하려고"), which the figure or condition line already shows.
+- At most half of the titles after the first page are sentences. The build checks this for Korean.
+- A name still says which thing: "세 router의 공통 조건", not "공통 조건". Never a teaser or matched halves that make the reader open the page to learn the subject, such as "router는 달라도 기준은 하나".
+- Keep a title to one line. Read the titles alone in order: they should read like a table of contents with a few verdicts in it.
 
 ## Korean
 
@@ -46,6 +56,8 @@ Follow the register of lecture and conference slides from before 2023. Six such 
 | 사람이 얼마나 잘하는지는 아직 재지 못했다 | 사람의 정확도는 미측정 |
 | 큰 모델은 비싸지만 거의 나아지지 않는다 | 큰 모델: 비용 7.2배, 정확도는 3%p 상승 |
 | Accuracy settles the switch; price decides the rest | Summary so far |
+| router는 달라도 기준은 하나 | 세 router의 공통 조건 |
+| router는 ticket 하나를 받아 팀 하나를 고르는 방식으로 동작함 | 세 router의 처리 순서 |
 | The keyword rules are out | Keyword rules behind in every run |
 | Good enough to skip the larger model | Larger model not worth the cost |
 | how well a person does was not measured | Human accuracy not measured yet |
