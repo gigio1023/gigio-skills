@@ -119,7 +119,7 @@ def gist():
 
 @page
 def system():
-    s = S('system', 'Three routers differ only in how the team is chosen', cond=[('Item', 'one support ticket')],
+    s = S('system', 'Three routers, step by step', cond=[('Item', 'one support ticket')],
           foot='Not in the test: person who moves a wrong ticket to the right team')
     # shared steps left and right, the one step that differs in the middle
     top, h = 342, 100
@@ -152,7 +152,7 @@ def system():
 
 @page
 def case():
-    s = S('count', 'Ticket counts as right if the router picks the team set before the runs', cond=[('Router', 'small model'), ('Set team', TRUE_TEAM)])
+    s = S('count', 'How a ticket is judged', cond=[('Router', 'small model'), ('Set team', TRUE_TEAM)])
     s.weight = 'light'
     ticket(s, L, 178, 112, 54)
     s.t(L + 138, 215, f'“{FOLLOWED_TEXT}”', 28, 500)
@@ -184,7 +184,7 @@ def runs():
 
 @page
 def stability():
-    s = S('stable', 'Small-model router: same outcome in every run for most tickets',
+    s = S('stable', f'Small-model router across {RUNS} runs',
           cond=[('Number', 'tickets'), ('Group', f'how many of the {RUNS} runs were right')],
           foot=f'Only {RUNS} runs, so a ticket that is always right here may still fail in a later run')
     parts = [(RUNS, SAGE, f'right in all {RUNS} runs'), (2, SLATE2, '2 runs'), (1, SLATE, '1 run'), (0, CORAL, 'never')]
