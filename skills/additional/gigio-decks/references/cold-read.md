@@ -26,6 +26,7 @@ Now read the other images in the same folder, in order, under the same rules.
 6. Names or labels used before they are explained, or never explained.
 7. What would you have to ask the author before you could explain this deck to someone else?
 8. Which titles claim more than their figure shows?
+9. On which pages did you have to work to find the message? Which pages could go without loss? Which statements on pages without a figure are not supported by the figure pages?
 ```
 
 ## Reading the answers
@@ -38,6 +39,7 @@ Compare them with `POINT`. It passes when:
 - answer 4 names a page for each part;
 - no body page is listed as supporting nothing;
 - every title named in answer 8 has been lowered to what its figure shows, or its figure extended;
+- answer 9 names no message page as removable and no unsupported statement, and any page it calls hard to read has been thinned or followed by a message page;
 - answer 7 holds only questions that go beyond the deck, such as plans or cost, not questions about what was done or what a name means.
 
 Repair the pages, not the reader. A wrong answer to 1 or 2 usually means the argument is wrong, so go back to [the point](argument.md#the-point-first). A gap in 4 or 6 belongs in the opening. Then build and give the new pages to another fresh reader, because the first one now knows the point. Two rounds are normally enough; if the point is still missed, tell the user what readers took from it.

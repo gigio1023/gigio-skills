@@ -1,6 +1,6 @@
 # Forms
 
-Choose the form from the question the page answers, before drawing anything.
+Choose the form from the question the page answers, before drawing anything. If the answer is a reason, a decision or a limit rather than something to see, use a [message page](pacing.md#message-pages) instead of a figure.
 
 | The reader asks | Form | Kit call |
 | --- | --- | --- |

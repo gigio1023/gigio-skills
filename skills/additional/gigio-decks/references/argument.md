@@ -49,11 +49,15 @@ The first page is the overview: the answer as its title, and under it one figure
 Draw it as a flow with four parts, left to right or top to bottom:
 
 1. The thing worked on, as one real instance, with how many there were and where they came from. If no real one may be shown, draw an invented one and mark it as an example.
-2. What was done: every main method, condition or component, by name and with a few words on how it works. Group them into at most about six. Draw what they share once and let them branch only where they differ, so that the difference is seen rather than read.
-3. How the outcome was judged, and by what or whom.
+2. What was done: every main method, condition or component, by name and with a few words on how it works. Group them into at most about four. Draw what they share once and let them branch only where they differ, so that the difference is seen rather than read.
+3. How the outcome was judged, and by what or whom. A condition line is enough when the criterion is simple.
 4. What came out, on the same rows as the methods, with the one that carries the answer in the accent color.
 
-Compare the methods on one test that all of them faced, and draw a dashed cell where one was not measured; results from other tests wait for their own pages. An exception that belongs to the answer is another result column on the same rows, not a second figure below. Give each part the page where it is explained, so that the figure is also the map of the deck. The overview may be any weight, and a heavy one may hold up to 800 characters, so that a method keeps its few words of explanation beside its full name. It works as long as the four parts read at a glance and detail comes second. Two ways to miss it: a result chart alone, which hides what was done, and a grid of everything that was run, which hides how it fits together and what came of it.
+Compare the methods on one test that all of them faced, and draw a dashed cell where one was not measured; results from other tests wait for their own pages. An exception that belongs to the answer is another result column on the same rows, not a second figure below. Keep it at standard or light weight, with one result column where possible. The first page carries the answer, and a figure packed to the edge buries it. With more than about four methods, draw the groups as the rows, with one result each, and leave the members to the page that explains them. Page references, sample sizes per row and second measures also go to later pages.
+
+Follow it with a [message page](pacing.md#message-pages) that gives the reasons in words, unless the overview already leaves no question. It adds what the figure cannot show and does not read the figure out. It also serves as the map: each reason names the page that shows it.
+
+Three ways to miss the overview: a figure so full that the answer is one more thing on the page, a result chart alone, which hides what was done, and a grid of everything that was run, which hides how it fits together and what came of it.
 
 Before the first page that argues a result in detail, the reader must be able to answer all of these from the pages:
 
@@ -90,12 +94,12 @@ Mechanism comes before or beside the number it explains. A page that shows only 
 POINT = dict(
     asked='Can something replace the keyword rules that route support tickets?',
     answer='The small-model router can replace the keyword rules, but fails most two-topic tickets',
-    opening=['cover', 'system', 'case'],
-    because=[('It sends more tickets to the right team, on every run', ['runs', 'stability']),
+    opening=['cover', 'gist', 'system', 'case'],
+    because=[('It sends more tickets to the right team, on every run', ['runs', 'stability', 'turn']),
              ('A larger model adds almost nothing for its price', ['money']),
              ('Its misses are mostly one kind of ticket', ['limits'])],
     so='Switch the router for one-topic tickets, and find a way to spot two-topic ones',
-    closing=['change'],
+    closing=['decision'],
 )
 ```
 
@@ -111,4 +115,5 @@ These checks see structure only. Whether a stranger gets the point is tested in 
 - The reader goes "they did this, fine; they did this, fine; and what is this one?".
 - The first page can be understood only after the last, or shows results without what was done.
 - The recommendation appears once, near the end.
+- Every page is a good chart, and the point has to be dug out of them.
 - The author can answer "what is the point?" in chat in one sentence that is on no page.

@@ -29,6 +29,7 @@ MONO = {400: 'DejaVuSansMono.ttf', 700: 'DejaVuSansMono-Bold.ttf'}
 CONF = {'sections': {}, 'status': {}}      # filled by the deck: section labels and status tags
 PAGES, NOW = [], [0]
 problems = []
+notes = []        # printed by the build for the author to judge; they do not fail it
 
 
 def mix(c, a, base=BG):
@@ -100,7 +101,7 @@ class S:
     def __init__(s, sec, title, cond=(), status=None, foot='', size=27, bare=False):
         s.num, s.sec, s.title, s.cond, s.status, s.foot = NOW[0], sec, title, cond, status, foot
         s.o, s.txt, s.lines = [], [], []  # lines: like txt, with the segments of one rich() line joined
-        s.weight = 'standard'  # or 'light', 'heavy', 'reference' (appendix); build.py limits words by it
+        s.weight = 'standard'  # or 'light', 'heavy', 'reference' (appendix); message() sets 'message'; build.py limits words by it
         if not bare:
             s._chrome(size)
 
@@ -384,9 +385,61 @@ class S:
         """Label over a gray qualifier."""
         s.t(x, y, a, size, w, fill, al); s.t(x, y + 23, b, 15.4, 400, SUB, al)
 
+    # ---- message page -----------------------------------------------------
+    @classmethod
+    def message(cls, sec, title, points, foot=''):
+        """A page with no figure: a large title and short nested bullets. points: [(line, [detail, ...]), ...].
+
+        Lines do not wrap. One that is too wide fails the build, because it is a sentence to shorten.
+        """
+        s = cls(sec, title, foot=foot, bare=True)
+        s.weight = 'message'
+        s._tag()
+        heads = wrap(title, 38, CW - 60, 700)
+        if len(heads) > 2:
+            problems.append((s.num, 'lines', len(heads), title))
+        elif len(heads) == 2 and '\n' not in title:      # even out the two lines, so no single word is left over
+            width = CW - 60
+            while width > CW / 3 and len(wrap(title, 38, width - 20, 700)) == 2:
+                width -= 20
+            heads = wrap(title, 38, width, 700)
+        details = [d for _, under in points for d in under]
+        if not 1 <= len(points) <= 4 or any(len(under) > 3 for _, under in points):
+            problems.append((s.num, 'bullets', len(points), 'a message page takes 1 to 4 points with at most 3 details each'))
+        if not details:
+            problems.append((s.num, 'bullets', 0, 'no details under any point; nest the reason or the condition'))
+        between = 34
+        tall = len(heads) * 50 + 40 + len(points) * 38 + len(details) * 34 + (len(points) - 1) * between
+        y = max(120, 75 + (590 - tall) / 2) + 34    # centred between the tag and the foot line
+        for line in heads:
+            s.t(L, y, line, 38, 700, INK, ls=-.012, maxw=CW)
+            y += 50
+        y += 40
+        for line, under in points:
+            s.circ(L + 7, y - 9, 5, SAGE)
+            s.t(L + 32, y, line, 26, 600, INK, maxw=RR - L - 32)
+            y += 38
+            for detail in under:
+                s.line(L + 34, y - 7, L + 46, y - 7, SUB, 2)
+                s.t(L + 60, y, detail, 21, 400, mix(INK, .78), maxw=RR - L - 60)
+                y += 34
+            y += between
+        if y - between - 34 > 655:
+            problems.append((s.num, 'bullets', len(points) + len(details), 'the list runs into the foot line; drop a point or a detail'))
+        s._foot()
+        return s
+
     # ---- page furniture ---------------------------------------------------
-    def _chrome(s, size):
+    def _tag(s):
         s.t(L, 42, CONF['sections'][s.sec], 15.5, 500, SUB)
+
+    def _foot(s):
+        if s.foot:
+            s.t(L, 688, s.foot, 15.4, 400, SUB, maxw=CW - 90)
+        s.t(RR, 688, f'{s.num:02d} / {len(PAGES)}', 15.4, 400, SUB, 'end')
+
+    def _chrome(s, size):
+        s._tag()
         if s.status:
             lab, col = CONF['status'][s.status]
             s.t(RR, 42, lab, 15.5, 600, col if col != SUB else INK, 'end')
@@ -400,9 +453,7 @@ class S:
             x += tw(val, 15.5, 500) + 34
         if x - 34 > RR:
             problems.append((s.num, 'cond-wide', round(x - 34 - RR), s.title))
-        if s.foot:
-            s.t(L, 688, s.foot, 15.4, 400, SUB, maxw=CW - 90)
-        s.t(RR, 688, f'{s.num:02d} / {len(PAGES)}', 15.4, 400, SUB, 'end')
+        s._foot()
 
     def svg(s):
         return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{esc(s.title)}">'

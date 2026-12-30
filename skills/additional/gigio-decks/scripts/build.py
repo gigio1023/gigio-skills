@@ -41,15 +41,17 @@ import slidekit as K  # noqa: E402
 
 # Page weight and pacing. House values calibrated on two decks, not research findings.
 LIMITS = {             # weight: (non-space characters on the page, long lines); 'reference' is exempt
+    'message': (300, None),  # no figure; the kit keeps every bullet on one line
     'light': (270, 2),
     'standard': (450, 4),
     'heavy': (660, 6),
 }
 SLASHED = re.compile(r'(?<![\w/.:-])(\d{1,5}) ?/ ?(\d{1,5})(?![/A-Za-z\d-]|\.\d)')  # 7/21, not a path, version or 24/7
-OVERVIEW_CHARS = 800   # a heavy first page: the overview names every method and says how it works
 LONG_LINE = 34         # a text line longer than this counts as long (title and foot excluded)
-PACED_FROM = 8         # the next two rules apply from this many body (not reference) pages
-MAX_WITHOUT_LIGHT = 3  # pages in a row with no light page
+PACED_FROM = 8         # the rules below apply from this many body (not reference) pages
+MAX_WITHOUT_LIGHT = 3  # pages in a row with neither a light nor a message page; more gives a note
+MAX_FIGURES = 4        # pages in a row that carry a figure, light ones included; more gives a note
+BODY_PER_MESSAGE = 3   # at most one message page in this many body pages; more is a text report
 BODY_PER_HEAVY = 5     # about one heavy page in this many body pages, rounded
 MAX_REASONS = 4        # reasons that hold up the answer in POINT
 
@@ -104,14 +106,12 @@ def check_words(slides):
         if s.weight == 'reference':
             continue
         if s.weight not in LIMITS:
-            K.problems.append((s.num, 'weight', f'{s.weight!r} is not light, standard, heavy or reference'))
+            K.problems.append((s.num, 'weight', f'{s.weight!r} is not message, light, standard, heavy or reference'))
             continue
         max_chars, max_long = LIMITS[s.weight]
-        if s.num == 1 and s.weight == 'heavy':
-            max_chars = OVERVIEW_CHARS
         if count > max_chars:
             K.problems.append((s.num, 'dense', f'{count} characters, limit {max_chars} on a {s.weight} page'))
-        if long > max_long:
+        if max_long is not None and long > max_long:
             K.problems.append((s.num, 'prose', f'{long} lines over {LONG_LINE} characters, limit {max_long} on a {s.weight} page'))
     return counts
 
@@ -166,7 +166,7 @@ def check_point(deck, slides):
 
 
 def check_pacing(slides):
-    """Sequence rules over the body pages. The light and heavy shares need a long enough deck."""
+    """Sequence rules over the body pages. Extremes fail; the length of a run is a note, because the content may call for it."""
     body = [s for s in slides if s.weight != 'reference']
     for s in slides:
         if body and s.weight == 'reference' and s.num < body[-1].num:
@@ -174,17 +174,29 @@ def check_pacing(slides):
     for before, s in zip(body, body[1:]):
         if before.weight == s.weight == 'heavy':
             K.problems.append((s.num, 'rhythm', f'heavy page right after heavy page {before.num:02d}'))
+        if before.weight == s.weight == 'message':
+            K.problems.append((s.num, 'rhythm', f'message page right after message page {before.num:02d}'))
+    if body and body[0].weight in ('heavy', 'message'):
+        K.problems.append((body[0].num, 'rhythm', f'the overview is a {body[0].weight} page; it has to read at a glance and show what was done, so make it standard or light'))
     if len(body) < PACED_FROM:
         return
-    without_light = 0
+    without_light = figures = 0
     for s in body:
-        without_light = 0 if s.weight == 'light' else without_light + 1
+        without_light = 0 if s.weight in ('light', 'message') else without_light + 1
+        figures = 0 if s.weight == 'message' else figures + 1
+        if figures == MAX_FIGURES + 1:
+            K.notes.append((s.num, 'rhythm', f'more than {MAX_FIGURES} figure pages in a row: does the reader know here what they add up to? If not, say it in a message page'))
         if without_light == MAX_WITHOUT_LIGHT + 1:
-            K.problems.append((s.num, 'rhythm', f'more than {MAX_WITHOUT_LIGHT} pages in a row without a light one'))
-    heavy = [s for s in body[1:] if s.weight == 'heavy']  # the overview on the first page does not count
+            K.notes.append((s.num, 'rhythm', f'more than {MAX_WITHOUT_LIGHT} pages in a row without a light or message page'))
+    messages = [s for s in body if s.weight == 'message']
+    if not messages:
+        K.problems.append((body[-1].num, 'rhythm', f'{len(body)} body pages and no message page: every page asks the reader to decode a figure'))
+    if len(messages) > len(body) // BODY_PER_MESSAGE:
+        K.problems.append((messages[-1].num, 'rhythm', f'{len(messages)} message pages in {len(body)} body pages, at most {len(body) // BODY_PER_MESSAGE}'))
+    heavy = [s for s in body if s.weight == 'heavy']
     allowed = round(len(body) / BODY_PER_HEAVY)
     if len(heavy) > allowed:
-        K.problems.append((heavy[allowed].num, 'rhythm', f'{len(heavy)} heavy pages after the first in {len(body)} body pages, at most {allowed}'))
+        K.problems.append((heavy[allowed].num, 'rhythm', f'{len(heavy)} heavy pages in {len(body)} body pages, at most {allowed}'))
 
 
 def font_face(family, table):
@@ -330,6 +342,8 @@ def main():
         print(outline)
         (root / 'audit').mkdir(exist_ok=True)
         (root / 'audit/outline.txt').write_text(outline + '\n')
+    for note in K.notes:
+        print('NOTE', *note)
     for problem in K.problems:
         print('PROBLEM', *problem)
 
