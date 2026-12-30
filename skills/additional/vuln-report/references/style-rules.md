@@ -80,6 +80,8 @@ Hedges are not the defect. Experts use may and potentially to mark an undemonstr
 - `em-dash`, `emoji`, `bold`, `markdown-in-plain-text`: reformat for the venue.
 - `private-path`, `hostname`, `private-ip`, `token`: redact in the report and the evidence.
 - `attachment-unreferenced`: cite the file from the observation it supports, or drop it.
+- `pvr-structure`: the draft's level-3 headings are not the four form fields in order; a section with no field has nowhere to go, so fold it into Details or Impact.
+- `lab-assumption`: an evidence file sets something that usually holds only on the reporter's machine, such as an offline switch, a preloaded library, an image without a digest, `latest`, or a GPU memory value. Confirm it in the clean-environment rerun; state it as a prerequisite, move it to an optional script, or pin it.
 - `scan-error`: a file or archive member could not be read, such as an encrypted or corrupt archive; open or decrypt it and check it by hand.
 
 Zero findings do not make a report correct, and a finding can be legitimate, such as a severity word inside a quoted policy. The checker cannot tell whether a claim was verified; only the person can. `scripts/fixtures/flawed-draft.md` is a synthetic draft with most of the patterns above; run the checker on it to see the output format. On six published reports of different kinds the checker gave seven findings, median one per document, two of them real defects, so expect a finding or two on good reports too. `severity-no-vector` is off for `pvr`, `ghsa`, and `h1`, where the form carries the vector, and the ASCII ` -- ` is accepted in the plain-text venues `email`, `plain`, and `oss-security`.
