@@ -204,8 +204,8 @@ def check_pacing(slides):
             K.problems.append((s.num, 'rhythm', f'heavy page right after heavy page {before.num:02d}'))
         if before.weight == s.weight == 'message':
             K.problems.append((s.num, 'rhythm', f'message page right after message page {before.num:02d}'))
-    if body and body[0].weight in ('heavy', 'message'):
-        K.problems.append((body[0].num, 'rhythm', f'the overview is a {body[0].weight} page; it has to read at a glance and show what was done, so make it standard or light'))
+    if body and body[0].weight != 'message':
+        K.problems.append((body[0].num, 'rhythm', f'the overview (page 1) is a {body[0].weight} page; make page 1 a text-only message page (S.message) so the gist reads at a glance, and put the first figure on page 2'))
     if len(body) < PACED_FROM:
         return
     without_light = figures = 0

@@ -11,7 +11,7 @@ First message:
 ```text
 Someone posted a deck in a company messenger with no explanation. You are technically literate but have not followed the project. Open only <deck-folder>/page_previews/01.png and nothing else, and do not fill gaps from outside knowledge. Where the page does not say it, answer "the deck does not say".
 
-1. what was worked on, which methods were used, how was the outcome judged, and what is the author's point?
+1. What is the author's point, what was worked on, what holds up the point (or blocks it), and what is still open or decided?
 ```
 
 Second message, after the answer:

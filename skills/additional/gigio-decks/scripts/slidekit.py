@@ -387,14 +387,18 @@ class S:
 
     # ---- message page -----------------------------------------------------
     @classmethod
-    def message(cls, sec, title, points, foot=''):
+    def message(cls, sec, title, points, foot='', status=None):
         """A page with no figure: a large title and short nested bullets. points: [(line, [detail, ...]), ...].
 
         Lines do not wrap. One that is too wide fails the build, because it is a sentence to shorten.
         """
-        s = cls(sec, title, foot=foot, bare=True)
+        s = cls(sec, title, status=status, foot=foot, bare=True)
         s.weight = 'message'
         s._tag()
+        if s.status:
+            lab, col = CONF['status'][s.status]
+            s.t(RR, 42, lab, 15.5, 600, col if col != SUB else INK, 'end')
+            s.circ(RR - tw(lab, 15.5, 600) - 13, 36.8, 4.6, *(('none', SUB, 1.6) if col == SUB else (col,)))
         heads = wrap(title, 38, CW - 60, 700)
         if len(heads) > 2:
             problems.append((s.num, 'lines', len(heads), title))

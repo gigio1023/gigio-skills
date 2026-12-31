@@ -4,7 +4,8 @@ Choose the form from the question the page answers, before drawing anything. If 
 
 | The reader asks | Form | Kit call |
 | --- | --- | --- |
-| What was done here, in one look? | [Overview](argument.md#the-opening): the object, the methods, how it was judged, what came out | `panel`, `arrow`, `hbar` |
+| What is the gist of this deck, at a glance? | [Text-only overview](argument.md#the-opening) on page 1: answer title and 2 to 4 short nested bullets | `S.message` |
+| What was done here, in one picture (page 2)? | [Visual overview](argument.md#the-opening): the object, the methods, how it was judged, what came out | `panel`, `arrow`, `hbar` |
 | What changed in the design? | As-is and to-be on the same grid, with the unchanged parts in the same place | `panel`, `arrow`, `route` |
 | What gets better and what gets worse? | Two columns of measured or expected differences, each marked as one or the other | `hbar`, `two` |
 | What happened to single things as they went through steps? | Counted squares, one per item | `sq` |

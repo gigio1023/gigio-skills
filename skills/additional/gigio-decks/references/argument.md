@@ -44,20 +44,18 @@ This is for pages with a verdict; a page that shows how something is built or de
 
 ## The opening
 
-The first page is the overview: the answer as its title, and under it one figure of the whole work, drawn the way the first figure of a paper is. A reader who stops there can say what was worked on, which methods were used and how they relate, how the outcome was judged, and what came out.
+The first page is a text-only overview (`S.message`): the answer as its title, and 2 to 4 short nested bullets with no figure. A reader who stops at page 1 gets the whole gist at a glance without decoding a diagram: what was worked on, what supports the answer, what is missing or decided, and which pages show each part via `ref()`.
 
-Draw it as a flow with four parts, left to right or top to bottom:
+Put the first concrete visual on page 2, as a standard or light figure page (the worked instance or a paper-style visual overview of the whole work). When page 2 is a visual overview of the work, draw it as a clean flow with four parts, left to right or top to bottom:
 
 1. The thing worked on, as one real instance, with how many there were and where they came from. If no real one may be shown, draw an invented one and mark it as an example.
 2. What was done: every main method, condition or component, by name and with a few words on how it works. Group them into at most about four. Draw what they share once and let them branch only where they differ, so that the difference is seen rather than read.
 3. How the outcome was judged, and by what or whom. A condition line is enough when the criterion is simple.
 4. What came out, on the same rows as the methods, with the one that carries the answer in the accent color.
 
-Compare the methods on one test that all of them faced, and draw a dashed cell where one was not measured; results from other tests wait for their own pages. An exception that belongs to the answer is another result column on the same rows, not a second figure below. Keep it at standard or light weight, with one result column where possible. The first page carries the answer, and a figure packed to the edge buries it. With more than about four methods, draw the groups as the rows, with one result each, and leave the members to the page that explains them. Page references, sample sizes per row and second measures also go to later pages.
+Compare the methods on one test that all of them faced, and draw a dashed cell where one was not measured; results from other tests wait for their own pages. An exception that belongs to the answer is another result column on the same rows, not a second figure below. Keep it at standard or light weight, with one result column where possible. With more than about four methods, draw the groups as the rows, with one result each, and leave the members to the page that explains them. Page references, sample sizes per row and second measures also go to later pages.
 
-Follow it with a [message page](pacing.md#message-pages) that gives the reasons in words, unless the overview already leaves no question. It adds what the figure cannot show and does not read the figure out. It also serves as the map: each reason names the page that shows it.
-
-Three ways to miss the overview: a figure so full that the answer is one more thing on the page, a result chart alone, which hides what was done, and a grid of everything that was run, which hides how it fits together and what came of it.
+Three ways to miss the opening: putting a dense figure on page 1 that buries the gist, opening with a topic list instead of the answer and reasons, or jumping into a result chart before showing one concrete instance of what was worked on.
 
 Before the first page that argues a result in detail, the reader must be able to answer all of these from the pages:
 
@@ -94,7 +92,7 @@ Mechanism comes before or beside the number it explains. A page that shows only 
 POINT = dict(
     asked='Can something replace the keyword rules that route support tickets?',
     answer='Small-model router can replace keyword rules, but fails on most two-topic tickets',
-    opening=['cover', 'gist', 'system', 'case'],
+    opening=['cover', 'overview_fig', 'system', 'case'],
     because=[('More tickets sent to the right team in every run', ['runs', 'stability', 'turn']),
              ('Larger model: little gain for its cost', ['money']),
              ('Misses mostly on one kind of ticket', ['limits'])],

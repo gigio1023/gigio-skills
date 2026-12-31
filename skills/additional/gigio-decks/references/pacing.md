@@ -39,7 +39,7 @@ Convert before you insert. First look for pages whose content is words by nature
 
 | Place | What it says |
 | --- | --- |
-| Right after the overview | What the overview cannot show: why it came out that way, what it costs, what is excluded, each with the page that shows it. Not its numbers again |
+| Page 1 (overview) | The gist in plain text: the answer as title, what was worked on, the main reasons or blockers, and which pages show each part |
 | Before the results | What was assumed, and what counts as success |
 | After a run of figures | What they settle together, and what they do not settle |
 | Near the end | What changes now, and what is still unknown |
@@ -67,7 +67,7 @@ A page earns this weight when the reader has to see many relations together. Giv
 
 Let the content set the rhythm, strong then weak, and vary it: two figures and a message, then one figure and a message, then three. A fixed alternation is as flat as none. The build stops only the extremes. It checks the first four in every deck and the others from 8 body pages, meaning the pages that are not `reference`.
 
-- The first page is `standard` or `light`. The overview has to read at a glance.
+- The first page is a `message` page (`S.message`): a text-only overview so the gist reads at a glance, followed by a figure on page 2.
 - Never two heavy pages in a row.
 - Never two message pages in a row.
 - Reference pages come after the last body page.
