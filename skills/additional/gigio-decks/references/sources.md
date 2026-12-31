@@ -32,7 +32,7 @@ The bound for 0 events is a calculation: 1 − 0.05^(1/20) is 13.9%, and 3/n app
 
 ## House choices
 
-These are preferences taken from decks their author accepted, not research findings: the parts of the page grammar, the `POINT` structure with one to four reasons, the answer as the first title, the mix of names and claims in titles and the half limit on sentences, the overview on the first page and its four parts, the deck orders, the cold-read questions and their pass conditions, the five page weights, the limits of 270, 450 and 660 characters and 2, 4 and 6 long lines, which were calibrated on two decks, the 300 characters and the shape of a message page, the sequence rules, 개조식 for all Korean text, the dark palette and its two color meanings, and following one case through the deck.
+These are preferences taken from decks their author accepted, not research findings: the parts of the page grammar, the `POINT` structure with one to four reasons, the answer as the first title, the mix of names and claims in titles and the half limit on sentences, the text-only message overview on page 1 followed by the first figure on page 2, the deck orders, the cold-read questions and their pass conditions, the five page weights, the limits of 270, 450 and 660 characters and 2, 4 and 6 long lines, which were calibrated on two decks, the 300 characters and the shape of a message page, the sequence rules, 개조식 for all Korean text, the dark palette and its two color meanings, and following one case through the deck.
 
 ## Fonts
 

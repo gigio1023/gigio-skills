@@ -1,6 +1,6 @@
 """Example deck: a support-ticket router on 40 tickets, 3 runs. Every ticket, system and price is invented.
 
-The argument is in POINT; the pages follow it. Page weights in order: standard, message, standard, light, standard, standard, message, light, standard, message.
+The argument is in POINT; the pages follow it. Page weights in order: message, standard, standard, light, standard, standard, message, light, standard, message.
 
 Copy this file into a new deck folder, replace the data block and the pages, then run scripts/build.py on the folder.
 """
@@ -15,7 +15,7 @@ LANG = 'en'
 POINT = dict(
     asked='Can something replace the keyword rules that route support tickets?',
     answer='Small-model router can replace keyword rules, but fails on most two-topic tickets',
-    opening=['cover', 'gist', 'system', 'case'],
+    opening=['cover', 'overview_fig', 'system', 'case'],
     because=[('More tickets sent to the right team in every run', ['runs', 'stability', 'turn']),
              ('Larger model: little gain for its cost', ['money']),
              ('Misses mostly on one kind of ticket', ['limits'])],
@@ -67,7 +67,7 @@ POINTS = round(100 * mean['large'] / TICKETS) - round(100 * mean['small'] / TICK
 
 
 K.CONF['sections'] = {k: f'{v}, invented data' for k, v in dict(
-    cover='Overview', gist='The point', turn='So far', system='What was tested', count='How a ticket is judged', result='Accuracy',
+    cover='Overview', overview_fig='Visual overview', turn='So far', system='What was tested', count='How a ticket is judged', result='Accuracy',
     stable='Accuracy on a rerun', cost='Cost', limits='Where it fails', change='What changes').items()}
 K.CONF['status'] = {'estimate': ('estimate', SUB)}
 
@@ -86,8 +86,18 @@ HOW = {'rules': 'looks up words in a list', 'small': 'asks a small model once', 
 
 @page
 def cover():
-    """The overview, like the first figure of a paper: the thing, the methods, what came out. The condition line says how it is judged."""
-    s = S('cover', POINT['answer'], cond=[('Test', f'{TICKETS} written tickets, {RUNS} runs per router'), ('Right', 'the team set before the runs')])
+    """Text-only overview on page 1: the answer as title and concise bullets stating what was tested, why it holds, and where to look."""
+    return S.message('cover', POINT['answer'], [
+        ('Beats keyword rules', [f'{TICKETS} tickets, {RUNS} runs, ahead every run (p. {ref("runs")})']),
+        ('Larger model not worth the cost', [f'{num(cost["large"] / cost["small"])}x cost for {POINTS} points more (p. {ref("money")})']),
+        ('Two-topic tickets unsolved', [f'Most misrouted; detect before routing (p. {ref("limits")})']),
+    ])
+
+
+@page
+def overview_fig():
+    """Visual overview on page 2: the ticket, the three routers, and what came out."""
+    s = S('overview_fig', 'Three routers on 40 support tickets', cond=[('Test', f'{TICKETS} written tickets, {RUNS} runs per router'), ('Right', 'the team set before the runs')])
     x1, w1, x2, w2 = 400, 330, 800, 250
     for x, head, a in ((L, 'One of the tickets', 'start'), (x1, 'Three ways to route it', 'start'), (x2, 'Sent to the right team ↑', 'start'), (RR, 'Two-topic tickets', 'end')):
         s.t(x, 190, head, 18, 600, SUB, a)
@@ -105,16 +115,6 @@ def cover():
         s.hbar(x2, y + 78, w2, 14, mean[k] / TICKETS, SAGE if focal else SLATE2)
         s.t(RR, y + 56, f'{ok / total:.0%}', 28, 700, CORAL, 'end')
     return s
-
-
-@page
-def gist():
-    """The reasons in words, right after the overview: what its figure cannot show, and where each part is shown."""
-    return S.message('gist', 'Key takeaways', [
-        ('Small-model router better than keyword rules', [f'Ahead in all {RUNS} runs (page {ref("runs")})']),
-        ('Larger model not worth the cost', [f'{num(cost["large"] / cost["small"])}x the cost for {POINTS} points more (page {ref("money")})']),
-        ('Two-topic tickets not solved by any router', [f'Most of them sent to the wrong team (page {ref("limits")})']),
-    ])
 
 
 @page
