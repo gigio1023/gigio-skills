@@ -1,10 +1,31 @@
-# Delivery pass
+# Page review and delivery pass
 
-Run these after the pages look right and the [cold read](cold-read.md) has passed.
+The page review belongs to every build. The rest runs after the [cold read](cold-read.md) has passed.
+
+## Page review
+
+The build sees fit, contrast and balance. It does not see these, so look for them on every page at full size:
+
+| On the page | Repair |
+| --- | --- |
+| The strongest mark is not what the title is about | Give that mark the color and the size, and turn the others to slate |
+| The title claims more than the figure shows, or lost its subject | Lower the claim, or name the subject |
+| The figure answers another question than the title | Change one of them |
+| The cover needs an abbreviation, a method name or a number that only a later page explains | Say it in plain words, or leave it to that page |
+| A large number whose label does not say what it measures | Name the measure: "Right team, one topic" instead of "One-topic tickets" |
+| Takeaways read the chart aloud | Write the consequence, the exception and the limit |
+| A condition that changes the reading stands in the foot line | Move it to the scope line or a takeaway |
+| A word that only the project understands, such as "after the merge" | Name the reference point |
+| A unit split from its number, or one short word alone on a line | Shorten the text, widen its block or set the line break yourself with `\n` |
+| A label closer to another mark than to its own | Move it, or use a `callout` |
+| Columns side by side that end at different heights | Even out the amount of text, or change `ratio` |
+| One subject in two colors, or two subjects in one color | Fix the color map at the top of `slides.py` |
+
+On the contact sheet a page is about as wide as a phone held sideways. The claim, its number and the labels on the marks must read there; only detail may need a zoom. When every page looks equally thick, or every page is a chart without words beside it, go back to [pacing](pacing.md).
 
 ## Numbers
 
-Every number on a page traces to a source. Keep a claims file beside the deck, outside the PDF, with one row per number or group: what the page says, where it comes from, and how it was derived. The example deck has a [claims file](../assets/example/claims.md). In `slides.py`, hold the data once and derive sums, means, shares and ratios from it instead of typing them.
+Every number on a page traces to a source. `claims.md` beside the deck, outside the PDF, has one row per number or group: what the page says, where it comes from, and how it was derived. The example deck has a [claims file](../assets/example/claims.md).
 
 "Not published", "unknown" and "none" are claims too. Check the primary source, such as a model card or official documentation, before writing one. "We did not check" is a different statement from "it does not exist".
 
@@ -19,22 +40,19 @@ A transparent result and the author's private working context are different thin
 | That the target was also used during development | Mistakes found and fixed on the way |
 | A run that was cut short | Internal issue or ticket identifiers |
 | Items not yet graded | Design ideas that were not tried |
-| | Defaults, dates and plans the author made up |
-| | Who did what |
+| A comparison in which the new version is worse | Defaults, dates and plans the author made up |
+| That data or an example is invented, on each page that shows it | Who did what |
 
 Something you cannot know, such as whether a partner's name may appear or whether a date was agreed, needs a question to the user. Without an answer, leave it out. Consider where the file can travel: a PDF in a chat gets forwarded, and it should carry only what fits the widest audience the user expects.
 
-## Finish
+## Private terms
 
-1. Build with zero problems and zero layout issues.
-2. Look at every page as an image, at full size and on the contact sheet, where the [rhythm](pacing.md#failure-signs) shows. The contact sheet shows a page at about the width of a phone held sideways: the claim, its number and the labels on the marks must read there, and only detail may need a zoom. The checks cannot see a wrong claim, a title that lost its subject, a figure that answers another question, a figure without a point, or an awkward empty half.
-3. Read all titles and bullets once more against [wording](wording.md), then fix, build and look again.
-4. Search the text read back from the PDF for private terms. Keep the term list outside the deck folder.
+Search the text read back from the PDF, and keep the term list outside the deck folder:
 
 ```bash
 rg -n -i -f <private-terms-file> <deck-folder>/audit/text.txt
 ```
 
-No match means only that the listed terms are absent. The sentence-by-sentence pass above is what finds context the list did not anticipate. The file starts with the PDF's file name and title, and bookmarks repeat the page titles, so the search covers them too.
+The file starts with the PDF's file name and title, and bookmarks repeat the page titles, so the search covers them too. No match means only that the listed terms are absent: the sentence-by-sentence pass above finds the context that the list did not anticipate.
 
-5. Tell the user what changed since the last version, what a cold reader took as the point, and what stayed unverified. Posting or sending the deck needs their word.
+Hand over the PDF only. The other outputs are for checking and stay in the deck folder.

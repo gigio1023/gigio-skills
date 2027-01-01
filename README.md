@@ -150,7 +150,7 @@ For an in-place update of a tracked skill, use its name, for example `npx --yes 
 | [release-notes](skills/additional/release-notes/) | additional | Explain changes between versions and reconcile counts for release notes |
 | [insight-dashboard](skills/additional/insight-dashboard/) | additional | Define dashboard metrics, denominators, comparisons, and filters |
 | [mermaid-diagrams](skills/additional/mermaid-diagrams/) | additional | Write readable, parser-safe Mermaid diagrams and validate their rendering |
-| [gigio-decks](skills/additional/gigio-decks/) | additional | Make a slide deck PDF that makes one point to a reader without a presenter, opening on an overview figure, with fit checks and page images |
+| [gigio-decks](skills/additional/gigio-decks/) | additional | Make a light editorial slide deck PDF for a reader without a presenter, opening with a brief cover, index, and overview figure, with layout checks and page images |
 
 ### Agents and tools
 
