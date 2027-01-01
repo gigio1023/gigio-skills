@@ -1,86 +1,22 @@
-"""Vector slide kit: every mark is an SVG primitive in 1280x720 slide space.
+"""Slide pages: masthead, foot line and the page layouts. This is the module a deck imports.
 
-Text widths are measured with the embedded fonts, so a label that does not fit its box
-fails the build instead of clipping on screen. Tabular figures stay off: Pretendard stores
-them at private-use code points, which breaks search and copy of numbers in the PDF.
+    import slidekit as K
+    from slidekit import ACCENT, S, page, ref
+
+Layouts: S.cover, S.index, S.split, S.booktabs, S.compare, S.message, and S(...) for a page that is one large figure.
+Each one sets `s.stage`, the free box for the figure. Primitives are in slidebase.py, charts and tables in slidecharts.py;
+both are re-exported here.
 """
-import functools
-import html
-import math
-import os
-import re
-from pathlib import Path
+from slidebase import (  # noqa: F401  (re-exported for decks and build.py)
+    ACCENT, ACTIVE, ALERT, BG, BODY, CONF, CORAL, CW, FACES, FONTS, GRAPHITE, GUTTER, H, INK, L, LINE, MIN, MONO, NOW,
+    PAGES, PANEL, RR, RULE, SAGE, SLATE, SLATE2, SUB, TEAL, THEMES, W, Box, balanced, col, contrast, deepen, esc, ink_on, legible,
+    mix, n, notes, pill_width, problems, rgb, set_theme, tw, wrap,
+)
+from slidecharts import Charts, Plot, nice, spread  # noqa: F401
 
-from PIL import ImageFont
-
-W, H = 1280, 720
-L, RR = 64, 1216          # left / right content edges
-CW = RR - L
-MIN = 15.4                # 11.55 pt at 0.75 pt per px
-
-BG, PANEL, LINE = '#0D1016', '#141922', '#232B38'
-INK, SUB = '#E8EDF4', '#8B96A8'
-SLATE, SLATE2 = '#3B4558', '#55627A'   # neutral structure
-CORAL, SAGE = '#D9785A', '#4FA387'     # problem / subject or confirmed
-
-FONTS = Path(os.environ.get('DECK_FONTS') or Path(os.environ.get('XDG_CACHE_HOME') or Path.home() / '.cache') / 'gigio-decks' / 'fonts')
-FACES = {400: 'Pretendard-Regular.ttf', 500: 'Pretendard-Medium.ttf', 600: 'Pretendard-SemiBold.ttf', 700: 'Pretendard-Bold.ttf'}
-MONO = {400: 'DejaVuSansMono.ttf', 700: 'DejaVuSansMono-Bold.ttf'}
-CONF = {'sections': {}, 'status': {}}      # filled by the deck: section labels and status tags
-PAGES, NOW = [], [0]
-problems = []
-notes = []        # printed by the build for the author to judge; they do not fail it
-
-
-def mix(c, a, base=BG):
-    """Solid blend of c over base: keeps the PDF free of transparency groups."""
-    f = lambda h: [int(h[i:i + 2], 16) for i in (1, 3, 5)]
-    return '#' + ''.join(f'{round(a * x + (1 - a) * y):02X}' for x, y in zip(f(c), f(base)))
-
-
-@functools.lru_cache(None)
-def _face(w, mono):
-    table = MONO if mono else FACES
-    w = min(table, key=lambda k: abs(k - w))
-    return ImageFont.truetype(str(FONTS / table[w]), 1000)
-
-
-@functools.lru_cache(None)
-def _glyph(ch, w, mono):
-    # 64 px is enough to tell a real glyph from .notdef and keeps the build fast.
-    table = MONO if mono else FACES
-    m = ImageFont.truetype(str(FONTS / table[min(table, key=lambda k: abs(k - w))]), 64).getmask(ch)
-    return m.size, bytes(m)
-
-
-def _missing(ch, w, mono):
-    return ch != ' ' and _glyph(ch, w, mono) == _glyph('\uffff', w, mono)
-
-
-def tw(s, size, w=400, mono=False, ls=0.0):
-    return _face(w, mono).getlength(s) * size / 1000 + ls * size * len(s)
-
-
-def wrap(s, size, width, w=400, mono=False, ls=0.0):
-    lines = []
-    for para in s.split('\n'):
-        cur = ''
-        for word in para.split(' '):
-            trial = word if not cur else cur + ' ' + word
-            if tw(trial, size, w, mono, ls) <= width or not cur:
-                cur = trial
-            else:
-                lines.append(cur); cur = word
-        lines.append(cur)
-    return lines
-
-
-def esc(s):
-    return html.escape(s, quote=True)
-
-
-def n(v):
-    return f'{v:.2f}'.rstrip('0').rstrip('.')
+FLOOR = 656               # figures end here; the foot line starts at 676
+TIGHT = -.012             # letter spacing of titles
+CAP = 15                  # height of a capital in the 21 px leads of the brief cover and the index
 
 
 def page(fn):
@@ -95,389 +31,411 @@ def ref(*names):
     return '~'.join(k) if len(k) == 2 else ', '.join(k)
 
 
-class S:
-    """One slide: section tag, assertion title, one line of conditions, one figure, one foot line."""
+def scope_line(cond):
+    """The line under a title: a phrase, a list of phrases, or (label, value) pairs from earlier decks."""
+    if isinstance(cond, str):
+        return cond
+    return '  ·  '.join(c if isinstance(c, str) else f'{c[0]} {c[1]}' for c in cond)
 
-    def __init__(s, sec, title, cond=(), status=None, foot='', size=27, bare=False):
-        s.num, s.sec, s.title, s.cond, s.status, s.foot = NOW[0], sec, title, cond, status, foot
-        s.o, s.txt, s.lines = [], [], []  # lines: like txt, with the segments of one rich() line joined
-        s.weight = 'standard'  # or 'light', 'heavy', 'reference' (appendix); message() sets 'message'; build.py limits words by it
+
+class S(Charts):
+    """One page. S(...) itself is a figure page: section name, title, scope line, hairline, free stage, foot line."""
+
+    def __init__(s, sec, title, cond=(), status=None, foot='', size=26, bare=False, rule=(LINE, 1)):
+        super().__init__(NOW[0])
+        s.sec, s.title, s.cond, s.status, s.foot = sec, title, cond, status, foot
+        s.weight = 'standard'  # or 'light', 'heavy', 'reference' (appendix); layouts set 'cover', 'index', 'split' and 'message'
+        s.stage = Box(L, 40, CW, FLOOR - 40)
         if not bare:
-            s._chrome(size)
+            s._masthead(size, rule=rule)
+            s._foot()
 
-    # ---- primitives -------------------------------------------------------
-    def add(s, x):
-        s.o.append(x)
+    # ---- page furniture --------------------------------------------------------------------------------
+    def _masthead(s, size=26, first=91, rule=(LINE, 1), scope_size=15):
+        """Accent tick, section name, status, title of one or two lines, scope line, hairline. Sets the stage below it.
 
-    def rect(s, x, y, w, h, fill='none', stroke=None, sw=1.0, rx=0, dash=None):
-        st = f' stroke="{stroke}" stroke-width="{n(sw)}"' if stroke else ''
-        da = f' stroke-dasharray="{dash}"' if dash else ''
-        r = f' rx="{n(rx)}"' if rx else ''
-        s.add(f'<rect x="{n(x)}" y="{n(y)}" width="{n(w)}" height="{n(h)}"{r} fill="{fill}"{st}{da}/>')
-
-    def line(s, x1, y1, x2, y2, stroke=LINE, sw=1.0, dash=None, cap='butt'):
-        da = f' stroke-dasharray="{dash}"' if dash else ''
-        s.add(f'<line x1="{n(x1)}" y1="{n(y1)}" x2="{n(x2)}" y2="{n(y2)}" stroke="{stroke}" stroke-width="{n(sw)}" stroke-linecap="{cap}"{da}/>')
-
-    def path(s, d, fill='none', stroke=None, sw=1.0, dash=None, cap='round'):
-        st = f' stroke="{stroke}" stroke-width="{n(sw)}" stroke-linejoin="round" stroke-linecap="{cap}"' if stroke else ''
-        da = f' stroke-dasharray="{dash}"' if dash else ''
-        s.add(f'<path d="{d}" fill="{fill}"{st}{da}/>')
-
-    def circ(s, cx, cy, r, fill='none', stroke=None, sw=1.0, dash=None):
-        st = f' stroke="{stroke}" stroke-width="{n(sw)}"' if stroke else ''
-        da = f' stroke-dasharray="{dash}"' if dash else ''
-        s.add(f'<circle cx="{n(cx)}" cy="{n(cy)}" r="{n(r)}" fill="{fill}"{st}{da}/>')
-
-    def poly(s, pts, fill='none', stroke=None, sw=1.0):
-        s.path('M' + ' L'.join(f'{n(x)} {n(y)}' for x, y in pts) + ' Z', fill, stroke, sw)
-
-    # ---- text -------------------------------------------------------------
-    def t(s, x, y, txt, size=16, w=400, fill=INK, a='start', mono=False, box=None, ls=0.0, maxw=None):
-        """One line, baseline at y. box=(x,y,w,h) declares the container for the layout check."""
-        if not txt:
-            return 0.0
-        s.txt.append(txt)
-        s.lines.append(txt)
-        width = tw(txt, size, w, mono, ls)
-        lim = maxw or (box[2] if box else None)
-        if size < MIN:
-            problems.append((s.num, 'small', size, txt))
-        if lim and width > lim + 0.5:
-            problems.append((s.num, 'wide', round(width - lim, 1), txt))
-        for ch in txt:
-            if _missing(ch, w, mono):
-                problems.append((s.num, 'glyph', repr(ch), txt))
-        x0 = {'start': x, 'middle': x - width / 2, 'end': x - width}[a]
-        if x0 < 8 or x0 + width > W - 8:
-            problems.append((s.num, 'offslide', round(x0), round(x0 + width), txt))
-        b = f' data-b="{",".join(n(v) for v in box)}"' if box else ''
-        fam = 'DejaVu Sans Mono' if mono else 'Pretendard'
-        l = f' letter-spacing="{n(ls * size)}"' if ls else ''
-        s.add(f'<text x="{n(x)}" y="{n(y)}" font-family="{fam}" font-size="{n(size)}" font-weight="{w}" fill="{fill}" text-anchor="{a}"{l}{b}>{esc(txt)}</text>')
-        return width
-
-    def rich(s, x, y, segs, size=16, a='start', box=None):
-        """segs: (text, dict(w=, fill=, mono=, size=)); laid out left to right on one baseline."""
-        parts, widths = [], []
-        for seg in segs:
-            txt, st = (seg, {}) if isinstance(seg, str) else seg
-            z = st.get('size', size)
-            widths.append(tw(txt, z, st.get('w', 400), st.get('mono', False)))
-            parts.append((txt, st, z))
-        total, first = sum(widths), len(s.lines)
-        if box and total > box[2] + 0.5:
-            problems.append((s.num, 'wide', round(total - box[2], 1), ''.join(p[0] for p in parts)))
-        cx = {'start': x, 'middle': x - total / 2, 'end': x - total}[a]
-        for (txt, st, z), wd in zip(parts, widths):
-            if txt.strip():
-                # Chromium trims edge spaces of a text node; shift by the leading space width.
-                lead = tw(' ', z, st.get('w', 400), st.get('mono', False)) * (len(txt) - len(txt.lstrip(' ')))
-                s.t(cx + lead, y + st.get('dy', 0), txt.strip(' '), z, st.get('w', 400), st.get('fill', INK), 'start', st.get('mono', False), box)
-            cx += wd
-        s.lines[first:] = [''.join(p[0] for p in parts)]
-        return total
-
-    def tc(s, x, y, w_, h, txt, size=16, w=400, fill=INK, mono=False, pad=6, a='middle', dy=0):
-        """Centred in a box; multi-line via \\n. Fails the build when it does not fit."""
-        lines = txt.split('\n')
-        lh = size * 1.28
-        top = y + h / 2 - lh * (len(lines) - 1) / 2 + size * 0.355 + dy
-        px = x + w_ / 2 if a == 'middle' else x + pad
-        for i, ln in enumerate(lines):
-            s.t(px, top + i * lh, ln, size, w, fill, a, mono, box=(x + pad, y, w_ - 2 * pad, h))
-
-    def para(s, x, y, width, txt, size=16, w=400, fill=SUB, lh=1.42, a='start', maxlines=None):
-        """Wrapped text; first baseline at y. Returns the baseline after the last line."""
-        lines = wrap(txt, size, width, w)
-        if maxlines and len(lines) > maxlines:
-            problems.append((s.num, 'lines', len(lines), txt))
-        for i, ln in enumerate(lines):
-            s.t(x, y + i * size * lh, ln, size, w, fill, a, box=None, maxw=width)
-        return y + len(lines) * size * lh
-
-    # ---- composite marks --------------------------------------------------
-    def head(s, x, y, ang, color, size=9):
-        a = math.radians(ang)
-        pts = [(x, y)]
-        for d in (150, -150):
-            r = a + math.radians(d)
-            pts.append((x + size * 1.15 * math.cos(r), y + size * 1.15 * math.sin(r)))
-        s.poly(pts, color)
-
-    def arrow(s, x1, y1, x2, y2, color=INK, sw=2.0, size=9, dash=None):
-        ang = math.degrees(math.atan2(y2 - y1, x2 - x1))
-        bx, by = x2 - size * .8 * math.cos(math.radians(ang)), y2 - size * .8 * math.sin(math.radians(ang))
-        s.line(x1, y1, bx, by, color, sw, dash)
-        s.head(x2, y2, ang, color, size)
-
-    def route(s, pts, color=INK, sw=2.0, size=9, r=8, dash=None):
-        """Orthogonal connector with rounded corners and an arrow head."""
-        x0, y0 = pts[-2]
-        x1, y1 = pts[-1]
-        ang = math.degrees(math.atan2(y1 - y0, x1 - x0))
-        end = (x1 - size * .8 * math.cos(math.radians(ang)), y1 - size * .8 * math.sin(math.radians(ang)))
-        p = pts[:-1] + [end]
-        d = f'M{n(p[0][0])} {n(p[0][1])}'
-        for i in range(1, len(p) - 1):
-            (ax, ay), (bx, by), (cx, cy) = p[i - 1], p[i], p[i + 1]
-            la, lc = math.hypot(bx - ax, by - ay) or 1, math.hypot(cx - bx, cy - by) or 1
-            k = min(r, la / 2, lc / 2)
-            d += f' L{n(bx - (bx - ax) / la * k)} {n(by - (by - ay) / la * k)} Q{n(bx)} {n(by)} {n(bx + (cx - bx) / lc * k)} {n(by + (cy - by) / lc * k)}'
-        d += f' L{n(p[-1][0])} {n(p[-1][1])}'
-        s.path(d, 'none', color, sw, dash, 'butt')
-        s.head(x1, y1, ang, color, size)
-
-    def hatch(s, x, y, w, h, color, gap=6, sw=1.1):
-        """45-degree strokes clipped analytically to the rect (no pattern fills, no rasters)."""
-        d = []
-        k = -h + gap / 2
-        while k < w:
-            x1, y1, x2, y2 = x + k, y + h, x + k + h, y
-            if x1 < x:
-                y1 -= x - x1; x1 = x
-            if x2 > x + w:
-                y2 += x2 - (x + w); x2 = x + w
-            if x2 - x1 > .4:
-                d.append(f'M{n(x1)} {n(y1)} L{n(x2)} {n(y2)}')
-            k += gap
-        s.path(' '.join(d), 'none', color, sw, None, 'butt')
-
-    def brace(s, x1, x2, y, color, up=True, sw=1.4, h=6):
-        d = -h if up else h
-        s.path(f'M{n(x1)} {n(y)} L{n(x1)} {n(y + d)} L{n(x2)} {n(y + d)} L{n(x2)} {n(y)}', 'none', color, sw)
-
-    def panel(s, x, y, w, h, fill=PANEL, stroke=LINE, rx=10, sw=1.2):
-        s.rect(x, y, w, h, fill, stroke, sw, rx)
-
-    def hbar(s, x, y, w, h, frac, color, rx=2):
-        """Bar on a track that ends at 1; zero is drawn as a tick so that a measured 0 never looks missing."""
-        if not 0 <= frac <= 1:
-            problems.append((s.num, 'range', frac, 'hbar takes a share from 0 to 1'))
-        s.rect(x, y, w, h, LINE, None, 1, rx)
-        if frac > 0:
-            s.rect(x, y, max(w * frac, 2), h, color, None, 1, min(rx, w * frac / 2))
-        else:
-            s.rect(x, y, 3, h, color)
-
-    def key(s, x, y, items, size=15.5, gap=26):
-        """Inline legend: small swatch plus label."""
-        for col, lab in items:
-            s.rect(x, y - 11, 12, 12, col, None, 1, 2)
-            s.t(x + 19, y, lab, size, 400, SUB)
-            x += 19 + tw(lab, size) + gap
-        return x
-
-    # ---- icons (24-unit box) ---------------------------------------------
-    def icon(s, name, x, y, z=24, color=INK, sw=1.8, fill='none'):
-        u = z / 24
-        P = lambda d, fl='none', st=color, w=sw: s.path(_tx(d, x, y, u), fl, st, w)
-        if name == 'check':
-            P('M5 12.5 L10 17.5 L19.5 6.5')
-        elif name == 'cross':
-            P('M6 6 L18 18 M18 6 L6 18')
-        elif name == 'lock':
-            P('M7 11 L7 8 C7 5 9 3 12 3 C15 3 17 5 17 8 L17 11'); s.rect(x + 5 * u, y + 11 * u, 14 * u, 10 * u, fill if fill != 'none' else 'none', color, sw, 2 * u)
-        elif name == 'doc':
-            P('M5 2.5 L14.5 2.5 L19 7 L19 21.5 L5 21.5 Z M14.5 2.5 L14.5 7 L19 7 M8 11 L16 11 M8 14.5 L16 14.5 M8 18 L13 18', fill)
-        elif name == 'chip':
-            s.rect(x + 6 * u, y + 6 * u, 12 * u, 12 * u, fill, color, sw, 1.6 * u)
-            P('M9 3 L9 6 M12 3 L12 6 M15 3 L15 6 M9 18 L9 21 M12 18 L12 21 M15 18 L15 21 M3 9 L6 9 M3 12 L6 12 M3 15 L6 15 M18 9 L21 9 M18 12 L21 12 M18 15 L21 15')
-        elif name == 'disk':
-            P('M4 6 C4 3.8 20 3.8 20 6 C20 8.2 4 8.2 4 6 Z M4 6 L4 18 C4 20.2 20 20.2 20 18 L20 6 M4 12 C4 14.2 20 14.2 20 12', fill)
-        elif name == 'chat':
-            P('M3.5 5 L20.5 5 L20.5 16.5 L11 16.5 L6.5 20.5 L6.5 16.5 L3.5 16.5 Z', fill)
-        elif name == 'eye':
-            P('M2.5 12 C6 6 18 6 21.5 12 C18 18 6 18 2.5 12 Z', fill); s.circ(x + 12 * u, y + 12 * u, 3 * u, 'none', color, sw)
-        elif name == 'find':
-            s.circ(x + 10.5 * u, y + 10.5 * u, 6.5 * u, fill, color, sw); P('M15.4 15.4 L21 21')
-        elif name == 'loop':
-            P('M19.5 12 A7.5 7.5 0 1 1 16.5 6'); s.head(x + 17.6 * u, y + 6.9 * u, 38, color, 6 * u)
-        elif name == 'net':
-            P('M5 6 L12 5 M5 6 L12 12 M5 6 L12 19 M5 12 L12 5 M5 12 L12 12 M5 12 L12 19 M5 18 L12 5 M5 18 L12 12 M5 18 L12 19 M12 5 L19 9 M12 12 L19 9 M12 19 L19 9 M12 5 L19 15 M12 12 L19 15 M12 19 L19 15', 'none', mix(color, .55), sw * .6)
-            for cx, cy in ((5, 6), (5, 12), (5, 18), (12, 5), (12, 12), (12, 19), (19, 9), (19, 15)):
-                s.circ(x + cx * u, y + cy * u, 2 * u, color)
-        elif name == 'user':
-            s.circ(x + 12 * u, y + 8 * u, 4 * u, fill, color, sw); P('M4.5 20.5 C5 15 19 15 19.5 20.5', fill)
-        elif name == 'warn':
-            P('M12 3 L22 20.5 L2 20.5 Z', fill); P('M12 9.5 L12 14.5'); s.circ(x + 12 * u, y + 17.4 * u, 1.1 * u, color)
-        elif name == 'fork':
-            P('M12 21 L12 14 C12 10 6 11 6 6 L6 4 M12 14 C12 10 18 11 18 6 L18 4')
-        elif name == 'flag':
-            P('M6 21.5 L6 3.5 L18.5 7.5 L6 12', fill)
-        elif name == 'clock':
-            s.circ(x + 12 * u, y + 12 * u, 8.5 * u, fill, color, sw); P('M12 7 L12 12 L15.5 14')
-        elif name == 'key':
-            s.circ(x + 7.5 * u, y + 12 * u, 4.2 * u, 'none', color, sw); P('M11.7 12 L21 12 M17.5 12 L17.5 15.5 M20.5 12 L20.5 14.5')
-        elif name == 'target':
-            s.circ(x + 12 * u, y + 12 * u, 8.5 * u, 'none', color, sw); s.circ(x + 12 * u, y + 12 * u, 4.5 * u, 'none', color, sw); s.circ(x + 12 * u, y + 12 * u, 1.4 * u, color)
-        else:
-            raise KeyError(name)
-
-    # ---- data marks -------------------------------------------------------
-    def sq(s, x, y, k, fill=SAGE, size=14, gap=4, cols=99, rx=2.5):
-        """Draw k counted things as squares. fill=None is the dashed "absent or not measured" state.
-
-        Use only where the reader follows single things. Averages, shares and costs are bars or dots.
+        rule=None leaves the hairline out: a table or comparison puts its own top rule in that place.
         """
-        if k != int(k):
-            problems.append((s.num, 'fraction', k, 'a counted square cannot be partial; use hbar or dots'))
-        for i in range(int(k)):
-            cx, cy = x + i % cols * (size + gap), y + i // cols * (size + gap)
-            if fill is None:
-                s.rect(cx + .6, cy + .6, size - 1.2, size - 1.2, 'none', SLATE2, 1, rx, '2.5 2.5')
-            else:
-                s.rect(cx, cy, size, size, fill, None, 1, rx)
-        return x + min(int(k), cols) * (size + gap)
+        s.rect(L, 30, 32, 3, ACCENT, role='mark')
+        s.t(L, 55, CONF['sections'].get(s.sec, s.sec), 13.5, 600, SUB, note=True)
+        s._status()
+        y = s._title(size, first) + size * .36
+        scope = scope_line(s.cond)
+        if scope:
+            y += 19
+            if tw(scope, scope_size) > CW + .5:
+                problems.append((s.num, 'cond-wide', round(tw(scope, scope_size) - CW), 'the scope line is one line; keep what changes the reading'))
+            s.t(L, y, scope, scope_size, 400, SUB)
+            s.laid.add(scope)
+        y += 17
+        if rule:
+            s.line(L, y, RR, y, *rule)
+        y += 26 if rule else 12
+        s.stage = Box(L, y, CW, FLOOR - y)
 
-    def axis(s, x, w, lo, hi, y0, y1, ticks, unit=''):
-        """Vertical grid lines with labels under y1. Share lo and hi with dots()."""
-        for v in ticks:
-            px = x + w * (v - lo) / (hi - lo)
-            s.add(f'<line x1="{n(px)}" y1="{n(y0)}" x2="{n(px)}" y2="{n(y1)}" stroke="{LINE}" data-grid="1"/>')
-            s.t(px, y1 + 24, f'{v}{unit}', MIN, 400, SUB, 'middle')
+    def _title(s, size, y, tight=TIGHT, lh=1.28):
+        """Title lines from baseline y, evened out. Returns the last baseline."""
+        lines, spoken = balanced(s.title, size, CW, 700, tight), len(s.says)
+        if len(lines) > 2:
+            problems.append((s.num, 'lines', f'{len(lines)} title lines, at most 2', s.title))
+        for i, ln in enumerate(lines):
+            s.t(L, y + i * size * lh, ln, size, 700, INK, ls=tight, maxw=CW)
+            s.laid.add(ln)
+        s.says[spoken:] = [' '.join(s.title.split())]
+        return y + (len(lines) - 1) * size * lh
 
-    def dots(s, x, w, lo, hi, runs, y, col, r=8):
-        """One dot per repeat, a range line and a bold mark at the mean. Equal repeats stack upward."""
-        px = lambda v: x + w * (v - lo) / (hi - lo)
-        mean, seen = sum(runs) / len(runs), {}
-        s.line(px(min(runs)), y, px(max(runs)), y, mix(col, .6), 3)
-        for v in runs:
-            seen[v] = seen.get(v, 0) + 1
-            s.circ(px(v), y - (seen[v] - 1) * (2 * r + 1), r, col, BG, 1.4)
-        s.line(px(mean), y - 17, px(mean), y + 17, INK, 3.2)
-        return mean
+    def _status(s):
+        """Status as a pale pill with a dot, top right; only for a status that changes the reading."""
+        if s.status:
+            lab, color = CONF['status'][s.status]
+            wide, plain = tw(lab, 13.5, 600), color == SUB
+            tint = PANEL if plain else mix(color, .07)
+            s.rect(RR - wide - 36, 34, wide + 36, 27, tint, None, 1, 13.5, role='mark')
+            s.circ(RR - wide - 21, 47.5, 3.8, *(('none', SUB, 1.6) if plain else (color,)))
+            s.t(RR - 12, 52.2, lab, 13.5, 600, INK if plain else legible(color, tint), 'end', note=True)
 
-    def stack(s, x, y, w, h, parts, total=None, least=34):
-        """Parts of a whole as one bar. parts: (value, color). Labels each part at least `least` px wide that its number fits."""
-        whole = sum(v for v, _ in parts)
-        total = total or whole
-        if whole > total * 1.001:
-            problems.append((s.num, 'range', whole, f'stack parts add up to more than the total {total}'))
-        for v, col in parts:
-            if v:
-                pw = w * v / total
-                s.rect(x, y, max(pw - 3, 1), h, col, None, 1, 3)
-                if pw >= max(least, tw(f'{v:g}', 17, 700) + 7):
-                    s.tc(x, y, pw - 3, h, f'{v:g}', 17, 700, BG if col in (SAGE, CORAL) else INK, pad=2)
-                x += pw
+    def _foot(s):
+        s.line(L, 676, RR, 676, LINE)
+        if s.foot:
+            s.t(L, 699, s.foot, 13, 400, SUB, maxw=CW - 84, note=True)
+        s.t(RR, 699, f'{s.num:02d} / {len(PAGES):02d}', 13, 600, SUB, 'end', note=True)
 
-    def table(s, y, cols, rows, rh=53, head=True, size=16):
-        """Open table with hairlines. cols: (x, heading, align). A cell is text, a number, (text, style dict) or a function (x, y)."""
-        if head:
-            for x, h, a in cols:
-                if h:
-                    s.t(x, y, h, 15.5, 400, SUB, a)
-            y += 44
-        for i, row in enumerate(rows):
-            yy = y + i * rh
-            for (x, _, a), c in zip(cols, row):
-                if callable(c):
-                    c(x, yy)
-                elif c is not None:
-                    txt, st = c if isinstance(c, (tuple, list)) else (c, {})
-                    s.t(x, yy, str(txt), st.get('size', size), st.get('w', 400), st.get('fill', INK), a, st.get('mono', False))
-            if i < len(rows) - 1:
-                s.line(L, yy + rh * .38, RR, yy + rh * .38, LINE, 1)
-        return y + len(rows) * rh
+    def _wrapped(s, x, y, width, text, size, w, fill, lh, most, what):
+        """Wrapped and evened out text whose line count is limited here instead of by the long-line check. Returns the last baseline."""
+        lines, spoken = balanced(text, size, width, w), len(s.says)
+        if len(lines) > most:
+            problems.append((s.num, 'lines', f'{what} takes {len(lines)} lines, at most {most}', text))
+        for i, ln in enumerate(lines):
+            s.t(x, y + i * lh, ln, size, w, fill, maxw=width)
+            s.laid.add(ln)
+        s.says[spoken:] = [' '.join(str(text).split())]
+        return y + (len(lines) - 1) * lh
 
-    def two(s, x, y, a, b, size=17, fill=INK, w=600, al='start'):
-        """Label over a gray qualifier."""
-        s.t(x, y, a, size, w, fill, al); s.t(x, y + 23, b, 15.4, 400, SUB, al)
+    def _figure(s, x, y, value, size, color, unit_size=None, w=700):
+        """A large number with its unit in smaller type. value: text or (number, unit). Returns the width."""
+        number, unit = value if isinstance(value, (tuple, list)) else (value, '')
+        unit_size = unit_size or max(size * .36, 15)
+        used = s.t(x, y, number, size, w, color, ls=-.02)
+        if unit:
+            used += 7 + s.t(x + used + 7, y, unit, unit_size, 600, SUB)
+        return used
 
-    # ---- message page -----------------------------------------------------
+    # ---- page 1 ----------------------------------------------------------------------------------------
     @classmethod
-    def message(cls, sec, title, points, foot='', status=None):
-        """A page with no figure: a large title and short nested bullets. points: [(line, [detail, ...]), ...].
+    def cover(cls, sec, title, subtitle='', kpis=(), points=(), foot='', status=None, *, research=None, purpose=None, findings=None):
+        """Page 1 for a reader with three seconds, in one of two forms.
 
-        Lines do not wrap. One that is too wide fails the build, because it is a sentence to shorten.
+        Brief, without kpis: what was studied, why, and what came out, in words. research and purpose are a text of one or two
+        lines or (label, text); without them the subtitle takes their place. findings: two to four of (lead, detail) or
+        (lead, detail, tag), the tag a text or (text, color) at the right edge, such as a page reference.
+
+        With kpis: the answer, its scope, three or four numbers, two or three findings. kpis: (label, value, note) or
+        (label, value, note, color). value is a text or (number, unit); note gives the baseline or the change.
+        points: (finding, detail) or (finding, detail, page reference).
         """
         s = cls(sec, title, status=status, foot=foot, bare=True)
-        s.weight = 'message'
-        s._tag()
-        if s.status:
-            lab, col = CONF['status'][s.status]
-            s.t(RR, 42, lab, 15.5, 600, col if col != SUB else INK, 'end')
-            s.circ(RR - tw(lab, 15.5, 600) - 13, 36.8, 4.6, *(('none', SUB, 1.6) if col == SUB else (col,)))
-        heads = wrap(title, 38, CW - 60, 700)
-        if len(heads) > 2:
-            problems.append((s.num, 'lines', len(heads), title))
-        elif len(heads) == 2 and '\n' not in title:      # even out the two lines, so no single word is left over
-            width = CW - 60
-            while width > CW / 3 and len(wrap(title, 38, width - 20, 700)) == 2:
-                width -= 20
-            heads = wrap(title, 38, width, 700)
-        details = [d for _, under in points for d in under]
-        if not 1 <= len(points) <= 4 or any(len(under) > 3 for _, under in points):
-            problems.append((s.num, 'bullets', len(points), 'a message page takes 1 to 4 points with at most 3 details each'))
-        if not details:
-            problems.append((s.num, 'bullets', 0, 'no details under any point; nest the reason or the condition'))
-        between = 34
-        tall = len(heads) * 50 + 40 + len(points) * 38 + len(details) * 34 + (len(points) - 1) * between
-        y = max(120, 75 + (590 - tall) / 2) + 34    # centred between the tag and the foot line
-        for line in heads:
-            s.t(L, y, line, 38, 700, INK, ls=-.012, maxw=CW)
-            y += 50
-        y += 40
-        for line, under in points:
-            s.circ(L + 7, y - 9, 5, SAGE)
-            s.t(L + 32, y, line, 26, 600, INK, maxw=RR - L - 32)
-            y += 38
-            for detail in under:
-                s.line(L + 34, y - 7, L + 46, y - 7, SUB, 2)
-                s.t(L + 60, y, detail, 21, 400, mix(INK, .78), maxw=RR - L - 60)
-                y += 34
-            y += between
-        if y - between - 34 > 655:
-            problems.append((s.num, 'bullets', len(points) + len(details), 'the list runs into the foot line; drop a point or a detail'))
+        s.weight = 'cover'
+        s.rect(L, 30, 44, 4, ACCENT, role='mark')
+        s.t(L, 59, CONF['sections'].get(sec, sec), 14, 600, SUB)
+        s._status()
+        y = s._title(34, 108, -.018, 1.26)
+        if not kpis:
+            if findings and points:
+                problems.append((s.num, 'cover', 'points are not drawn beside findings: put them into one list'))
+            s._brief(y, subtitle, research, purpose, findings or points)
+            s._foot()
+            return s
+        if research or purpose or findings:
+            problems.append((s.num, 'cover', 'research, purpose and findings are not drawn beside kpis: keep one form of the cover'))
+        y = s._wrapped(L, y + 36, CW, subtitle, 17, 400, SUB, 25, 2, 'the subtitle') + 34
+        if not 3 <= len(kpis) <= 4:
+            problems.append((s.num, 'cover', f'{len(kpis)} numbers in the strip, need 3 or 4'))
+        if not 2 <= len(points) <= 3:
+            problems.append((s.num, 'cover', f'{len(points)} findings, need 2 or 3'))
+        y = s.kpi_strip(L, y, CW, kpis).y2
+        each = CW / len(kpis)
+        narrow = all(len(wrap(point[0], 20, each - 28, 700)) <= 2 for point in points)
+        detail_x = L + each * (1 if narrow else len(kpis) // 2) + 24      # details start under a number of the strip
+        high = min((FLOOR + 8 - y) / max(len(points), 1), 124)
+        for i, point in enumerate(points):
+            lead, detail, where = (*point, '')[:3]
+            cy = y + high * (i + .5)
+            if i:
+                s.line(L, y + high * i, RR, y + high * i, LINE)
+            room = RR - detail_x - (tw(where, 15, 600) + 32 if where else 0)
+            for x, text, size, w, fill, width, lh in ((L, lead, 20, 700, INK, detail_x - L - 52, 26), (detail_x, detail, 17, 400, SUB, room, 24)):
+                tall = len(wrap(text, size, width, w))
+                s._wrapped(x, cy - (tall - 1) * lh / 2 + size * .35, width, text, size, w, fill, lh, 2, 'a finding')
+            if where:
+                s.t(RR, cy + 6, where, 15, 600, ACCENT, 'end')
         s._foot()
         return s
 
-    # ---- page furniture ---------------------------------------------------
-    def _tag(s):
-        s.t(L, 42, CONF['sections'][s.sec], 15.5, 500, SUB)
+    def _brief(s, y, subtitle, research, purpose, findings):
+        """The body of the brief cover under a title that ends at baseline y: a ruled band with the context, then the findings."""
+        if not 2 <= len(findings) <= 4:
+            problems.append((s.num, 'cover', f'{len(findings)} findings, need 2 to 4'))
+        korean = any('가' <= ch <= '힣' for ch in s.title)
+        named = zip(('연구', '목적') if korean else ('Research', 'Purpose'), (research, purpose))
+        context = [given if isinstance(given, (tuple, list)) else (label, given) for label, given in named if given]
+        if context:
+            if subtitle:
+                problems.append((s.num, 'cover', 'the subtitle is not drawn beside research or purpose: leave one of them out', subtitle))
+            y += 40
+            blocks = Box(L, y, CW, 0).cols(len(context), 56)
+            high = 58 + 26 * max(len(wrap(text, 18, b.w)) for (_, text), b in zip(context, blocks))
+            s.line(L, y, RR, y, INK, 1.25)
+            for i, ((label, text), b) in enumerate(zip(context, blocks)):
+                if i:
+                    s.line(b.x - 28, y + 20, b.x - 28, y + high - 20, RULE)
+                s.t(b.x, y + 32, label, 14, 600, ACCENT)
+                s._wrapped(b.x, y + 60, b.w, text, 18, 400, INK, 26, 2, 'research or purpose')
+            y += high
+            s.line(L, y, RR, y, RULE)
+        else:
+            y = s._wrapped(L, y + 36, CW, subtitle, 17, 400, SUB, 25, 2, 'the subtitle') + 30
+            s.line(L, y, RR, y, INK, 1.25)
+        s.t(L, y + 34, '핵심 결과' if korean else 'Key findings', 14, 600, ACCENT)
+        half, rows = (CW - 56) / 2, []
+        for finding in findings:
+            lead, detail, tag = (*finding, '')[:3]
+            tag, color = tag if isinstance(tag, (tuple, list)) else (tag, ACCENT)
+            room = half - (tw(tag, 16, 600) + 32 if tag else 0)
+            rows.append((lead, detail, tag, color, room, s._tall(lead, half, detail, room)))
+        y += 64
+        gap = min((676 - y - sum(row[-1] for row in rows)) / max(len(rows) - .3, 1), 130)      # even space between the texts, a little less under the last
+        for i, (lead, detail, tag, color, room, tall) in enumerate(rows):
+            if i:
+                s.line(L, y - gap / 2, RR, y - gap / 2, LINE)
+            first = y + CAP
+            s._wrapped(L, first, half, lead, 21, 700, INK, 28, 2, 'the lead of a finding')
+            s._wrapped(RR - half, first, room, detail, 17, 400, SUB, 25, 2, 'the detail of a finding')
+            s.t(RR, first, tag, 16, 600, legible(color), 'end')
+            y += tall + gap
+        s.stage = Box(L, y, CW, max(FLOOR - y, 0))
 
-    def _foot(s):
-        if s.foot:
-            s.t(L, 688, s.foot, 15.4, 400, SUB, maxw=CW - 90)
-        s.t(RR, 688, f'{s.num:02d} / {len(PAGES)}', 15.4, 400, SUB, 'end')
+    @staticmethod
+    def _tall(lead, lead_width, text, width):
+        """Height of a bold lead of 21 px beside its text of 17 px, both from one first baseline: cap of the first line to the last baseline."""
+        return CAP + max(28 * (len(wrap(lead, 21, lead_width, 700)) - 1), 25 * (len(wrap(text, 17, width)) - 1))
 
-    def _chrome(s, size):
-        s._tag()
-        if s.status:
-            lab, col = CONF['status'][s.status]
-            s.t(RR, 42, lab, 15.5, 600, col if col != SUB else INK, 'end')
-            s.circ(RR - tw(lab, 15.5, 600) - 13, 36.8, 4.6, *(('none', SUB, 1.6) if col == SUB else (col,)))
-        s.t(L, 82, s.title, size, 700, INK, ls=-.012, maxw=CW)
-        x = L
-        for lab, val in s.cond:
-            s.t(x, 114, lab, 15.5, 400, SUB)
-            x += tw(lab, 15.5) + 9
-            s.t(x, 114, val, 15.5, 500, INK)
-            x += tw(val, 15.5, 500) + 34
-        if x - 34 > RR:
-            problems.append((s.num, 'cond-wide', round(x - 34 - RR), s.title))
+    def kpi_strip(s, x, y, w, kpis, h=170):
+        """Large numbers between two rules, separated by vertical hairlines. kpis as in cover(). Returns its box."""
+        each, number = w / len(kpis), lambda v: v if isinstance(v, (tuple, list)) else (v, '')
+        width = lambda v, z: tw(number(v)[0], z, 700, ls=-.02) + (7 + tw(number(v)[1], max(z * .36, 15), 600) if number(v)[1] else 0)
+        inner = lambda i: each - (24 if i == 0 else 48)
+        size = 52
+        while size > 34 and any(width(k[1], size) > inner(i) for i, k in enumerate(kpis)):
+            size -= 2
+        s.line(x, y, x + w, y, INK, 1.75)
+        s.line(x, y + h, x + w, y + h, RULE, 1)
+        for i, kpi in enumerate(kpis):
+            label, value, note, color = (*kpi, INK)[:4]
+            kx = x + i * each + (24 if i else 0)
+            if i:
+                s.line(x + i * each, y + 20, x + i * each, y + h - 20, RULE, 1)
+            if width(value, size) > inner(i) + .5:
+                problems.append((s.num, 'wide', round(width(value, size) - inner(i)), f'{number(value)}: shorten the number or its unit'))
+            s.t(kx, y + 34, label, 15, 600, INK, maxw=inner(i))
+            s._figure(kx, y + 97, value, size, color)
+            s._wrapped(kx, y + 129, inner(i), note, 16, 400, SUB, 21, 2, 'the note of a number')
+        return Box(x, y, w, h)
+
+    # ---- page 2 of a deck with several parts -----------------------------------------------------------
+    @classmethod
+    def index(cls, sec, title, items, cond=(), lead='', status=None, foot=''):
+        """The parts of the deck on one page, for a reader who opens it alone: what each part answers and where it stands.
+
+        items: three to six of (heading, summary, where) or (heading, summary, where, tag). where is a page reference such as
+        f'p. {ref("name")}', the tag a text or (text, color) in a pill. lead: one line on how the parts belong together.
+        """
+        s = cls(sec, title, cond, status, foot, bare=True)
+        s.weight = 'index'
+        s._masthead(30, 97, (INK, 1.75), 16)
+        if not 3 <= len(items) <= 6:
+            problems.append((s.num, 'index', f'{len(items)} parts, need 3 to 6: group the pages by the question they answer'))
+        y = s.stage.y - 26
+        if lead:
+            s._wrapped(L, y + 35, CW, lead, 17, 400, SUB, 25, 1, 'the lead')
+            y += 58
+            s.line(L, y, RR, y, LINE)
+        rows = [(*item, '')[:4] for item in items]
+        rows = [(*row[:3], row[3] if isinstance(row[3], (tuple, list)) else (row[3], ACCENT)) for row in rows]
+        pages = max((tw(where, 16, 600) for _, _, where, _ in rows), default=0)
+        tags = max((pill_width(tag) for *_, (tag, _) in rows if tag), default=0)
+        (hx, hw), (sx, _) = col(1, 3), col(4, 1)
+        edge = RR - pages - 28                                       # right edge of the pills
+        width = edge - (tags + 28 if tags else 0) - sx
+        high = min((FLOOR + 8 - y) / max(len(rows), 1), 132)
+        for i, (heading, summary, where, (tag, color)) in enumerate(rows):
+            if i:
+                s.line(L, y, RR, y, LINE)
+            first = y + (high - s._tall(heading, hw, summary, width)) / 2 + CAP
+            s.t(L, first, f'{i + 1:02d}', 21, 700, GRAPHITE)
+            s._wrapped(hx, first, hw, heading, 21, 700, INK, 28, 2, 'the name of a part')
+            s._wrapped(sx, first, width, summary, 17, 400, SUB, 25, 2, 'the summary of a part')
+            if tag:
+                s.pill(edge, first, tag, color, a='end')
+            s.t(RR, first, where, 16, 600, ACCENT, 'end')
+            y += high
+        s.stage = Box(L, y, CW, max(FLOOR - y, 0))
         s._foot()
+        return s
+
+    # ---- figure with its reading -----------------------------------------------------------------------
+    @classmethod
+    def split(cls, sec, title, takeaways, cond=(), ratio=.62, side='right', metric=None, status=None, foot=''):
+        """Evidence beside what it means: a figure stage (s.stage) and a narrow column of two or three takeaways.
+
+        takeaways: (bold lead, one to three short lines). metric: (value, label) or (value, label, color), one number that
+        stands above them; value is a text or (number, unit). side: where the takeaways stand.
+        """
+        s = cls(sec, title, cond, status, foot)
+        s.weight = 'split'
+        s._split(takeaways, ratio, side, metric)
+        return s
+
+    def _split(s, takeaways, ratio=.62, side='right', metric=None, high=None):
+        """Takeaways beside the stage in equal bands over the height of the figure: `high` when it is less than the stage."""
+        s.stage = s.stage._replace(h=min(high or s.stage.h, s.stage.h))
+        if not 2 <= len(takeaways) <= 3:
+            problems.append((s.num, 'takeaways', f'{len(takeaways)} takeaways beside the figure, need 2 or 3'))
+        if side == 'right':
+            fig, notes_ = s.stage.cols([ratio, 1 - ratio], 64)
+        else:
+            notes_, fig = s.stage.cols([1 - ratio, ratio], 64)
+        middle = max(notes_.x, fig.x) - 32
+        s.line(middle, s.stage.y, middle, s.stage.y2, RULE)
+        width = notes_.w
+        tall = lambda point: 25 * len(wrap(point[0], 18, width, 700)) + 24 * len(wrap(point[1], 16, width)) + 4
+        blocks = ([72 + 21 * len(wrap(metric[1], 15, width))] if metric else []) + [tall(p) for p in takeaways]
+        band = (notes_.h + 34) / len(blocks)        # the pitch of Box.rows(n, 34), so a takeaway stands level with its chart
+        even = max(blocks) + 34 <= band
+        gap = max((notes_.h - sum(blocks)) / max(len(blocks) - 1, 1), 34)
+        y = notes_.y
+        for i, height in enumerate(blocks):
+            if i:
+                s.line(notes_.x, y - 17, notes_.x2, y - 17, LINE)
+            if metric and i == 0:
+                value, label, color = (*metric, ACCENT)[:3]
+                s._figure(notes_.x, y + 42, value, 54, color)
+                s._wrapped(notes_.x, y + 74, width, label, 15, 400, SUB, 21, 2, 'the label of the number')
+            else:
+                head, text = takeaways[i - bool(metric)]
+                end = s._wrapped(notes_.x, y + 14.5, width, head, 18, 700, INK, 25, 2, 'the lead of a takeaway')
+                s._wrapped(notes_.x, end + 28, width, text, 16, 400, SUB, 24, 4, 'a takeaway')
+            over = y + height - notes_.y2
+            y += band if even else height + gap
+        if over > 4:
+            problems.append((s.num, 'tall', round(over), 'the takeaways run past the figure; cut a line or a point'))
+        s.stage = fig
+
+    # ---- table -----------------------------------------------------------------------------------------
+    @classmethod
+    def booktabs(cls, sec, title, cols, rows, cond=(), status=None, foot='', takeaways=None, ratio=.64, rh=None, **options):
+        """A page whose figure is a table; see booktabs_table for cols, rows, focal, focal_col and note.
+
+        takeaways puts the table beside two or three takeaways, as in split(). s.stage is what stays free under the table.
+        """
+        s = cls(sec, title, cond, status, foot, rule=(LINE, 1) if takeaways else None)
+        deep = max(len(str(c[0] if isinstance(c, (tuple, list)) else c).split('\n')) for c in cols)
+        groups = sum(isinstance(row, str) for row in rows)
+        fixed, count = 16 + deep * 18 + groups * 34, max(len(rows) - groups, 1)      # heads and group headings; rows of data
+        rh = rh or min(max((s.stage.h - 14 - fixed - (48 if options.get('note') else 0)) / count, 34), 56)      # 14 keeps the last rule clear of the foot line
+        if takeaways:
+            s.weight = 'split'
+            s._split(takeaways, ratio, high=fixed + rh * count)
+        box = s.booktabs_table(s.stage.x, s.stage.y, s.stage.w, cols, rows, rh=rh, **options)
+        if box.y2 > FLOOR + 1:
+            problems.append((s.num, 'tall', round(box.y2 - FLOOR), 'the table runs into the foot line: fewer rows, or a reference page'))
+        free = box.y2 + (56 if options.get('note') else 28)
+        s.stage = Box(s.stage.x, free, s.stage.w, max(FLOOR - free, 0))
+        return s
+
+    # ---- two states side by side -----------------------------------------------------------------------
+    @classmethod
+    def compare(cls, sec, title, left_head, right_head, groups, cond=(), status=None, foot='', colors=(SLATE2, ACCENT)):
+        """Before and after, or two options, in two to four themes. Pairs share a row, so a change is read straight across.
+
+        groups: (theme, gloss, [(left, right), ...]); the gloss is one short line under the theme, '' for none.
+        """
+        s = cls(sec, title, cond, status, foot, rule=None)
+        if not 2 <= len(groups) <= 4:
+            problems.append((s.num, 'groups', f'{len(groups)} themes, need 2 to 4: group the rows by what they change'))
+        box = s.stage
+        (tx, tw_), (ax, aw), (bx, bw) = col(0, 3), col(3, 4), col(7, 5)
+        for x, width, text, color, ink in ((ax, aw, left_head, colors[0], SUB), (bx, bw, right_head, colors[1], legible(colors[1]))):
+            s.rect(x, box.y, width, 3.5, color, role='mark')
+            s.t(x, box.y + 29, text, 15.5, 700, ink, maxw=width)
+        top, size, lh = box.y + 46, 16, 22
+        tall = lambda pair: max(len(wrap(pair[0], size, aw - 8)), len(wrap(pair[1], size, bw - 8, 600))) * lh
+        need = [max(sum(tall(p) for p in pairs), 26 + (20 * len(wrap(gloss, 14.5, tw_)) if gloss else 0)) for _, gloss, pairs in groups]
+        rows = sum(len(pairs) for *_, pairs in groups)
+        space = min((box.y2 - top - sum(need)) / max(rows, 1), 56)
+        if space < 9:
+            problems.append((s.num, 'tall', round((9 - space) * rows), 'too many pairs for one page: merge rows or drop a theme'))
+        y = top
+        for (theme, gloss, pairs), least in zip(groups, need):
+            s.line(L, y, RR, y, RULE, 1.2)
+            start = y
+            s._wrapped(tx, y + space / 2 + 16.5, tw_, theme, 17, 700, INK, 23, 2, 'a theme')
+            if gloss:
+                under = len(wrap(theme, 17, tw_, 700)) * 23
+                s._wrapped(tx, y + space / 2 + 16 + under, tw_, gloss, 14.5, 400, SUB, 20, 2, 'the line under a theme')
+            for i, pair in enumerate(pairs):
+                if i:
+                    s.line(ax, y, RR, y, LINE)
+                s._wrapped(ax, y + space / 2 + 16.5, aw - 8, pair[0], size, 400, SUB, lh, 2, 'a cell')
+                s._wrapped(bx, y + space / 2 + 16.5, bw - 8, pair[1], size, 600, INK, lh, 2, 'a cell')
+                y += tall(pair) + space
+            y = max(y, start + least + space)
+        s.stage = Box(L, y + 24, CW, max(box.y2 - y - 24, 0))
+        return s
+
+    # ---- words only ------------------------------------------------------------------------------------
+    @classmethod
+    def message(cls, sec, title, points, foot='', status=None, cond=()):
+        """A page of words, for a synthesis, a decision or limits: ruled bands with the statement left and its support right.
+
+        points: (statement, [detail, ...]) or (statement, [detail, ...], tag). The tag, a text or (text, color), stands in
+        place of the number, such as "Decided" or "Open".
+        """
+        s = cls(sec, title, cond, status, foot, bare=True)
+        s.weight = 'message'
+        s._masthead(30, 97, (INK, 1.75), 16)
+        details = [d for point in points for d in point[1]]
+        if not 1 <= len(points) <= 4 or any(len(point[1]) > 3 for point in points):
+            problems.append((s.num, 'bullets', len(points), 'a message page takes 1 to 4 points with at most 3 details each'))
+        if not details:
+            problems.append((s.num, 'bullets', 0, 'no details under any point; give the reason, the number or the condition'))
+        tagged = any(len(point) > 2 and point[2] for point in points)
+        bullets = any(len(point[1]) > 1 for point in points)        # on every band or on none
+        box = Box(L, s.stage.y - 26, CW, FLOOR - s.stage.y + 26)
+        (_, kw), (px, pw), (dx, dw) = (col(0, 2), col(2, 4), col(6, 6)) if tagged else (col(0, 1), col(1, 5), col(6, 6))
+        lead, text = (22, 29), (17, 25)
+        tall = lambda point: max(len(wrap(point[0], lead[0], pw - 12, 700)) * lead[1], sum(len(wrap(d, text[0], dw)) * text[1] for d in point[1]) + 9 * (len(point[1]) - 1))
+        spare = min((box.h - sum(map(tall, points))) / max(len(points), 1), 150)
+        if spare < 18:
+            problems.append((s.num, 'bullets', len(points) + len(details), 'the bands run into the foot line; drop a point or a detail'))
+        y = box.y
+        for i, point in enumerate(points):
+            statement, under, tag = (*point, '')[:3]
+            if i:
+                s.line(L, y, RR, y, RULE)
+            first = y + spare / 2 + lead[0] * .8
+            tag, color = tag if isinstance(tag, (tuple, list)) else (tag or f'{i + 1}', ACCENT)
+            s.t(L, first, tag, 16.5 if tagged else 22, 700, legible(color), maxw=kw)
+            s._wrapped(px, first, pw - 12, statement, lead[0], 700, INK, lead[1], 3, 'a statement')
+            dy = first - 2
+            for detail in under:
+                if bullets:
+                    s.rect(dx - 17, dy - 7.5, 5, 5, SLATE2, role='mark')
+                dy = s._wrapped(dx, dy, dw, detail, text[0], 400, SUB, text[1], 2, 'a detail') + text[1] + 9
+            y += tall(point) + spare
+        s.stage = Box(L, y, CW, max(FLOOR - y, 0))
+        s._foot()
+        return s
 
     def svg(s):
         return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="{esc(s.title)}">'
                 f'<rect width="{W}" height="{H}" fill="{BG}"/>' + ''.join(s.o) + '</svg>')
-
-
-def _tx(d, x, y, u):
-    """Scale and translate absolute path data built from M L C Q A Z tokens."""
-    out, i, cmd = [], 0, None
-    toks = re.findall(r'[MLCQAZ]|-?[\d.]+', d)
-    while i < len(toks):
-        if toks[i] in 'MLCQAZ':
-            cmd = toks[i]; out.append(cmd); i += 1
-            if cmd == 'Z':
-                continue
-        if cmd == 'A':
-            rx, ry, rot, lf, sf, ex, ey = toks[i:i + 7]
-            out.append(f'{n(float(rx) * u)} {n(float(ry) * u)} {rot} {lf} {sf} {n(x + float(ex) * u)} {n(y + float(ey) * u)}')
-            i += 7
-        else:
-            out.append(f'{n(x + float(toks[i]) * u)} {n(y + float(toks[i + 1]) * u)}')
-            i += 2
-    return ' '.join(out)
